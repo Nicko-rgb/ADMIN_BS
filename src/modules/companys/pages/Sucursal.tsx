@@ -7,6 +7,7 @@ import {
     CalendarDays, BriefcaseBusiness, Clock, Dumbbell, Plus,
     Image, ArrowLeft, Globe, Sparkles, ExternalLink, Share2,
     Users, Camera, Music2, CirclePlay, MessageCircle,
+    EllipsisVertical, CreditCard, Megaphone,
 } from 'lucide-react';
 import { MedibleImage } from '../../../shared/components/MedibleImage';
 import SucursalService from '../service/sucursalService';
@@ -46,7 +47,6 @@ const Sucursal = () => {
     const { publicId, sucursal, config, banner, spaces, isLoading, errorStatus, errorMessage, retry, reloadBanner, reloadSpaces, handleToggleStatus, isTogglingStatus } = useSucursal();
     const { planUsage, reloadPlanUsage } = usePlanUsage(sucursal?.companyPublicId ?? undefined);
     const can = usePermission();
-    const canEditBanner = can('sucursal.edit');
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isConfigOpen, setIsConfigOpen] = useState(false);
     const [isBannerOpen, setIsBannerOpen] = useState(false);
@@ -144,8 +144,57 @@ const Sucursal = () => {
                 <div className="cover">
                     <button className="btn_back" onClick={() => navigate(-1)}><ArrowLeft /></button>
                     <div className='config_top'>
-                        {canEditBanner && <button className="btn_bg_sucursal bg_blur" title="Cambiar portada" onClick={() => setIsBannerOpen(true)}><Image size={16} /></button>}
-                        {can('sucursal.config') && (<button className='btn_bg_sucursal bg_blur' onClick={() => setIsConfigOpen(true)}><Settings size={16} /> </button>)}
+                        <div className="cover_menu">
+                            <button
+                                type="button"
+                                className="cover_menu_trigger bg_blur"
+                                aria-haspopup="menu"
+                                aria-label="Acciones de la sucursal"
+                                title="Acciones"
+                            >
+                                <EllipsisVertical size={18} />
+                            </button>
+                            <div className="cover_menu_list" role="menu" aria-label="Acciones de la sucursal">
+                                {can('sucursal.edit') && (
+                                    <button type="button" role="menuitem" className="cover_menu_item" onClick={() => setIsBannerOpen(true)}>
+                                        <Image size={16} /> Portada
+                                    </button>
+                                )}
+                                {can('sucursal.config') && (
+                                    <button type="button" role="menuitem" className="cover_menu_item" onClick={() => setIsConfigOpen(true)}>
+                                        <Settings size={16} /> Configuración
+                                    </button>
+                                )}
+                                {can('company.view') && (
+                                    <button type="button" role="menuitem" className="cover_menu_item" onClick={goBack}>
+                                        <BriefcaseBusiness size={16} /> Mi Empresa
+                                    </button>
+                                )}
+                                {can('sucursal.edit') && (
+                                    <button type="button" role="menuitem" className="cover_menu_item" onClick={() => setIsEditOpen(true)}>
+                                        <Pencil size={16} /> Editar Sucursal
+                                    </button>
+                                )}
+                                {can('payment.account_manage') && (
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        className="cover_menu_item"
+                                        onClick={() => navigate(`/company/payments/config?branch=${sucursal.publicId}`)}
+                                    >
+                                        <CreditCard size={16} />Cuenta de Pagos
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    className="cover_menu_item"
+                                    onClick={() => navigate('/company/sucursal/promotions')}
+                                >
+                                    <Megaphone size={16} /> Promociones
+                                </button>
+                            </div>
+                        </div>
                     </div>
                     {banner ? (
                         <img className="cover_image" src={resolveImageUrl(banner.url)} alt={`Portada de ${sucursal.name}`} />
@@ -202,15 +251,6 @@ const Sucursal = () => {
                                     ))}
                                 </div>
                             )}
-                            {can('company.view') && (
-                                <Button text="Mi Empresa" icon={BriefcaseBusiness} iconPosition="left" onClick={goBack} />
-                            )}
-                            {can('sucursal.edit') && (
-                                <Button text="Editar" icon={Pencil} onClick={() => setIsEditOpen(true)} />
-                            )}
-                            {can('payment.account_manage') &&
-                                <Button text='Cuentas de Pago'  onClick={() => navigate(`/company/payments/config?branch=${sucursal.publicId}`)} />
-                            }
                         </div>
                     </div>
                 </div>

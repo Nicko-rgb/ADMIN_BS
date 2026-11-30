@@ -8,6 +8,7 @@ const RegisterCompany = lazy(() => import('./pages/RegisterCompany'));
 const Sucursal = lazy(() => import('./pages/Sucursal'));
 const Space = lazy(() => import('./pages/Space'));
 const PaymentConfig = lazy(() => import('./pages/PaymentConfig'));
+const Promociones = lazy(() => import('./pages/Promociones'));
 
 
 /**
@@ -22,5 +23,6 @@ export const companyRoutes = (
         <Route path='company/sucursal/:publicId' element={<Sucursal />} />
         <Route path='company/space/:spacePublicId' element={<Space />} />
         <Route path='company/payments/config' element={<PaymentConfig />} />
+        <Route path='company/sucursal/promotions' element={<Promociones />} />
     </>
 );

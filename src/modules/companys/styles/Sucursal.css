@@ -21,7 +21,9 @@
             position: relative;
             border-radius: 1.2rem;
             padding: 1.5rem;
-            overflow: hidden;
+            /* El menú contextual se despliega fuera de la portada; el
+               recorte redondeado lo hacen las capas de fondo. */
+            overflow: visible;
             min-height: 260px;
             display: flex;
             justify-content: space-between;
@@ -41,23 +43,100 @@
             }
 
             .config_top {
-                display: flex;
-                gap: 1rem;
                 position: absolute;
                 top: 15px;
                 right: 15px;
                 z-index: 100;
 
-                .btn_bg_sucursal {
-                    width: 32px;
-                    height: 32px;
-                    border-radius: 5px;
+                /* Menú contextual de acciones — se abre solo con CSS
+                   (hover del puntero o foco dentro), sin estado en React. */
+                .cover_menu {
+                    position: relative;
+
+                    .cover_menu_trigger {
+                        width: 32px;
+                        height: 32px;
+                        border-radius: 5px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        cursor: pointer;
+                        transition: background 0.2s ease;
+
+                        &:hover,
+                        &:focus-visible {
+                            background: rgba(255, 255, 255, 0.28);
+                        }
+                    }
+
+                    .cover_menu_list {
+                        position: absolute;
+                        top: calc(100% + 0.6rem);
+                        right: 0;
+                        z-index: 120;
+                        min-width: 18rem;
+                        display: flex;
+                        flex-direction: column;
+                        padding: 0.5rem;
+                        border-radius: var(--radius-lg);
+                        background: var(--surface);
+                        border: 1px solid var(--border);
+                        box-shadow: var(--shadow-md);
+                        opacity: 0;
+                        visibility: hidden;
+                        transform: translateY(-0.4rem);
+                        transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+
+                        /* Puente invisible sobre el hueco: el hover no se corta
+                           al bajar del disparador al menú. */
+                        &::before {
+                            content: '';
+                            position: absolute;
+                            top: -0.6rem;
+                            left: 0;
+                            right: 0;
+                            height: 0.6rem;
+                        }
+
+                        .cover_menu_item {
+                            justify-content: start;
+                            gap: 0.8rem;
+                            width: 100%;
+                            padding: 0.8rem 1rem;
+                            border: none;
+                            border-radius: var(--radius-md);
+                            background: transparent;
+                            color: var(--text);
+                            font-size: 1.35rem;
+                            font-weight: 500;
+
+                            svg {
+                                color: var(--primary);
+                                flex-shrink: 0;
+                            }
+
+                            &:hover,
+                            &:focus-visible {
+                                background: var(--primary-light);
+                                color: var(--primary);
+                                outline: none;
+                            }
+                        }
+                    }
+
+                    &:hover .cover_menu_list,
+                    &:focus-within .cover_menu_list {
+                        opacity: 1;
+                        visibility: visible;
+                        transform: translateY(0);
+                    }
                 }
             }
 
             .cover_placeholder {
                 position: absolute;
                 inset: 0;
+                border-radius: inherit;
                 background:
                     radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.14), transparent 45%),
                     repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 14px),
@@ -69,12 +148,14 @@
                 inset: 0;
                 width: 100%;
                 height: 100%;
+                border-radius: inherit;
                 object-fit: cover;
             }
 
             .cover_overlay {
                 position: absolute;
                 inset: 0;
+                border-radius: inherit;
                 background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.15) 32%, transparent 40%);
             }
 
@@ -100,88 +181,6 @@
                     line-height: 1.2;
                     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
                 }
-
-                .cover_socials {
-                    flex-basis: 100%;
-                    display: flex;
-                    align-items: center;
-                    gap: 0.8rem;
-                    /* Aire abajo para que el abanico completo no se corte contra
-                       el borde de la portada. */
-                    margin-bottom: 2.2rem;
-
-                    /* Contenedor del abanico — el hover abre las redes. */
-                    .cover_socials_fan {
-                        position: relative;
-                        z-index: 5;
-                        width: 35px;
-                        height: 35px;
-
-                        /* Disparador: un solo botón que abre/cierra el abanico. */
-                        .cover_socials_trigger {
-                            position: relative;
-                            z-index: 2;
-                            width: 35px;
-                            height: 35px;
-                            border-radius: 50%;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            background: rgba(255, 255, 255, 0.15);
-                            border: 1px solid rgba(255, 255, 255, 0.35);
-                            color: var(--text-white);
-                            cursor: pointer;
-                            transition: background 0.2s ease, transform 0.2s ease;
-
-                            &:hover {
-                                background: rgba(255, 255, 255, 0.28);
-                                transform: translateY(-2px);
-                            }
-                        }
-
-                        /* Cada red se ubica en un ángulo del abanico (--fan-angle). */
-                        .cover_social_link {
-                            position: absolute;
-                            left: 1.75rem;
-                            top: 50%;
-                            z-index: 1;
-                            width: 32px;
-                            height: 32px;
-                            border-radius: 50%;
-                            background: rgba(255, 255, 255, 0.15);
-                            border: 1px solid rgba(255, 255, 255, 0.35);
-                            color: var(--text-white);
-                            text-decoration: none;
-                            opacity: 0;
-                            pointer-events: none;
-                            transform:
-                                translate(-50%, -50%) translateY(-0.6rem) rotate(var(--fan-angle)) translateX(1rem) rotate(calc(var(--fan-angle) * -1)) scale(0.4);
-                            transition:
-                                transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-                                opacity 0.25s ease,
-                                background 0.2s ease;
-
-                            &:hover {
-                                background: rgba(255, 255, 255, 0.28);
-                            }
-                        }
-
-                        /* Abierto por el estado (hover/foco/clic en React) — el
-                           hover puro cerraba el abanico al cruzar el hueco. */
-                        &.is_open .cover_social_link {
-                            opacity: 1;
-                            pointer-events: auto;
-                            transform:
-                                translate(-50%, -50%) translateY(-0.6rem) rotate(var(--fan-angle)) translateX(5rem) rotate(calc(var(--fan-angle) * -1)) scale(1);
-                            transition-delay: var(--fan-delay);
-                        }
-                    }
-
-                    .cover_socials_empty {
-                        font-size: 1.3rem;
-                        color: rgba(255, 255, 255, 0.6);
-                    }
-                }
             }
 
             .cover_actions {
@@ -194,8 +193,6 @@
                     display: flex;
                     align-items: center;
                     gap: 0.8rem;
-                    /* Aire abajo para que el abanico completo no se corte contra
-                       el borde de la portada. */
 
                     /* Contenedor del abanico — el hover abre las redes. */
                     .cover_socials_fan {
