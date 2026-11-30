@@ -2,6 +2,7 @@ export { Button } from './Button';
 export { Modal } from './Modal';
 export { Dialog } from './Dialog';
 export { Tabs } from './Tabs';
+export type { TabItem } from './Tabs';
 export { AppLayout } from './AppLayout';
 export { Header } from './Header';
 export { ProtectedRoute } from './ProtectedRoute';

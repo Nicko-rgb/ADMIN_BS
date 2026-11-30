@@ -1,5 +1,6 @@
 import { apiService } from '../utils/apiService';
 import type { CompanyContextData } from '../interfaces/session.interface';
+import type { TenantData } from '../interfaces/tenant.interface';
 
 /**
  * Contexto de empresa: empresa → sucursales → espacios, moneda, ventana
@@ -12,7 +13,13 @@ import type { CompanyContextData } from '../interfaces/session.interface';
  */
 class ContextService {
     static async getContext(entityPublicId: string): Promise<CompanyContextData> {
-        const res = await apiService.get(`/companys/public/branches/${encodeURIComponent(entityPublicId)}/tree`);
+        const res = await apiService.get(`/companys/public/${encodeURIComponent(entityPublicId)}/tree`);
+        return res.data.data;
+    }
+
+    /** Árbol liviano de un tenant (empresas → sucursales) para selectores de asignación. */
+    static async getContextTenant(tenantId: string): Promise<TenantData> {
+        const res = await apiService.get(`/companys/public/tree-tenant/${encodeURIComponent(tenantId)}`);
         return res.data.data;
     }
 }

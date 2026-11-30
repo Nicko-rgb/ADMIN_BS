@@ -4,19 +4,19 @@ import { Button } from '../../../shared/components/Button';
 import { FormActions } from '../../../shared/components';
 import FormUserManage from '../../users/components/FormUserManage';
 import useUserAsingSucursal from '../hooks/useUserAsingSucursal';
-import type { CompanySubsidiary } from '../interfaces/company.interface';
 
 interface UserAsingSucursalProps {
+    tenant: string;
     onClose: () => void;
-    subsidiaries: CompanySubsidiary[];
     onSaved: () => void;
 }
 
 /**
- * Modal de alta de un administrador/empleado — FormUserManage en modo alta, con las sucursales
- * de esta empresa. Se monta únicamente mientras está abierto (ver Company.tsx).
+ * Modal de alta de un administrador/empleado — FormUserManage en modo alta, con el tenant de la
+ * empresa para que el propio formulario cargue el árbol de empresas y sucursales (getContextTenant).
+ * Se monta únicamente mientras está abierto (ver Company.tsx).
  */
-export const UserAsingSucursal = ({ onClose, subsidiaries, onSaved }: UserAsingSucursalProps) => {
+export const UserAsingSucursal = ({ tenant, onClose, onSaved }: UserAsingSucursalProps) => {
     const { values, setField, errors, isSubmitting, handleSubmit } = useUserAsingSucursal({ onClose, onSaved });
 
     return (
@@ -28,7 +28,7 @@ export const UserAsingSucursal = ({ onClose, subsidiaries, onSaved }: UserAsingS
                     values={values}
                     onChange={setField}
                     errors={errors}
-                    sucursalOptions={subsidiaries.map((subsidiary) => ({ value: subsidiary.publicId, label: subsidiary.name }))}
+                    tenant={tenant}
                 />
 
                 <FormActions>

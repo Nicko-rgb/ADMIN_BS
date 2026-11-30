@@ -60,17 +60,21 @@ export interface UpdateOwnProfilePayload {
 }
 
 // Edición de un usuario gestionado — perfil + habilitado; administrador/empleado además pueden
-// cambiar de rol entre sí y de sucursales.
+// cambiar de rol entre sí, y el destino de la asignación son empresas o sucursales.
 export interface UpdateManagedUserPayload extends UpdateOwnProfilePayload {
     is_enabled?: boolean;
     role?: SucursalRole;
+    companies?: string[];
     sucursales?: string[];
 }
 
 export type UserFormMode = 'register' | 'edit';
 
-// Estado de FormUserManage — valores tal cual los inputs. `sucursales` en null cuando el contexto no
-// gestiona sucursales: el campo no se muestra ni se envía.
+// Destino de la asignación del usuario — empresas (una o más) o sucursales (una o más).
+export type AssignmentTab = 'company' | 'sucursal';
+
+// Estado de FormUserManage — valores tal cual los inputs. `companies` y `sucursales` en null cuando
+// el contexto no gestiona asignación: los tabs no se muestran ni se envía el destino.
 export interface UserFormValues {
     first_name: string;
     last_name: string;
@@ -83,18 +87,20 @@ export interface UserFormValues {
     document_number: string;
     is_enabled: boolean;
     role: ManagedRole;
+    assignment_tab: AssignmentTab;
+    companies: string[] | null;
     sucursales: string[] | null;
 }
 
-// Alta — según el rol, la empresa (super_admin) o las sucursales (administrador/empleado), por public_id.
+// Alta — asignación a empresas o sucursales de un tenant, por public_id.
 export interface CreateManagedUserPayload extends UpdateOwnProfilePayload {
     first_name: string;
     last_name: string;
     phone: string;
     country_id: number;
     password?: string;
+    companies?: string[];
     sucursales?: string[];
-    company_public_id?: string;
 }
 
 export interface HeaderSectionProps {

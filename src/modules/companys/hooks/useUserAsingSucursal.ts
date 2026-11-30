@@ -13,9 +13,9 @@ interface UseUserAsingSucursalArgs {
 }
 
 /**
- * Alta de un administrador/empleado de las sucursales de la empresa — el rol elegido
- * (`values.role`) define el endpoint (/users/manage/:role) y `values.sucursales` las
- * asignaciones que crea el backend en la misma transacción.
+ * Alta de un administrador/empleado — el rol elegido (`values.role`) define el endpoint
+ * (/users/manage/:role) y la asignación (empresas o sucursales, según el tab activo del formulario)
+ * la crea el backend en la misma transacción.
  */
 export const useUserAsingSucursal = ({ onClose, onSaved }: UseUserAsingSucursalArgs) => {
     const [values, setValues] = useState<UserFormValues>(() => createEmptyUserForm('administrador'));

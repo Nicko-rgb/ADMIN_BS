@@ -73,6 +73,7 @@ export interface CompanySubsidiary {
 // el frontend lo extrae de `users` filtrando role === 'super_admin'.
 export interface CompanyDetail {
     publicId: string;
+    tenantId: string;
     name: string;
     document: string;
     address: string;

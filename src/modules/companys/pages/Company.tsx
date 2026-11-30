@@ -289,8 +289,8 @@ const Company = () => {
 
             {canManageCompanyUsers && isUserModalOpen && (
                 <UserAsingSucursal
+                    tenant={company.tenantId}
                     onClose={closeUserModal}
-                    subsidiaries={subsidiaries}
                     onSaved={retry}
                 />
             )}

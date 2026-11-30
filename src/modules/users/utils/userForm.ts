@@ -13,6 +13,14 @@ export type UserFormErrors = FormErrors<UserFormValues>;
 
 export const isSucursalRole = (role: string): role is SucursalRole => SUCURSAL_ROLES.includes(role as SucursalRole);
 
+/**
+ * ¿El contexto gestiona la asignación a empresa/sucursal? `sucursales` y `companies` en null marcan
+ * "sin asignación que ofrecer" (p. ej. el dueño en el alta de empresa o la edición desde el catálogo
+ * global): no se muestran los tabs empresa/sucursal ni se exige destino.
+ */
+export const managesAssignment = (values: UserFormValues): boolean =>
+    values.sucursales !== null || values.companies !== null;
+
 // Reglas de un campo — mismas props que InputField, para volcarlas con spread en el componente.
 export interface UserFieldRules {
     required: boolean;
@@ -28,7 +36,9 @@ export type UserFormFields = Partial<Record<keyof UserFormValues, UserFieldRules
  * userManage.schema.ts del backend. Un campo ausente no se muestra ni se valida.
  *   - Roles con acceso al panel (todos menos cliente): correo, contraseña y documento obligatorios.
  *   - Contraseña solo en alta; habilitado solo en edición.
- *   - administrador/empleado: rol, y sucursales si el contexto las gestiona (values.sucursales !== null).
+ *   - administrador/empleado: rol.
+ *   - En contextos que gestionan asignación: la empresa (tab "company") o las sucursales (tab
+ *     "sucursal"), según el tab activo — la asignación es independiente del rol.
  */
 export const getUserFormFields = (role: ManagedRole, mode: UserFormMode, values: UserFormValues): UserFormFields => {
     const panelAccess = role !== 'cliente';
@@ -48,7 +58,10 @@ export const getUserFormFields = (role: ManagedRole, mode: UserFormMode, values:
         document_number: { required: panelAccess, numberOnly: numericDocument && 'integer', maxLength: 50 },
         ...(mode === 'edit' ? { is_enabled: { required: false } } : {}),
         ...(sucursalRole ? { role: { required: true } } : {}),
-        ...(sucursalRole && values.sucursales !== null ? { sucursales: { required: true } } : {}),
+        ...(managesAssignment(values) ? {
+            companies: { required: values.assignment_tab === 'company' },
+            sucursales: { required: values.assignment_tab === 'sucursal' },
+        } : {}),
     };
 };
 
@@ -65,25 +78,34 @@ export const createEmptyUserForm = (role: ManagedRole): UserFormValues => ({
     document_number: '',
     is_enabled: true,
     role,
+    assignment_tab: isSucursalRole(role) ? 'sucursal' : 'company',
+    companies: isSucursalRole(role) ? null : [],
     sucursales: isSucursalRole(role) ? [] : null,
 });
 
-// Formulario de edición precargado con el detalle — `manageSucursales` indica si el contexto
-// permite editar sus sucursales.
-export const userFormFromDetail = (role: ManagedRole, detail: ManagedUserDetail, manageSucursales: boolean): UserFormValues => ({
-    first_name: detail.firstName ?? '',
-    last_name: detail.lastName ?? '',
-    date_birth: detail.dateBirth ?? '',
-    phone: detail.phone ?? '',
-    email: detail.email ?? '',
-    password: '',
-    country_id: detail.countryId ?? 0,
-    document_type: detail.documentType ?? '',
-    document_number: detail.documentNumber ?? '',
-    is_enabled: detail.isEnabled,
-    role,
-    sucursales: isSucursalRole(role) && manageSucursales ? detail.assignments.map((assignment) => assignment.publicId) : null,
-});
+// Formulario de edición precargado con el detalle — `manageAssignments` indica si el contexto
+// permite editar las asignaciones; el rol decide qué entidad las representa (empresa o sucursal).
+export const userFormFromDetail = (role: ManagedRole, detail: ManagedUserDetail, manageAssignments: boolean): UserFormValues => {
+    const sucursalRole = isSucursalRole(role);
+    const assigned = detail.assignments.map((assignment) => assignment.publicId);
+
+    return {
+        first_name: detail.firstName ?? '',
+        last_name: detail.lastName ?? '',
+        date_birth: detail.dateBirth ?? '',
+        phone: detail.phone ?? '',
+        email: detail.email ?? '',
+        password: '',
+        country_id: detail.countryId ?? 0,
+        document_type: detail.documentType ?? '',
+        document_number: detail.documentNumber ?? '',
+        is_enabled: detail.isEnabled,
+        role,
+        assignment_tab: sucursalRole ? 'sucursal' : 'company',
+        companies: manageAssignments && !sucursalRole ? assigned : null,
+        sucursales: manageAssignments && sucursalRole ? assigned : null,
+    };
+};
 
 /**
  * Mensaje de error por campo — obligatorios según getUserFormFields, más el formato de nombres,
@@ -121,16 +143,19 @@ export function toUserPayload(role: ManagedRole, mode: UserFormMode, values: Use
         document_number: values.document_number.trim() || null,
     };
 
-    const sucursales = isSucursalRole(role) && values.sucursales !== null ? { sucursales: values.sucursales } : {};
+    // Destino según el tab activo — empresas o sucursales (una o más); vacío si el contexto no gestiona asignación.
+    const assignment = values.assignment_tab === 'company'
+        ? (values.companies !== null ? { companies: values.companies } : {})
+        : (values.sucursales !== null ? { sucursales: values.sucursales } : {});
 
     if (mode === 'register') {
-        return { ...profile, ...(values.password ? { password: values.password } : {}), ...sucursales };
+        return { ...profile, ...(values.password ? { password: values.password } : {}), ...assignment };
     }
 
     return {
         ...profile,
         is_enabled: values.is_enabled,
         ...(isSucursalRole(role) && isSucursalRole(values.role) && values.role !== role ? { role: values.role } : {}),
-        ...sucursales,
+        ...assignment,
     };
 }
