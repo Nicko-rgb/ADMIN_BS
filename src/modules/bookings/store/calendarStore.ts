@@ -13,7 +13,7 @@ export const useCalendarStore = create<CalendarStoreState>((set, get) => ({
     tree: null,
     treeStatus: 'idle',
     treeError: null,
-    requestedSucursal: null,
+    requestedTenant: null,
 
     branchId: null,
     spaceId: null,
@@ -21,36 +21,25 @@ export const useCalendarStore = create<CalendarStoreState>((set, get) => ({
     view: 'week',
     viewDate: new Date(),
 
-    loadTree: async (sucursalPublicId, options) => {
+    // Un árbol por tenant: cambiar de sucursal dentro del mismo tenant no lo vuelve a pedir.
+    loadTree: async (tenantId, options) => {
         const state = get();
-        const isSameRequest = state.requestedSucursal === sucursalPublicId;
-        // La sucursal pedida ya está en el árbol cargado (mismo tenant):
-        // cambiar de sucursal no debe volver a pedir el árbol completo.
-        const treeHasBranch = state.tree?.companies?.some((company) =>
-            company.sucursales?.some((branch) => branch.publicId === sucursalPublicId)) ?? false;
-
-        // Deduplica montajes simultáneos y visitas repetidas.
-        if (!options?.force) {
-            if (isSameRequest && (state.treeStatus === 'loading' || state.treeStatus === 'ready')) return;
-            if (treeHasBranch) {
-                set({ requestedSucursal: sucursalPublicId });
-                return;
-            }
-        }
+        const isSameTenant = state.requestedTenant === tenantId;
+        if (!options?.force && isSameTenant && (state.treeStatus === 'loading' || state.treeStatus === 'ready')) return;
 
         set({
-            requestedSucursal: sucursalPublicId,
-            tree: isSameRequest ? state.tree : null,
+            requestedTenant: tenantId,
+            tree: isSameTenant ? state.tree : null,
             treeStatus: 'loading',
             treeError: null,
         });
 
         try {
-            const tree = await ContextService.getContext(sucursalPublicId);
-            if (get().requestedSucursal !== sucursalPublicId) return;
+            const tree = await ContextService.getContext(tenantId);
+            if (get().requestedTenant !== tenantId) return;
             set({ tree, treeStatus: 'ready', treeError: null });
         } catch (error) {
-            if (get().requestedSucursal !== sucursalPublicId) return;
+            if (get().requestedTenant !== tenantId) return;
             set({ tree: null, treeStatus: 'error', treeError: handleApiError(error) });
         }
     },
@@ -60,7 +49,7 @@ export const useCalendarStore = create<CalendarStoreState>((set, get) => ({
         tree,
         treeStatus: error ? 'error' : 'ready',
         treeError: error,
-        requestedSucursal: null,
+        requestedTenant: null,
     }),
 
     selectBranch: (publicId) => set({ branchId: publicId, spaceId: null }),

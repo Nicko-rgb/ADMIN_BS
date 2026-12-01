@@ -10,10 +10,10 @@ import { describePlanUsage, formatPlanLimit } from '../utils/planUsage';
 import '../styles/Usage.css';
 
 const Usage = () => {
-    const { companyPublicId, data, isLoading, error, reload, features, additionalFeatures, alerts,
+    const { companyPublicId, data, isLoading, isLoadingTree, error, reload, features, additionalFeatures, alerts,
         subscriptionState, periodStart, periodEnd, updatedAt, branchCount, spaceCount } = useUsage();
 
-    if (!companyPublicId) return <EmptyScreen icon={Building2} message="No tienes una empresa asociada para consultar el uso de un plan." />;
+    if (!isLoadingTree && !companyPublicId) return <EmptyScreen icon={Building2} message="No tienes una empresa asociada para consultar el uso de un plan." />;
     if (isLoading ) return <LoadingScreen message="Consultando uso..." size='sm' />;
     if (error) return <EmptyScreen icon={AlertCircle} message={error} actionText="Volver a intentar" iconBtn={RefreshCw} onAction={reload} />;
     if (!data) return <EmptyScreen icon={Crown} message="No hay información de uso disponible para tu empresa." />;
@@ -61,6 +61,12 @@ const Usage = () => {
                     <span className="summary_label">Empresas del plan</span>
                     <strong>{data.companies.used}<small> / {data.companies.max ?? '∞'}</small></strong>
                     <p>{data.companies.max === null ? 'Tu plan permite múltiples empresas' : 'Empresa incluida en tu suscripción'}</p>
+                </article>
+                <article className="summary_item">
+                    <span className="summary_icon"><Users size={19} /></span>
+                    <span className="summary_label">Usuarios del plan</span>
+                    <strong>{data.users.used}<small> / {data.users.max ?? '∞'}</small></strong>
+                    <p>Incluye al dueño; el límite se aplica a todo el grupo</p>
                 </article>
                 <article className="summary_item">
                     <span className="summary_icon lavender"><Store size={19} /></span>
@@ -119,13 +125,6 @@ const Usage = () => {
                                     <div className="metric_body">
                                         <PlanUsageBar value={company.subsidiaries} label="Sucursales de la empresa" />
                                         <p>{describePlanUsage(company.subsidiaries)}</p>
-                                    </div>
-                                </div>
-                                <div className="usage_metric">
-                                    <span className="metric_icon lavender"><Users size={16} /></span>
-                                    <div className="metric_body">
-                                        <PlanUsageBar value={company.users} label="Usuarios de la empresa" />
-                                        <p>{describePlanUsage(company.users)} · Incluye al dueño y las asignaciones activas</p>
                                     </div>
                                 </div>
                             </div>

@@ -1,10 +1,10 @@
-.form_user_manage_options {
+.user_form_manage_options {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: .8rem;
 }
 
-.form_user_manage_empty {
+.user_form_manage_empty {
     font-size: 1.3rem;
     font-style: italic;
     color: var(--text-muted);

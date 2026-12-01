@@ -6,13 +6,13 @@ import { usePermission } from '../../../shared/hooks/usePermission';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import CompanyStepForm from '../components/CompanyStepForm';
 import PlanStepForm from '../components/PlanStepForm';
-import FormUserManage from '../../users/components/FormUserManage';
+import { UserFormFields } from '../../../shared/components/UserFormManage';
 import useRegisterCompany from '../hooks/useRegisterCompany';
 import '../styles/RegisterCompany.css';
 
 // Alta de empresa — wizard de 3 pasos (empresa, dueño, plan). Todo el estado y la validación
 // viven en useRegisterCompany; esta página solo arma el paso actual con CompanyStepForm,
-// FormUserManage (dueño, rol super_admin) y PlanStepForm según el step actual.
+// UserFormFields de UserFormManage (dueño, rol super_admin) y PlanStepForm según el step actual.
 const RegisterCompany = () => {
     const {
         step, totalSteps, direction, goNext, goBack,
@@ -82,7 +82,7 @@ const RegisterCompany = () => {
                     )}
 
                     {step === 2 && isPrimaryRegistration && (
-                        <FormUserManage role="super_admin" mode="register" values={ownerValues} onChange={setOwnerField} errors={ownerErrors} />
+                        <UserFormFields role="super_admin" mode="register" values={ownerValues} onChange={setOwnerField} errors={ownerErrors} />
                     )}
 
                     {step === 3 && isPrimaryRegistration && (

@@ -31,9 +31,9 @@ export const getPlanUsageAlerts = (overview: PlanUsageOverview): PlanUsageAlert[
     if (overview.companies.max !== null && overview.companies.used > overview.companies.max) {
         check('companies', 'Empresas del plan', overview.companies);
     }
+    check('users', 'Usuarios del plan', overview.users);
     for (const company of overview.companyUsage) {
         check(`${company.publicId}-branches`, `${company.name} · Sucursales`, company.subsidiaries);
-        check(`${company.publicId}-users`, `${company.name} · Usuarios`, company.users);
         for (const branch of company.branches) {
             check(`${branch.publicId}-spaces`, `${company.name} / ${branch.name} · Canchas`, branch.spaces);
             if (branch.invoicesMonthly.used !== null) {

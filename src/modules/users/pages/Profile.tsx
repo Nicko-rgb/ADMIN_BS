@@ -1,8 +1,8 @@
-import { BadgeCheck, CalendarDays, CheckCircle2, CreditCard, Crown, Edit, KeyRound, Mail, Phone, ShieldCheck, UserCircle, UploadCloud, X } from 'lucide-react';
-import { LoadingScreen, ForbiddenScreen, Button, Modal, FormActions } from '../../../shared/components';
+import { BadgeCheck, CalendarDays, CheckCircle2, CreditCard, Crown, Edit, KeyRound, Mail, Phone, ShieldCheck, UserCircle } from 'lucide-react';
+import { LoadingScreen, ForbiddenScreen, Button } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import ProfileCompanyContext from '../components/ProfileCompanyContext';
-import UserProfileFields from '../components/UserProfileFields';
+import UserFormManage from '../../../shared/components/UserFormManage';
 import useProfile from '../hooks/useProfile';
 import type { HeaderSectionProps } from '../interfaces/user.interface';
 import PasswordFoget from '../../auth/components/PasswordFoget';
@@ -23,7 +23,7 @@ const HeaderSections = ({ title, subtitle, icon: Icon, extra, className }: Heade
 // Vista de cuenta del usuario autenticado. La edición se incorporará en una sección posterior.
 const Profile = () => {
     const {
-        canReadProfile, scopeLevel, companies,
+        canReadProfile, canViewSubscription, scopeLevel, companies,
         profile,
         isLoading,
         subscription,
@@ -36,10 +36,8 @@ const Profile = () => {
         documentLabel,
         birthDateLabel,
         isLoadingSubscription,
-        isSavingProfile,
         isPasswordFogetOpen, openPasswordReset, closePasswordReset,
-        isEditProfileOpen, editForm,
-        openEditProfile, closeEditProfile, setEditField, submitEditProfile,
+        selfForm, openEditProfile, closeEditProfile, reloadProfile,
         navigateToSubscriptions,
     } = useProfile();
 
@@ -85,7 +83,7 @@ const Profile = () => {
                             </dl>
                         </section>
 
-                        {scopeLevel !== 1 && (
+                        {canViewSubscription && (
                             <section className='card profile_subscription_card'>
                                 <HeaderSections
                                     title='Mi suscripción'
@@ -163,17 +161,7 @@ const Profile = () => {
                     {scopeLevel !== 1 && <ProfileCompanyContext companies={companies} scopeLevel={scopeLevel} />}
                 </div>
             </main>
-            <Modal isOpen={isEditProfileOpen} onClose={closeEditProfile} title="Editar mis datos" description="Actualiza tu información personal." icon={Edit} isLoading={isSavingProfile}>
-                {editForm && (
-                    <form onSubmit={submitEditProfile}>
-                        <UserProfileFields form={editForm} setField={setEditField} />
-                        <FormActions>
-                            <Button text="Cancelar" icon={X} color="secondary" type="button" onClick={closeEditProfile} />
-                            <Button text="Guardar cambios" icon={UploadCloud} type="submit" loading={isSavingProfile} />
-                        </FormActions>
-                    </form>
-                )}
-            </Modal>
+            {selfForm && <UserFormManage {...selfForm} onClose={closeEditProfile} onSaved={reloadProfile} />}
             <PasswordFoget isOpen={isPasswordFogetOpen} onClose={closePasswordReset} />
         </div>
     );

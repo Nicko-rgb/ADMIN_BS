@@ -17,7 +17,7 @@ import type {
 
 /**
  * Estado de Configuración de pagos:
- *   1. Empresa (por `?company=publicId`).
+ *   1. Empresa (por `?tenant=tenantId&company=publicId` o `&branch=publicId`).
  *   2. Sus sucursales — nodos del árbol.
  *   3. Tipos de pago del país de la sucursal seleccionada.
  *
@@ -31,6 +31,7 @@ import type {
  */
 const usePaymentConfig = (enabled = true) => {
     const [searchParams] = useSearchParams();
+    const tenantId = searchParams.get('tenant');
     const entityPublicId = searchParams.get('company') ?? searchParams.get('branch');
 
     const { countries, loadCountries } = useCatalogActive();
@@ -93,7 +94,7 @@ const usePaymentConfig = (enabled = true) => {
     }, [enabled, loadCountries]);
 
     useEffect(() => {
-        if (!enabled || !entityPublicId) return;
+        if (!enabled || !tenantId || !entityPublicId) return;
         let active = true;
 
         const load = async () => {
@@ -119,7 +120,7 @@ const usePaymentConfig = (enabled = true) => {
             // `access` lo calcula el backend; acá se descarta lo que no está en
             // alcance (entidad sin acceso → forbidden, sucursales sin acceso → no se listan).
             try {
-                const tree = await ContextService.getContext(entityPublicId);
+                const tree = await ContextService.getContext(tenantId);
                 if (!active) return;
 
                 // `entityPublicId` puede ser el public_id de una empresa o de una
@@ -165,7 +166,7 @@ const usePaymentConfig = (enabled = true) => {
         void load();
 
         return () => { active = false; };
-    }, [enabled, entityPublicId, reloadToken]);
+    }, [enabled, tenantId, entityPublicId, reloadToken]);
 
     const loadTypes = useCallback(async (countryId: number, force = false) => {
         const cached = typesCache.current.get(countryId);

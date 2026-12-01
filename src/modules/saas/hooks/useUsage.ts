@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Gauge } from 'lucide-react';
-import { useCompanyContextStore } from '../../../shared/store/sessionStore';
+import { useSessionStore } from '../../../shared/store/sessionStore';
+import { useTenantTree } from '../../../shared/hooks/useTenantTree';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
@@ -15,7 +16,8 @@ const formatDate = (date: string | null): string => {
 };
 
 export const useUsage = () => {
-    const companies = useCompanyContextStore((state) => state.companies);
+    const tenantId = useSessionStore((state) => state.user?.tenantId);
+    const { companies, isLoading: isLoadingTree } = useTenantTree(tenantId);
     const companyPublicId = (companies.find((company) => company.isPrimary && company.publicId)
         ?? companies.find((company) => company.publicId))?.publicId;
     const [reloadToken, setReloadToken] = useState(0);
@@ -53,7 +55,7 @@ export const useUsage = () => {
 
     const reload = useCallback(() => setReloadToken((value) => value + 1), []);
     const data = companyPublicId && result.companyPublicId === companyPublicId ? result.data : null;
-    const isLoading = Boolean(companyPublicId) && result.requestKey !== requestKey;
+    const isLoading = isLoadingTree || (Boolean(companyPublicId) && result.requestKey !== requestKey);
     const error = result.requestKey === requestKey ? result.error : '';
     const plan = data?.subscription.plan;
     const features = plan ? [
@@ -67,7 +69,7 @@ export const useUsage = () => {
         : [];
 
     return {
-        companyPublicId, data, isLoading, error, reload, features, additionalFeatures,
+        companyPublicId, data, isLoading, isLoadingTree, error, reload, features, additionalFeatures,
         alerts: data ? getPlanUsageAlerts(data) : [],
         subscriptionState: data ? resolveSubscriptionState(data.subscription) : null,
         periodStart: formatDate(data?.subscription.currentPeriodStart ?? null),

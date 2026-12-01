@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import UserService from '../service/userService';
+import ManageUserService from '../../../shared/service/manageUserService';
 import SubscriptionService from '../../saas/service/subscriptionService';
 import type { CompanySubscription } from '../../saas/interfaces/subscription.interface';
 import { resolveSubscriptionState } from '../../saas/utils/subscriptionStatus';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
-import { useCompanyContextStore, useSessionStore } from '../../../shared/store/sessionStore';
+import { useSessionStore } from '../../../shared/store/sessionStore';
+import { useTenantTree } from '../../../shared/hooks/useTenantTree';
 import { usePermission } from '../../../shared/hooks/usePermission';
 import { formatDate, formatDateText } from '../../../shared/utils/formatDate';
-import { DOCUMENT_TYPE_LABELS, ROLE_LABELS } from '../utils/userConstants';
-import type { DocumentType, ManagedRole, UpdateOwnProfilePayload, UserDetail } from '../interfaces/user.interface';
+import { DOCUMENT_TYPE_LABELS, ROLE_LABELS, isManagedRole } from '../../../shared/utils/userConstants';
+import type { DocumentType, ManagedRole, UserDetail, UserFormTarget } from '../../../shared/interfaces/user.interface';
 
 const BILLING_PERIOD_LABELS: Record<string, string> = { monthly: 'Mensual', yearly: 'Anual' };
 const profileName = (profile: UserDetail) => [profile.firstName, profile.lastName].filter(Boolean).join(' ');
@@ -27,24 +27,24 @@ export const useProfile = () => {
     const can = usePermission();
     const navigate = useNavigate();
     const scopeLevel = useSessionStore((state) => state.scopeLevel);
-    const companies = useCompanyContextStore((state) => state.companies);
+    const tenantId = useSessionStore((state) => state.user?.tenantId);
+    const { tree, companies, isLoading: isLoadingTree } = useTenantTree(tenantId);
+    const canViewSubscription = scopeLevel !== 1 && can('subscription.view');
     const subscriptionCompany = companies.find((company) => company.isPrimary) ?? companies[0];
-    const companyPublicId = subscriptionCompany?.publicId;
+    const companyPublicId = canViewSubscription ? subscriptionCompany?.publicId : undefined;
     // Perfil
     const [profile, setProfile] = useState<UserDetail | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     // Suscripción
     const [subscription, setSubscription] = useState<CompanySubscription | null>(null);
     const [isLoadingSubscription, setIsLoadingSubscription] = useState(Boolean(companyPublicId));
-    const [isSavingProfile, setIsSavingProfile] = useState(false);
     const [isPasswordFogetOpen, setPasswordFogetOpen] = useState(false);
-    const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
-    const [editForm, setEditForm] = useState<Required<UpdateOwnProfilePayload> | null>(null);
+    const [selfForm, setSelfForm] = useState<UserFormTarget | null>(null);
 
     const fetchProfile = useCallback(async () => {
         setIsLoading(true);
         try {
-            const detail = await UserService.getOwnProfile();
+            const detail = await ManageUserService.getOwnProfile();
             setProfile(detail);
         } catch (err) {
             toast.error(handleApiError(err));
@@ -65,57 +65,16 @@ export const useProfile = () => {
         }
     }, [companyPublicId]);
 
-    const updateProfile = useCallback(async (payload: UpdateOwnProfilePayload): Promise<boolean> => {
-        setIsSavingProfile(true);
-        try {
-            const result = await UserService.updateOwnProfile(payload);
-            setProfile(result.data);
-            toast.success(result.message);
-            return true;
-        } catch (err) {
-            toast.error(handleApiError(err));
-            return false;
-        } finally {
-            setIsSavingProfile(false);
-        }
-    }, []);
-
+    // Autoedición en el modal global — el dueño del tenant además se reasigna sobre su árbol.
     const openEditProfile = () => {
-        if (!profile) return;
-        setEditForm({
-            first_name: profile.firstName ?? '',
-            last_name: profile.lastName ?? '',
-            email: profile.email ?? '',
-            phone: profile.phone,
-            country_id: profile.countryId ?? 0,
-            document_type: profile.documentType,
-            document_number: profile.documentNumber,
-            date_birth: profile.dateBirth,
-        });
-        setIsEditProfileOpen(true);
+        if (!profile || !isManagedRole(profile.role)) return;
+        setSelfForm({ mode: 'self', role: profile.role, tenantId: tree?.isOwner ? tree.tenantId : null });
     };
 
-    const closeEditProfile = () => {
-        if (isSavingProfile) return;
-        setIsEditProfileOpen(false);
-        setEditForm(null);
-    };
+    const closeEditProfile = () => setSelfForm(null);
 
     const openPasswordReset = () => setPasswordFogetOpen(true);
     const closePasswordReset = () => setPasswordFogetOpen(false);
-
-    const setEditField = (name: keyof UpdateOwnProfilePayload) => (value: string | number | boolean | null) => {
-        setEditForm((current) => current ? { ...current, [name]: value } : current);
-    };
-
-    const submitEditProfile = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (!editForm) return;
-        if (await updateProfile(editForm)) {
-            setIsEditProfileOpen(false);
-            setEditForm(null);
-        }
-    };
 
     useEffect(() => {
         fetchProfile();
@@ -133,6 +92,7 @@ export const useProfile = () => {
 
     return {
         canReadProfile: can('user.profile_view'),
+        canViewSubscription,
         scopeLevel,
         companies,
         profile,
@@ -146,18 +106,14 @@ export const useProfile = () => {
         roleLabel: profile ? ROLE_LABELS[profile.role as ManagedRole] ?? profile.role : '',
         documentLabel: profile?.documentType ? DOCUMENT_TYPE_LABELS[profile.documentType as DocumentType] : null,
         birthDateLabel: profile ? formatDateText(profile.dateBirth) : '—',
-        isLoadingSubscription,
-        isSavingProfile,
-        updateProfile,
+        isLoadingSubscription: isLoadingSubscription || isLoadingTree,
         isPasswordFogetOpen,
         openPasswordReset,
         closePasswordReset,
-        isEditProfileOpen,
-        editForm,
+        selfForm,
         openEditProfile,
         closeEditProfile,
-        setEditField,
-        submitEditProfile,
+        reloadProfile: fetchProfile,
         navigateToSubscriptions: () => navigate('/suscriptions'),
     };
 };

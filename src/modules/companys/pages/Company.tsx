@@ -10,11 +10,11 @@ import { PlanUsageBar } from '../../saas/components/PlanUsageBar';
 import { usePermission } from '../../../shared/hooks/usePermission';
 import { formatPhone } from '../../../shared/utils/formatText';
 import { formatDateText } from '../../../shared/utils/formatDate';
-import { DOCUMENT_TYPE_LABELS, ROLE_LABELS, ROLE_MANAGE_PERMISSIONS } from '../../users/utils/userConstants';
+import { DOCUMENT_TYPE_LABELS, ROLE_LABELS, ROLE_MANAGE_PERMISSIONS } from '../../../shared/utils/userConstants';
 import { ManageUserPermissions } from '../../users/components/ManageUserPermissions';
 import CompanyEdit from '../components/CompanyEdit';
 import SucursalForm from '../components/SucursalForm';
-import UserAsingSucursal from '../components/UserAsingSucursal';
+import UserFormManage from '../../../shared/components/UserFormManage';
 import useCompany from '../hooks/useCompany';
 import '../styles/Company.css';
 
@@ -29,7 +29,7 @@ const Company = () => {
         company, subsidiaries, users, branchesStatus, usersStatus, isLoading, errorStatus, errorMessage, retry, planUsage,
         isEditCompanyOpen, openEditCompany, closeEditCompany, isSavingCompany,
         handleSubmitCompanyEdit, companyEditProps,
-        openRegisterSucursal, isUserModalOpen, openUserModal, closeUserModal,
+        openRegisterSucursal, userForm, openUserModal, openManageUser, canManageUser, closeUserForm,
         isRegisterSucursalOpen, closeRegisterSucursal,
     } = useCompany();
 
@@ -102,7 +102,7 @@ const Company = () => {
                             text="Configurar Pagos"
                             icon={Settings}
                             color="secondary"
-                            onClick={() => navigate(`/company/payments/config?company=${company.publicId}`)}
+                            onClick={() => navigate(`/company/payments/config?tenant=${company.tenantId}&company=${company.publicId}`)}
                         />
                     </div>
                 </div>
@@ -214,7 +214,7 @@ const Company = () => {
             <section className="section_company">
                 <header className="header">
                     <span className="icon center"><Users size={19} /></span>
-                    <div className="heading"><h2>Usuarios</h2><p>Personas con acceso a esta empresa.</p></div>
+                    <div className="heading"><h2>Usuarios</h2><p>Usuarios del grupo y sus accesos en esta empresa.</p></div>
                     <div className="controls">
                         <PlanUsageBar value={planUsage?.users} label="Usuarios" />
                         {canManageCompanyUsers && (
@@ -242,33 +242,30 @@ const Company = () => {
                                         </p>
                                     </div>
 
-                                    <div className="user_sucursales">
-                                        {user.sucursales.map((sucursal) => (
-                                            <span className="sucursal_pill center" key={sucursal.publicId}>
-                                                <Store size={16} />{sucursal.name ?? '—'}
+                                    <div className="user_assignments">
+                                        {user.assignments.map((assignment) => (
+                                            <span className={`assignment_pill center ${assignment.entity}`} key={assignment.publicId} title={assignment.entity === 'company' ? 'Empresa' : 'Sucursal'}>
+                                                {assignment.entity === 'company' ? <Building2 size={16} /> : <Store size={16} />}{assignment.name ?? '—'}
                                             </span>
                                         ))}
                                     </div>
-                                    {canManagePermissions && (
+                                    {(canManagePermissions || canManageUser(user)) && (
                                         <div className="card_actions">
-                                            <Button
-                                                text="Permisos"
-                                                icon={ShieldCheck}
-                                                color="secondary"
-                                                onClick={() => setManagingUser({
-                                                    publicId: user.publicId,
-                                                    name: `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.email || '—',
-                                                })}
-                                                size='lg'
-                                            />
-                                            <Button
-                                                text="Gestionar"
-                                                icon={UserCog}
-                                                color="secondary"
-                                                disabled
-                                                onClick={() => { }}
-                                                size='lg'
-                                            />
+                                            {canManagePermissions && (
+                                                <Button
+                                                    text="Permisos"
+                                                    icon={ShieldCheck}
+                                                    color="secondary"
+                                                    onClick={() => setManagingUser({
+                                                        publicId: user.publicId,
+                                                        name: `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.email || '—',
+                                                    })}
+                                                    size='lg'
+                                                />
+                                            )}
+                                            {canManageUser(user) && (
+                                                <Button text="Gestionar" icon={UserCog} color="secondary" onClick={() => openManageUser(user)} size='lg' />
+                                            )}
                                         </div>
                                     )}
                                 </article>
@@ -287,13 +284,7 @@ const Company = () => {
                 fields={companyEditProps}
             />
 
-            {canManageCompanyUsers && isUserModalOpen && (
-                <UserAsingSucursal
-                    tenant={company.tenantId}
-                    onClose={closeUserModal}
-                    onSaved={retry}
-                />
-            )}
+            {userForm && <UserFormManage {...userForm} onClose={closeUserForm} onSaved={retry} />}
 
             {canManagePermissions && (
                 <ManageUserPermissions

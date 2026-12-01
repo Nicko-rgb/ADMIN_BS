@@ -332,19 +332,27 @@
                     }
                 }
 
-                .user_sucursales {
+                .user_assignments {
                     display: flex;
                     flex-wrap: wrap;
                     gap: .5rem;
 
-                    .sucursal_pill {
+                    .assignment_pill {
                         gap: 5px;
                         padding: .4rem .7rem;
                         border-radius: var(--radius-sm);
-                        background: var(--accent-light);
-                        color: var(--accent);
                         font-size: 1.3rem;
                         font-weight: 500;
+
+                        &.company {
+                            background: var(--primary-light);
+                            color: var(--primary);
+                        }
+
+                        &.sucursal {
+                            background: var(--accent-light);
+                            color: var(--accent);
+                        }
                     }
                 }
 

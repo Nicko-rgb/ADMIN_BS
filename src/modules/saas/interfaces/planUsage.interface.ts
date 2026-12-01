@@ -35,7 +35,6 @@ export interface PlanBranchUsage {
 export interface PlanCompanyUsage extends PlanPrimaryCompany {
     isPrimary: boolean;
     subsidiaries: PlanLimitUsage;
-    users: PlanLimitUsage;
     branches: PlanBranchUsage[];
 }
 
@@ -43,6 +42,8 @@ export interface PlanUsageOverview {
     company: PlanPrimaryCompany;
     subscription: CompanySubscription;
     companies: PlanLimitUsage;
+    /** Usuarios del grupo (tenant) — el cupo aplica a todo el plan, no por empresa. */
+    users: PlanLimitUsage;
     companyUsage: PlanCompanyUsage[];
     invoicesTrackingAvailable: boolean;
     updatedAt: string;

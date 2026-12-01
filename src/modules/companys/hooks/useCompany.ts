@@ -10,6 +10,10 @@ import { hasPlanRoom } from '../../saas/utils/planUsage';
 import CompanyService from '../service/companyService';
 import SucursalService from '../service/sucursalService';
 import UserService from '../../users/service/userService';
+import { usePermission } from '../../../shared/hooks/usePermission';
+import { useSessionStore } from '../../../shared/store/sessionStore';
+import { ROLE_MANAGE_PERMISSIONS } from '../../../shared/utils/userConstants';
+import type { UserFormTarget } from '../../../shared/interfaces/user.interface';
 import { COMPANY_REQUIRED_FIELDS, EMPTY_COMPANY_FORM } from '../utils/tenantForm';
 import useTenantForm from './useTenantForm';
 import type { CompanyDetail, CompanySubsidiary, CompanyUser } from '../interfaces/company.interface';
@@ -143,16 +147,30 @@ export const useCompany = () => {
 
     const closeRegisterSucursal = () => setIsRegisterSucursalOpen(false);
 
-    // Modal de alta de usuario de sucursal
-    const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+    // Modal global de usuario — alta, edición o el propio perfil, con el árbol del tenant de esta empresa.
+    const can = usePermission();
+    const sessionUserPublicId = useSessionStore((state) => state.user?.publicId);
+    const [userForm, setUserForm] = useState<UserFormTarget | null>(null);
+
     const openUserModal = () => {
+        if (!company) return;
         if (!hasPlanRoom(planUsage?.users)) {
             return toast.warning('Alcanzaste el límite de tu plan para registrar usuarios, actualiza de plan.', { duration: 5000 });
         }
-        setIsUserModalOpen(true);
+        setUserForm({ mode: 'register', role: 'administrador', tenantId: company.tenantId });
     };
 
-    const closeUserModal = () => setIsUserModalOpen(false);
+    const isSelf = (user: CompanyUser) => user.publicId === sessionUserPublicId;
+    const canManageUser = (user: CompanyUser) => isSelf(user) || can(ROLE_MANAGE_PERMISSIONS[user.role]);
+
+    const openManageUser = (user: CompanyUser) => {
+        if (!company) return;
+        setUserForm(isSelf(user)
+            ? { mode: 'self', role: user.role, tenantId: company.tenantId }
+            : { mode: 'edit', role: user.role, publicId: user.publicId, tenantId: company.tenantId });
+    };
+
+    const closeUserForm = () => setUserForm(null);
 
     return {
         company,
@@ -179,9 +197,11 @@ export const useCompany = () => {
 
         openRegisterSucursal,
 
-        isUserModalOpen,
+        userForm,
         openUserModal,
-        closeUserModal,
+        openManageUser,
+        canManageUser,
+        closeUserForm,
         isRegisterSucursalOpen,
         closeRegisterSucursal,
     };

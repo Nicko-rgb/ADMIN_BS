@@ -3,10 +3,8 @@ import type { CSSProperties } from "react"
 import { useState } from "react"
 import { Copy, Check, Layers } from "lucide-react"
 
-import {
-    useCompanyContextStore,
-    useSessionStore,
-} from "../store/sessionStore"
+import { useSessionStore } from "../store/sessionStore"
+import { useTenantTree } from "../hooks/useTenantTree"
 
 const pageStyle: CSSProperties = {
     padding: 24,
@@ -143,7 +141,7 @@ const ContextPrueba = () => {
     const permissions = useSessionStore((state) => state.permissions)
     const scopeLevel = useSessionStore((state) => state.scopeLevel)
 
-    const companies = useCompanyContextStore((state) => state.companies)
+    const { tree } = useTenantTree(user?.tenantId)
 
     return (
         <div style={pageStyle}>
@@ -172,9 +170,9 @@ const ContextPrueba = () => {
             />
 
             <Block
-                title="context.companies"
-                value={companies}
-                code="const companies = useCompanyContextStore((state) => state.companies)"
+                title="tree-tenant"
+                value={tree}
+                code="const { tree } = useTenantTree(user?.tenantId)"
             />
         </div>
     )

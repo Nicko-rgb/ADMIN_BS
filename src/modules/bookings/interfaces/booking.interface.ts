@@ -40,8 +40,8 @@ export interface CalendarStoreState {
     tree: CompanyBranchTree | null;
     treeStatus: CalendarTreeStatus;
     treeError: string | null;
-    /** Última sucursal solicitada, para descartar respuestas viejas. */
-    requestedSucursal: string | null;
+    /** Último tenant solicitado, para descartar respuestas viejas. */
+    requestedTenant: string | null;
 
     /** Selección explícita del usuario; null = usar la primera sucursal disponible. */
     branchId: string | null;
@@ -50,7 +50,7 @@ export interface CalendarStoreState {
     view: BookingCalendarView;
     viewDate: Date;
 
-    loadTree: (sucursalPublicId: string, options?: { force?: boolean }) => Promise<void>;
+    loadTree: (tenantId: string, options?: { force?: boolean }) => Promise<void>;
     setTree: (tree: CompanyBranchTree | null, error?: string | null) => void;
     selectBranch: (publicId: string) => void;
     selectSpace: (publicId: string) => void;

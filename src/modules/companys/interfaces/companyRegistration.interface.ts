@@ -1,4 +1,4 @@
-import type { CreateManagedUserPayload } from '../../users/interfaces/user.interface';
+import type { CreateManagedUserPayload } from '../../../shared/interfaces/user.interface';
 import type { TenantFormErrors } from '../utils/tenantForm';
 
 // Paso 1 — datos de la empresa. ubigeo_id es el distrito (nivel 3) final, resuelto por la

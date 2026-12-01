@@ -7,10 +7,11 @@ import CompanyService from '../service/companyService';
 import { COMPANY_REQUIRED_FIELDS, EMPTY_COMPANY_FORM } from '../utils/tenantForm';
 import useTenantForm from './useTenantForm';
 import { hasErrors } from '../../../shared/utils/formErrors';
-import { createEmptyUserForm, toUserPayload, validateUserForm } from '../../users/utils/userForm';
+import { createEmptyUserForm, toUserPayload, validateUserForm } from '../../../shared/utils/userForm';
 import type { PlanStepForm } from '../interfaces/companyRegistration.interface';
-import type { UserFormValues } from '../../users/interfaces/user.interface';
-import { useCompanyContextStore, useSessionStore } from '../../../shared/store/sessionStore';
+import type { UserFormValues } from '../../../shared/interfaces/user.interface';
+import { useSessionStore } from '../../../shared/store/sessionStore';
+import { useTenantTree } from '../../../shared/hooks/useTenantTree';
 
 const EMPTY_PLAN_FORM: PlanStepForm = {
     plan_public_id: '',
@@ -20,13 +21,14 @@ const EMPTY_PLAN_FORM: PlanStepForm = {
 /**
  * Wizard de alta de empresa — 3 pasos (empresa, dueño, plan) en un solo hook. El paso "empresa"
  * reusa useTenantForm (mismo estado que la edición de empresa y que el modal de sucursal); el
- * paso "dueño" usa los helpers de FormUserManage con rol super_admin en modo alta.
+ * paso "dueño" usa los helpers de UserFormManage con rol super_admin en modo alta.
  */
 export const useRegisterCompany = () => {
     const navigate = useNavigate();
     const { plans, loadPlans } = useCatalogActive();
     const isPrimaryRegistration = useSessionStore((state) => state.scopeLevel === 1);
-    const contextCompanies = useCompanyContextStore((state) => state.companies);
+    const tenantId = useSessionStore((state) => state.user?.tenantId);
+    const { companies: contextCompanies } = useTenantTree(tenantId);
     const sourceCompanies = contextCompanies.filter((company) => company.access || company.sucursales.some((branch) => branch.access));
     const [selectedSource, setSourceCompany] = useState('');
     const sourceCompanyPublicId = selectedSource || (sourceCompanies.length === 1 ? sourceCompanies[0].publicId : '');

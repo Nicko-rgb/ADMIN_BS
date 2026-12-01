@@ -19,13 +19,13 @@ const EMPTY_SPACES: CompanyTreeSpace[] = [];
  * selección se derivan del estado global de la store.
  */
 const useCalendar = () => {
-    const { sucursalPublicId } = useParams<{ sucursalPublicId: string }>();
+    const { tenantId, sucursalPublicId } = useParams<{ tenantId: string; sucursalPublicId: string }>();
     const navigate = useNavigate();
 
     const tree = useCalendarStore((state) => state.tree);
     const treeStatus = useCalendarStore((state) => state.treeStatus);
     const storeTreeError = useCalendarStore((state) => state.treeError);
-    const requestedSucursal = useCalendarStore((state) => state.requestedSucursal);
+    const requestedTenant = useCalendarStore((state) => state.requestedTenant);
     const branchId = useCalendarStore((state) => state.branchId);
     const spaceId = useCalendarStore((state) => state.spaceId);
     const view = useCalendarStore((state) => state.view);
@@ -43,13 +43,13 @@ const useCalendar = () => {
     const goToday = useCalendarStore((state) => state.goToday);
 
     const syncTree = useCallback(() => {
-        if (!sucursalPublicId) {
+        if (!tenantId || !sucursalPublicId) {
             setTree(null, 'Sucursal no encontrada.');
             return;
         }
 
-        void loadTree(sucursalPublicId);
-    }, [sucursalPublicId, loadTree, setTree]);
+        void loadTree(tenantId);
+    }, [tenantId, sucursalPublicId, loadTree, setTree]);
 
     useEffect(() => {
         syncTree();
@@ -66,19 +66,12 @@ const useCalendar = () => {
     }, [sucursalPublicId, storeSelectBranch]);
 
     const retry = useCallback(() => {
-        if (!sucursalPublicId) return;
-        void loadTree(sucursalPublicId, { force: true });
-    }, [sucursalPublicId, loadTree]);
+        if (!tenantId) return;
+        void loadTree(tenantId, { force: true });
+    }, [tenantId, loadTree]);
 
-    // Si la sucursal pedida ya está en el árbol cargado (mismo tenant), el
-    // árbol no está viejo aunque `requestedSucursal` todavía no se actualice.
-    const treeHasRequestedBranch = !!sucursalPublicId
-        && (tree?.companies?.some((item) => item.sucursales?.some((branch) => branch.publicId === sucursalPublicId)) ?? false);
-
-    // Mientras la respuesta de otra sucursal está en vuelo no se muestra el árbol viejo.
-    const isStaleTree = !!sucursalPublicId
-        && requestedSucursal !== sucursalPublicId
-        && !treeHasRequestedBranch;
+    // Mientras la respuesta de otro tenant está en vuelo no se muestra el árbol viejo.
+    const isStaleTree = !!tenantId && requestedTenant !== tenantId;
     const currentCompanies = isStaleTree ? EMPTY_COMPANIES : (tree?.companies ?? EMPTY_COMPANIES);
     const isTreeLoading = treeStatus === 'idle' || treeStatus === 'loading' || isStaleTree;
 
@@ -221,10 +214,10 @@ const useCalendar = () => {
     // Cambiar de sucursal navega a la URL de esa sucursal: el enlace queda
     // compartible y atrás/adelante funcionan. El store se sincroniza con la URL.
     const selectBranch = useCallback((publicId: string) => {
-        if (publicId !== sucursalPublicId) {
-            navigate(`/bookings/branch/${encodeURIComponent(publicId)}`);
+        if (tenantId && publicId !== sucursalPublicId) {
+            navigate(`/bookings/${encodeURIComponent(tenantId)}/branch/${encodeURIComponent(publicId)}`);
         }
-    }, [navigate, sucursalPublicId]);
+    }, [navigate, tenantId, sucursalPublicId]);
 
     return {
         company,

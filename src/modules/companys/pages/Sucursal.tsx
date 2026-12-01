@@ -180,7 +180,7 @@ const Sucursal = () => {
                                         type="button"
                                         role="menuitem"
                                         className="cover_menu_item"
-                                        onClick={() => navigate(`/company/payments/config?branch=${sucursal.publicId}`)}
+                                        onClick={() => navigate(`/company/payments/config?tenant=${sucursal.tenantId}&branch=${sucursal.publicId}`)}
                                     >
                                         <CreditCard size={16} />Cuenta de Pagos
                                     </button>

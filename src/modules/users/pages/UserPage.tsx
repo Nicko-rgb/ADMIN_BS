@@ -1,18 +1,17 @@
 import { useState } from 'react';
-import { Pencil, Plus, Search, ShieldCheck, UploadCloud, UserCog, Users as UsersIcon, X } from 'lucide-react';
+import { Pencil, Plus, Search, ShieldCheck, Users as UsersIcon } from 'lucide-react';
 import { Table, TableActions, TableImage } from '../../../shared/components/Table';
 import type { TableAction, TableColumn } from '../../../shared/components/Table';
 import { usePageHeader } from '../../../shared/store/headerStore';
-import { Modal } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/Button';
-import { InputField, SelectField, FormActions, ForbiddenScreen, LoadingScreen } from '../../../shared/components';
+import { InputField, SelectField, ForbiddenScreen } from '../../../shared/components';
+import UserFormManage from '../../../shared/components/UserFormManage';
 import { usePermission } from '../../../shared/hooks/usePermission';
 import useUsers from '../hooks/useUsers';
 import { formatPhone } from '../../../shared/utils/formatText';
-import { DOCUMENT_TYPE_LABELS, ROLE_MANAGE_PERMISSIONS, isManagedRole } from '../utils/userConstants';
-import { FormUserManage } from '../components/FormUserManage';
+import { DOCUMENT_TYPE_LABELS, ROLE_MANAGE_PERMISSIONS, isManagedRole } from '../../../shared/utils/userConstants';
 import { ManageUserPermissions } from '../components/ManageUserPermissions';
-import type { UserAdmin, DocumentType } from '../interfaces/user.interface';
+import type { UserAdmin, DocumentType } from '../../../shared/interfaces/user.interface';
 import '../styles/UserPage.css';
 
 // Listado, búsqueda, filtros (rol, país), edición y gestión de permisos de los usuarios del sistema.
@@ -24,7 +23,7 @@ const UserCatalog = () => {
         search, setSearch,
         roleFilter, setRoleFilter, roleOptions, roleLabel,
         countryFilter, setCountryFilter, countryOptions,
-        editing, editValues, isLoadingDetail, isSaving, isEditValid, openEdit, closeEdit, setEditField, handleSubmitEdit,
+        editing, openEdit, closeEdit, reload,
     } = useUsers();
 
     usePageHeader({
@@ -120,19 +119,7 @@ const UserCatalog = () => {
                 pagination={pagination}
                 onPageChange={setPage}
             />
-            <Modal isOpen={editing !== null} onClose={closeEdit} title="Editar usuario" icon={UserCog} size="md">
-                {isLoadingDetail || !editing || !editValues ? (
-                    <LoadingScreen message="Cargando datos del usuario..." size="sm" />
-                ) : (
-                    <form onSubmit={handleSubmitEdit}>
-                        <FormUserManage role={editing.role} mode="edit" values={editValues} onChange={setEditField} />
-                        <FormActions>
-                            <Button text="Cancelar" icon={X} size="lg" color="secondary" type="button" onClick={closeEdit} />
-                            <Button text="Guardar" icon={UploadCloud} size="lg" type="submit" loading={isSaving} disabled={!isEditValid} />
-                        </FormActions>
-                    </form>
-                )}
-            </Modal>
+            {editing && <UserFormManage {...editing} onClose={closeEdit} onSaved={reload} />}
             {can('user.permission_manage') && (
                 <ManageUserPermissions
                     publicId={managingUser?.publicId ?? null}

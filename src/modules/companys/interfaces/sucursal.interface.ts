@@ -33,6 +33,7 @@ export interface SucursalUbigeo {
 // Detalle de una sucursal — se busca por su propio publicId, nunca ids internos ni tenant.
 export interface SucursalDetail {
     publicId: string;
+    tenantId: string;
     companyPublicId: string | null;
     companyName: string | null;
     name: string;

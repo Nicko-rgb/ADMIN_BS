@@ -12,7 +12,8 @@ import {
     InputField, Modal, SelectField, Tabs, TextAreaField, ToggleField,
 } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
-import { useCompanyContextStore } from '../../../shared/store/sessionStore';
+import { useSessionStore } from '../../../shared/store/sessionStore';
+import { useTenantTree } from '../../../shared/hooks/useTenantTree';
 import { formatDateText } from '../../../shared/utils/formatDate';
 import toast from '../../../shared/utils/toast';
 import '../styles/Promociones.css';
@@ -620,7 +621,8 @@ const PromotionForm = ({ promotion, onClose, onSave }: PromotionFormProps) => {
 const Promociones = () => {
     const [params] = useSearchParams();
     const branchPublicId = params.get('branch');
-    const companies = useCompanyContextStore((state) => state.companies);
+    const tenantId = useSessionStore((state) => state.user?.tenantId);
+    const { companies } = useTenantTree(tenantId);
     const company = companies.find((item) => item.sucursales.some((branch) => branch.publicId === branchPublicId));
     const branch = company?.sucursales.find((item) => item.publicId === branchPublicId);
 

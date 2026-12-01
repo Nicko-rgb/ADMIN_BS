@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
-import ManageUserService from '../service/manageUserService';
+import ManageUserService from '../../../shared/service/manageUserService';
 import { useCatalogActive } from '../../../shared/hooks/useCatalogActive';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
-import { isManagedRole } from '../utils/userConstants';
-import { isUserFormValid, toUserPayload, userFormFromDetail } from '../utils/userForm';
+import { isManagedRole } from '../../../shared/utils/userConstants';
 import type { PaginationMeta } from '../../../shared/interfaces/pagination.interface';
-import type { ManagedRole, UserAdmin, UserFormValues } from '../interfaces/user.interface';
+import type { UserAdmin, UserFormTarget } from '../../../shared/interfaces/user.interface';
 
 const PAGE_LIMIT = 20; // igual al default de paginationQuerySchema en el backend
 const SEARCH_DEBOUNCE_MS = 500;
@@ -15,8 +13,7 @@ const SEARCH_DEBOUNCE_MS = 500;
 const EMPTY_PAGINATION: PaginationMeta = { page: 1, limit: PAGE_LIMIT, total: 0, totalPages: 1 };
 
 // Catálogo global de usuarios, paginado en el backend, con búsqueda (nombre o correo), filtros por
-// rol y país, edición (FormUserManage, sin sucursales: el catálogo no tiene contexto de empresa) y
-// gestión de permisos directos (ManageUserPermissions).
+// rol y país, edición (UserFormManage, con el árbol del tenant de cada usuario) y permisos directos.
 const useUsers = () => {
     const [items, setItems] = useState<UserAdmin[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -33,10 +30,7 @@ const useUsers = () => {
     const roleOptions = roles.map((role) => ({ value: role.key, label: role.label }));
     const roleLabel = (key: string) => roles.find((role) => role.key === key)?.label ?? key;
 
-    const [editing, setEditing] = useState<{ role: ManagedRole; publicId: string } | null>(null);
-    const [editValues, setEditValues] = useState<UserFormValues | null>(null);
-    const [isLoadingDetail, setIsLoadingDetail] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
+    const [editing, setEditing] = useState<UserFormTarget | null>(null);
 
     const setPage = (page: number) => setPagination((prev) => ({ ...prev, page }));
 
@@ -94,52 +88,12 @@ const useUsers = () => {
 
     // Edición ────────────────────────────────────────────────────────────────────────────────
 
-    const openEdit = async (row: UserAdmin) => {
+    const openEdit = (row: UserAdmin) => {
         if (!isManagedRole(row.role)) return;
-        const role = row.role;
-
-        setEditing({ role, publicId: row.publicId });
-        setEditValues(null);
-        setIsLoadingDetail(true);
-        try {
-            const detail = await ManageUserService.getById(role, row.publicId);
-            setEditValues(userFormFromDetail(role, detail, false));
-        } catch (err) {
-            toast.error(handleApiError(err));
-            setEditing(null);
-        } finally {
-            setIsLoadingDetail(false);
-        }
+        setEditing({ mode: 'edit', role: row.role, publicId: row.publicId, tenantId: row.tenantId });
     };
 
-    const closeEdit = () => {
-        setEditing(null);
-        setEditValues(null);
-    };
-
-    const setEditField = <K extends keyof UserFormValues>(field: K, value: UserFormValues[K]) => {
-        setEditValues((prev) => (prev ? { ...prev, [field]: value } : prev));
-    };
-
-    const isEditValid = editing !== null && editValues !== null && isUserFormValid(editing.role, 'edit', editValues);
-
-    const handleSubmitEdit = async (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        if (!editing || !editValues || !isEditValid) return;
-
-        setIsSaving(true);
-        toast.loading('Guardando cambios...');
-        try {
-            const result = await ManageUserService.update(editing.role, editing.publicId, toUserPayload(editing.role, 'edit', editValues));
-            toast.success(result.message);
-            closeEdit();
-            reload();
-        } catch (err) {
-            toast.error(handleApiError(err));
-        } finally {
-            setIsSaving(false);
-        }
-    };
+    const closeEdit = () => setEditing(null);
 
     return {
         items, isLoading,
@@ -147,7 +101,7 @@ const useUsers = () => {
         search, setSearch,
         roleFilter, setRoleFilter, roleOptions, roleLabel,
         countryFilter, setCountryFilter, countryOptions,
-        editing, editValues, isLoadingDetail, isSaving, isEditValid, openEdit, closeEdit, setEditField, handleSubmitEdit,
+        editing, openEdit, closeEdit, reload,
     };
 };
 
