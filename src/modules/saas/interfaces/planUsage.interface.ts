@@ -22,3 +22,35 @@ export interface PlanUsage {
     spaces: PlanLimitUsage;
     invoicesMonthly: PlanLimitUsage;
 }
+import type { CompanySubscription } from './subscription.interface';
+
+
+export interface PlanBranchUsage {
+    publicId: string;
+    name: string;
+    spaces: PlanLimitUsage;
+    invoicesMonthly: { used: number | null; max: number | null };
+}
+
+export interface PlanCompanyUsage extends PlanPrimaryCompany {
+    isPrimary: boolean;
+    subsidiaries: PlanLimitUsage;
+    branches: PlanBranchUsage[];
+}
+
+export interface PlanUsageOverview {
+    company: PlanPrimaryCompany;
+    subscription: CompanySubscription;
+    companies: PlanLimitUsage;
+    /** Usuarios del grupo (tenant) — el cupo aplica a todo el plan, no por empresa. */
+    users: PlanLimitUsage;
+    companyUsage: PlanCompanyUsage[];
+    invoicesTrackingAvailable: boolean;
+    updatedAt: string;
+}
+
+export interface PlanUsageAlert {
+    key: string;
+    message: string;
+    tone: 'warning' | 'danger';
+}

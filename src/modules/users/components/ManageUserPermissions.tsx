@@ -107,7 +107,7 @@ export const ManageUserPermissions = ({ publicId, userName, onClose, onSaved }: 
     };
 
     return (
-        <Modal isOpen={publicId !== null} onClose={onClose} title={`Permisos de ${userName}`} icon={ShieldCheck} size="lg">
+        <Modal isOpen={publicId !== null} onClose={onClose} title={`Permisos de ${userName}`} icon={ShieldCheck}>
             {isLoading ? (
                 <div className="manage_permissions_loading">Cargando permisos...</div>
             ) : (

@@ -610,8 +610,8 @@ export const BussinesHour = ({ isOpen, onClose, spacePublicId, businessHours, on
             </div>
             <FormActions className="bh_footer">
                 <p className="bh_footer_note">Los cambios se aplican al guardar.</p>
-                <Button text="Cancelar" color="secondary" type="button" onClick={onClose} disabled={isSaving} />
-                <Button text="Guardar horarios" icon={Check} iconPosition="left" type="submit" form={formId} loading={isSaving} />
+                <Button text="Cancelar" size='lg' color="secondary" type="button" onClick={onClose} disabled={isSaving} />
+                <Button text="Guardar horarios" size='lg' icon={Check} iconPosition="left" type="submit" form={formId} loading={isSaving} />
             </FormActions>
         </Modal>
     );

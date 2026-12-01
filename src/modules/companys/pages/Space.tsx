@@ -39,6 +39,7 @@ const Space = () => {
     const { spacePublicId, space, media, businessHours, isLoading, mLoading, hLoading, errorStatus, errorMessage,
         retry, reloadMedia, reloadHours, activeTab, handleTabChange, isPanelModalOpen, openPanelModal, closePanelModal,
         mediaToDelete, setMediaToDelete, isDeleting, handleDeleteMedia, isTogglingStatus, handleToggleStatus,
+        dayLabels, formatTime,
     } = useSpace();
 
     const [isEditOpen, setIsEditOpen] = useState(false);
@@ -49,8 +50,8 @@ const Space = () => {
         showCard: false,
         breadcrumbs: [
             { label: 'Empresas', path: '/companys' },
-            ...(space?.parent?.companyName && space.parent.companyPublicId ? [{ label: space.parent.companyName, path: `/companys/company/${space.parent.companyPublicId}` }] : []),
-            ...(space?.parent?.sucursalName && space.parent.sucursalPublicId ? [{ label: space.parent.sucursalName, path: `/companys/company/sucursal/${space.parent.sucursalPublicId}` }] : []),
+            ...(space?.parent?.companyName && space.parent.companyPublicId ? [{ label: space.parent.companyName, path: `/company/${space.parent.companyPublicId}` }] : []),
+            ...(space?.parent?.sucursalName && space.parent.sucursalPublicId ? [{ label: space.parent.sucursalName, path: `/company/sucursal/${space.parent.sucursalPublicId}` }] : []),
             { label: space?.name || 'Cargando...' },
         ],
     });
@@ -86,6 +87,11 @@ const Space = () => {
         return groups;
     }, {} as Record<string, typeof businessHours>);
 
+    // Mismo orden que el sidebar de BussinesHour (lunes → domingo).
+    const scheduleDays = (Object.keys(dayLabels) as Array<keyof typeof dayLabels>)
+        .filter((day) => groupedHours[day]?.length)
+        .map((day) => [day, groupedHours[day]] as const);
+
     return (
         <div className="space_page">
             <main>
@@ -107,7 +113,7 @@ const Space = () => {
                         </div>
                     </div>
                     <div className="cover_actions">
-                        <Button text="Editar" size="sm" icon={Pencil} onClick={() => setIsEditOpen(true)} />
+                        <Button text="Editar" icon={Pencil} onClick={() => setIsEditOpen(true)} />
                     </div>
                 </section>
 
@@ -213,13 +219,13 @@ const Space = () => {
                                             </thead>
 
                                             <tbody>
-                                                {Object.entries(groupedHours).map(([day, hours]) =>
+                                                {scheduleDays.map(([day, hours]) =>
                                                     hours.map((hour, index) => (
                                                         <tr key={hour.hourId}>
                                                              {index === 0 && (
-                                                                <td className="schedule_day" rowSpan={hours.length}>{day}</td>
+                                                                <td className="schedule_day" rowSpan={hours.length}>{dayLabels[day]}</td>
                                                             )}
-                                                            <td><span className="schedule_time">{hour.startTime} – {hour.endTime}</span></td>
+                                                            <td><span className="schedule_time">{formatTime(hour.startTime)} – {formatTime(hour.endTime)}</span></td>
                                                             <td><span className="schedule_price">S/ {Number(hour.price).toFixed(2)}</span></td>
                                                             <td><span className={`schedule_status ${hour.isClosed ? 'closed' : 'open'}`}>{hour.isClosed ? 'Cerrado' : 'Abierto'}</span></td>
                                                         </tr>

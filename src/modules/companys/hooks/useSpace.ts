@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { handleApiError, getApiErrorStatus } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
 import SpaceService from '../service/spaceService';
@@ -22,8 +22,24 @@ const DAY_LABELS = {
 
 const formatTime = (time: string) => time.slice(0, 5);
 
+/** Hash de la URL de cada tab — así la pestaña sobrevive a una recarga. */
+const TAB_HASHES: Record<SpaceTab, string> = {
+    gallery: 'gallery',
+    schedule: 'hours',
+};
+
+/** Hash de la URL → tab. `null` si no corresponde a ninguna pestaña. */
+const tabFromHash = (hash: string): SpaceTab | null => {
+    const value = hash.replace(/^#/, '');
+    if (value === TAB_HASHES.gallery) return 'gallery';
+    if (value === TAB_HASHES.schedule) return 'schedule';
+    return null;
+};
+
 export const useSpace = () => {
     const { spacePublicId } = useParams<{ spacePublicId: string }>();
+    const location = useLocation();
+    const navigate = useNavigate();
 
     const [space, setSpace] = useState<SpaceDetail | null>(null);
     const [media, setMedia] = useState<SpaceMediaFile[]>([]);
@@ -37,9 +53,11 @@ export const useSpace = () => {
     const [errorMessage, setErrorMessage] = useState('');
     const [reloadToken, setReloadToken] = useState(0);
 
-    const [activeTab, setActiveTab] = useState<SpaceTab>('gallery');
+    // El hash de la URL es la fuente de verdad del tab: recargar o compartir el
+    // link mantiene abierta la misma pestaña.
+    const hashTab = tabFromHash(location.hash);
+    const activeTab: SpaceTab = hashTab ?? 'gallery';
     const [isPanelModalOpen, setIsPanelModalOpen] = useState(false);
-
     const [mediaToDelete, setMediaToDelete] = useState<SpaceMediaFile | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
     const [isTogglingStatus, setIsTogglingStatus] = useState(false);
@@ -121,9 +139,19 @@ export const useSpace = () => {
         reloadHours();
     }, [activeTab, hoursLoaded, reloadHours, reloadToken]);
 
+    // Sin hash válido se escribe el tab por defecto, para que la URL siempre
+    // refleje la pestaña visible.
+    useEffect(() => {
+        if (hashTab) return;
+        navigate({ hash: TAB_HASHES.gallery }, { replace: true });
+    }, [hashTab, navigate]);
+
     const handleTabChange = useCallback((tab: SpaceTab) => {
-        setActiveTab(tab);
-    }, []);
+        if (tab === activeTab) return;
+        // `replace` evita llenar el historial: el "Volver" sigue yendo a la
+        // página anterior en vez de deshacer cada cambio de pestaña.
+        navigate({ hash: TAB_HASHES[tab] }, { replace: true });
+    }, [activeTab, navigate]);
 
     const openPanelModal = useCallback(() => {
         setIsPanelModalOpen(true);

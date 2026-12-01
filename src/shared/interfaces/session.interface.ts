@@ -6,6 +6,8 @@ export interface SessionUser {
     lastName: string | null;
     email: string | null;
     role: string;
+    /** Tenant del usuario — null en system. */
+    tenantId: string | null;
 }
 
 export interface ContextCurrency {
@@ -25,7 +27,9 @@ export interface ContextSucursal {
     publicId: string;
     name: string;
     access: boolean;
-    /** 'HH:mm' — null si la sucursal todavía no tiene horario configurado. */
+    countryId: number | null;
+    address: string | null;
+    status: 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE' | null;
     openTime: string | null;
     /** 'HH:mm' — '24:00' representa fin del día. */
     closeTime: string | null;
@@ -38,30 +42,17 @@ export interface ContextCompany {
     isPrimary: boolean;
     publicId: string;
     name: string;
-    /** Alcance de la empresa; las acciones también requieren sus permisos. */
+    countryId: number | null;
     access: boolean;
     sucursales: ContextSucursal[];
 }
 
-export interface CurrentPlan {
-    name: string;
-    code: string;
-    status: string;
-    isEffective: boolean;
-    currentPeriodStart: string | null;
-    currentPeriodEnd: string | null;
-}
-
 export interface CompanyContextData {
+    tenantId: string;
+    /** El usuario es el dueño del tenant — puede reasignarse a cualquier entidad del árbol. */
+    isOwner: boolean;
     companies: ContextCompany[];
-    currentPlan: CurrentPlan | null;
     loadedAt: string;
-    userPublicId: string;
-}
-
-export interface CompanyContextState extends CompanyContextData {
-    setContext: (userPublicId: string, context: CompanyContextData) => void;
-    clearContext: () => void;
 }
 
 export interface SessionData {
@@ -75,7 +66,6 @@ export interface SessionData {
 export interface SessionInput extends SessionData {
     token: string;
     user: SessionUser;
-    context: CompanyContextData;
 }
 
 export interface SessionState extends SessionData {

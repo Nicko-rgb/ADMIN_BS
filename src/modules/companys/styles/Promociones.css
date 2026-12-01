@@ -1,0 +1,447 @@
+/* Página de promociones — configuración de descuentos, cupones y beneficios.
+   Superficies y acentos salen de colors.css: la página se ve igual en claro y oscuro. */
+
+.promotions_page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+
+    /* ── Resumen rápido ─────────────────────────────────────────── */
+    .promotions_stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.2rem;
+
+        .stat_card {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            padding: 1.4rem 1.6rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            background: var(--surface);
+            box-shadow: var(--shadow-xs);
+
+            .stat_icon {
+                flex-shrink: 0;
+                width: 4rem;
+                height: 4rem;
+                display: grid;
+                place-items: center;
+                border-radius: var(--radius-md);
+
+                &.success {
+                    background: var(--success-light);
+                    color: var(--success);
+                }
+
+                &.primary {
+                    background: var(--primary-light);
+                    color: var(--primary);
+                }
+
+                &.info {
+                    background: var(--info-light);
+                    color: var(--info);
+                }
+
+                &.warning {
+                    background: var(--warning-light);
+                    color: var(--warning);
+                }
+            }
+
+            .stat_body {
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+
+                .stat_value {
+                    font-size: 2rem;
+                    font-weight: 700;
+                    line-height: 1.1;
+                    color: var(--text);
+                }
+
+                .stat_label {
+                    font-size: 1.25rem;
+                    font-weight: 600;
+                    color: var(--text-soft);
+                }
+
+                .stat_hint {
+                    font-size: 1.1rem;
+                    color: var(--text-muted);
+                }
+            }
+        }
+    }
+
+    /* ── Panel principal ────────────────────────────────────────── */
+    .promotions_panel.card {
+        padding: 0;
+        overflow: hidden;
+
+        > .tabs_bar {
+            padding: 0 1.6rem;
+        }
+    }
+
+    .promotions_toolbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        padding: 1.6rem;
+        border-bottom: 1px solid var(--border);
+
+        .toolbar_heading {
+            flex: 1 1 24rem;
+            min-width: 0;
+
+            h2 {
+                font-size: 1.7rem;
+                font-weight: 700;
+                color: var(--text);
+            }
+
+            p {
+                margin-top: 0.2rem;
+                font-size: 1.25rem;
+                color: var(--text-muted);
+            }
+        }
+
+        .promotions_search {
+            flex: 0 1 30rem;
+            min-width: 18rem;
+        }
+    }
+
+    /* ── Grilla de promociones ──────────────────────────────────── */
+    .promotions_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.2rem;
+        padding: 1.6rem;
+    }
+
+    .promotion_card {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.4rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+        &:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        &.is_inactive {
+            opacity: 0.72;
+        }
+
+        .promotion_head {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+
+            .promotion_type {
+                flex-shrink: 0;
+                width: 3.6rem;
+                height: 3.6rem;
+                display: grid;
+                place-items: center;
+                border-radius: var(--radius-md);
+
+                &.percent {
+                    background: var(--primary-light);
+                    color: var(--primary);
+                }
+
+                &.fixed {
+                    background: var(--accent-light);
+                    color: var(--accent-dark);
+                }
+
+                &.birthday {
+                    background: var(--info-light);
+                    color: var(--info);
+                }
+
+                &.loyalty {
+                    background: var(--warning-light);
+                    color: var(--warning);
+                }
+            }
+
+            .promotion_heading {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.4rem;
+
+                .promotion_title_row {
+                    display: flex;
+                    align-items: center;
+                    flex-wrap: wrap;
+                    gap: 0.6rem;
+                    min-width: 0;
+
+                    h3 {
+                        font-size: 1.5rem;
+                        font-weight: 700;
+                        color: var(--text);
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                    }
+                }
+
+                .promotion_type_label {
+                    padding: 0.2rem 0.7rem;
+                    border-radius: 999px;
+                    background: var(--surface-muted);
+                    color: var(--text-soft);
+                    font-size: 1.05rem;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    letter-spacing: 0.04em;
+                }
+
+                .promotion_code {
+                    font-size: 1.1rem;
+                    font-weight: 700;
+                    letter-spacing: 0.08em;
+                    color: var(--primary);
+                }
+            }
+        }
+
+        .promotion_description {
+            font-size: 1.3rem;
+            line-height: 1.45;
+            color: var(--text-soft);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .promotion_value {
+            display: flex;
+            align-items: baseline;
+            gap: 0.6rem;
+
+            strong {
+                font-size: 2.6rem;
+                font-weight: 700;
+                line-height: 1;
+                color: var(--primary);
+            }
+
+            span {
+                font-size: 1.15rem;
+                color: var(--text-muted);
+            }
+        }
+
+        .promotion_conditions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+
+            li {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+                font-size: 1.25rem;
+                color: var(--text-soft);
+
+                svg {
+                    flex-shrink: 0;
+                    color: var(--text-muted);
+                }
+            }
+        }
+
+        .promotion_usage {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            margin-top: auto;
+
+            .usage_meta {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.8rem;
+                font-size: 1.1rem;
+                color: var(--text-muted);
+            }
+
+            .usage_bar {
+                height: 0.6rem;
+                border-radius: 999px;
+                background: var(--surface-muted);
+                overflow: hidden;
+
+                span {
+                    display: block;
+                    height: 100%;
+                    border-radius: inherit;
+                    background: var(--primary);
+                    transition: width 0.3s ease;
+
+                    &.is_unlimited {
+                        background: var(--success);
+                        opacity: 0.4;
+                    }
+                }
+            }
+        }
+
+        .promotion_footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid var(--border);
+
+            .promotion_actions {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+            }
+
+            .promotion_delete {
+                width: 3.2rem;
+                height: 3.2rem;
+                display: grid;
+                place-items: center;
+                border: 1px solid transparent;
+                border-radius: var(--radius-sm);
+                background: transparent;
+                color: var(--text-muted);
+                cursor: pointer;
+                transition: background 0.15s ease, color 0.15s ease;
+
+                &:hover,
+                &:focus-visible {
+                    background: var(--danger-light);
+                    color: var(--danger);
+                }
+            }
+        }
+    }
+
+    /* ── Formulario dentro del modal ────────────────────────────── */
+    .promotions_form {
+        display: flex;
+        flex-direction: column;
+
+        .form_hint {
+            font-size: 1.2rem;
+            line-height: 1.4;
+            color: var(--text-muted);
+        }
+
+        .field_label {
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            padding-left: 0.4rem;
+        }
+
+        .days_field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .days_grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+
+            > .input_group {
+                width: auto;
+            }
+
+            .input_group .checkbox_container {
+                padding: 0.6rem 1rem;
+                border: 1px solid var(--border);
+                border-radius: var(--radius-md);
+                background: var(--color-bg);
+                transition: border-color 0.15s ease, background 0.15s ease;
+
+                &:has(.checkbox-input:checked) {
+                    border-color: var(--primary);
+                    background: var(--primary-light);
+                }
+            }
+
+            .checkbox_text {
+                font-size: 1.25rem;
+                color: var(--text);
+            }
+        }
+
+        .rule_callout {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            padding: 1rem 1.2rem;
+            border-radius: var(--radius-md);
+            background: var(--info-light);
+            color: var(--info-dark);
+            font-size: 1.25rem;
+            line-height: 1.4;
+
+            svg {
+                flex-shrink: 0;
+                margin-top: 0.1rem;
+            }
+
+            p {
+                margin: 0;
+            }
+        }
+    }
+
+    /* ── Responsive ─────────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+        .promotions_stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 640px) {
+        .promotions_stats,
+        .promotions_grid {
+            grid-template-columns: 1fr;
+        }
+
+        .promotions_toolbar {
+            align-items: stretch;
+
+            .promotions_search {
+                flex-basis: 100%;
+                max-width: none;
+            }
+        }
+    }
+}

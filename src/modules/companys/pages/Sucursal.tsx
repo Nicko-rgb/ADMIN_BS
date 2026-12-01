@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaFacebook, FaInstagram, FaTiktok, FaWhatsapp, FaYoutube } from 'react-icons/fa';
-import type { IconType } from 'react-icons';
+import type { LucideIcon } from 'lucide-react';
 import {
     Store, Pencil, Settings, Phone, MapPin, FileText,
     CalendarDays, BriefcaseBusiness, Clock, Dumbbell, Plus,
     Image, ArrowLeft, Globe, Sparkles, ExternalLink, Share2,
+    Users, Camera, Music2, CirclePlay, MessageCircle,
+    EllipsisVertical, CreditCard, Megaphone,
 } from 'lucide-react';
 import { MedibleImage } from '../../../shared/components/MedibleImage';
 import SucursalService from '../service/sucursalService';
@@ -46,7 +47,6 @@ const Sucursal = () => {
     const { publicId, sucursal, config, banner, spaces, isLoading, errorStatus, errorMessage, retry, reloadBanner, reloadSpaces, handleToggleStatus, isTogglingStatus } = useSucursal();
     const { planUsage, reloadPlanUsage } = usePlanUsage(sucursal?.companyPublicId ?? undefined);
     const can = usePermission();
-    const canEditBanner = can('sucursal.edit');
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isConfigOpen, setIsConfigOpen] = useState(false);
     const [isBannerOpen, setIsBannerOpen] = useState(false);
@@ -85,7 +85,7 @@ const Sucursal = () => {
         showCard: false,
         breadcrumbs: [
             { label: 'Empresas', path: '/companys' },
-            ...(sucursal?.companyName ? [{ label: sucursal.companyName, path: `/companys/company/${sucursal.companyPublicId}` }] : []),
+            ...(sucursal?.companyName ? [{ label: sucursal.companyName, path: `/company/${sucursal.companyPublicId}` }] : []),
             { label: sucursal?.name || 'Cargando...' },
         ],
     });
@@ -110,21 +110,21 @@ const Sucursal = () => {
         return <NotFoundScreen onRetry={retry} message="No se pudo encontrar información de esta sucursal" />;
     }
 
-    const goBack = () => navigate(`/companys/company/${sucursal.companyPublicId}`);
+    const goBack = () => navigate(`/company/${sucursal.companyPublicId}`);
 
-    // Redes con valor para el cover — brand icons vía react-icons.
+    // Redes configuradas para la portada.
     const socials = [
-        config?.socialFacebook ? { href: config.socialFacebook, label: 'Facebook', key: 'facebook', Icon: FaFacebook } : null,
-        config?.socialInstagram ? { href: config.socialInstagram, label: 'Instagram', key: 'instagram', Icon: FaInstagram } : null,
-        config?.socialTiktok ? { href: config.socialTiktok, label: 'TikTok', key: 'tiktok', Icon: FaTiktok } : null,
-        config?.socialYoutube ? { href: config.socialYoutube, label: 'YouTube', key: 'youtube', Icon: FaYoutube } : null,
+        config?.socialFacebook ? { href: config.socialFacebook, label: 'Facebook', key: 'facebook', Icon: Users } : null,
+        config?.socialInstagram ? { href: config.socialInstagram, label: 'Instagram', key: 'instagram', Icon: Camera } : null,
+        config?.socialTiktok ? { href: config.socialTiktok, label: 'TikTok', key: 'tiktok', Icon: Music2 } : null,
+        config?.socialYoutube ? { href: config.socialYoutube, label: 'YouTube', key: 'youtube', Icon: CirclePlay } : null,
         config?.socialWhatsapp ? {
             href: `https://wa.me/${config.socialWhatsapp}${config.whatsappMessage ? `?text=${encodeURIComponent(config.whatsappMessage)}` : ''}`,
             label: 'WhatsApp',
             key: 'whatsapp',
-            Icon: FaWhatsapp,
+            Icon: MessageCircle,
         } : null,
-    ].filter((s): s is { href: string; label: string; key: string; Icon: IconType } => s !== null);
+    ].filter((s): s is { href: string; label: string; key: string; Icon: LucideIcon } => s !== null);
 
     const featuresList = config?.features
         ? config.features.split(',').map((f) => f.trim()).filter(Boolean)
@@ -144,8 +144,57 @@ const Sucursal = () => {
                 <div className="cover">
                     <button className="btn_back" onClick={() => navigate(-1)}><ArrowLeft /></button>
                     <div className='config_top'>
-                        {canEditBanner && <button className="btn_bg_sucursal bg_blur" title="Cambiar portada" onClick={() => setIsBannerOpen(true)}><Image size={16} /></button>}
-                        {can('sucursal.config') && (<button className='btn_bg_sucursal bg_blur' onClick={() => setIsConfigOpen(true)}><Settings size={16} /> </button>)}
+                        <div className="cover_menu">
+                            <button
+                                type="button"
+                                className="cover_menu_trigger bg_blur"
+                                aria-haspopup="menu"
+                                aria-label="Acciones de la sucursal"
+                                title="Acciones"
+                            >
+                                <EllipsisVertical size={18} />
+                            </button>
+                            <div className="cover_menu_list" role="menu" aria-label="Acciones de la sucursal">
+                                {can('sucursal.edit') && (
+                                    <button type="button" role="menuitem" className="cover_menu_item" onClick={() => setIsBannerOpen(true)}>
+                                        <Image size={16} /> Portada
+                                    </button>
+                                )}
+                                {can('sucursal.config') && (
+                                    <button type="button" role="menuitem" className="cover_menu_item" onClick={() => setIsConfigOpen(true)}>
+                                        <Settings size={16} /> Configuración
+                                    </button>
+                                )}
+                                {can('company.view') && (
+                                    <button type="button" role="menuitem" className="cover_menu_item" onClick={goBack}>
+                                        <BriefcaseBusiness size={16} /> Mi Empresa
+                                    </button>
+                                )}
+                                {can('sucursal.edit') && (
+                                    <button type="button" role="menuitem" className="cover_menu_item" onClick={() => setIsEditOpen(true)}>
+                                        <Pencil size={16} /> Editar Sucursal
+                                    </button>
+                                )}
+                                {can('payment.account_manage') && (
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        className="cover_menu_item"
+                                        onClick={() => navigate(`/company/payments/config?tenant=${sucursal.tenantId}&branch=${sucursal.publicId}`)}
+                                    >
+                                        <CreditCard size={16} />Cuenta de Pagos
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    className="cover_menu_item"
+                                    onClick={() => navigate('/company/sucursal/promotions')}
+                                >
+                                    <Megaphone size={16} /> Promociones
+                                </button>
+                            </div>
+                        </div>
                     </div>
                     {banner ? (
                         <img className="cover_image" src={resolveImageUrl(banner.url)} alt={`Portada de ${sucursal.name}`} />
@@ -201,12 +250,6 @@ const Sucursal = () => {
                                         </a>
                                     ))}
                                 </div>
-                            )}
-                            {can('company.view') && (
-                                <Button text="Mi Empresa" size="sm" icon={BriefcaseBusiness} iconPosition="left" onClick={goBack} />
-                            )}
-                            {can('sucursal.edit') && (
-                                <Button text="Editar" size="sm" icon={Pencil} onClick={() => setIsEditOpen(true)} />
                             )}
                         </div>
                     </div>
@@ -299,7 +342,7 @@ const Sucursal = () => {
                                 <div className="info">
                                     <p><Dumbbell size={20} /><span>{space.sport}</span></p>
                                 </div>
-                                <Button text='Administrar' color='secondary' icon={Settings} onClick={() => navigate(`/companys/company/space/${space.publicId}`)} />
+                                <Button text='Administrar' color='secondary' icon={Settings} onClick={() => navigate(`/company/space/${space.publicId}`)} />
                             </article>
                         ))}
                     </div>
@@ -335,6 +378,7 @@ const Sucursal = () => {
                 onChanged={() => { reloadBanner(); setIsBannerOpen(false); }}
                 save={publicId ? SucursalService.uploadBanner(publicId) : undefined}
                 remove={publicId ? SucursalService.removeBanner(publicId) : undefined}
+                size='md'
             />
 
             {isSpaceOpen && publicId && (

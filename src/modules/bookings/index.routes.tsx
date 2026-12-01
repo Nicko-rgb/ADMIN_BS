@@ -11,6 +11,6 @@ const Bookings = lazy(() => import('./pages/Bookings'));
 export const bookingsRoutes = (
     <>
         <Route index element={<MyCompanys />} />
-        <Route path="branch/:sucursalPublicId" element={<Bookings />} />
+        <Route path=":tenantId/branch/:sucursalPublicId" element={<Bookings />} />
     </>
 );

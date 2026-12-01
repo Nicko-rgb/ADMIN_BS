@@ -3,7 +3,8 @@ import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Building2, CalendarDays, ChevronDown, ChevronUp, MapPin, Search } from 'lucide-react';
 import { usePageHeader } from '../../../shared/store/headerStore';
-import { useCompanyContextStore, useSessionStore } from '../../../shared/store/sessionStore';
+import { useSessionStore } from '../../../shared/store/sessionStore';
+import { useTenantTree } from '../../../shared/hooks/useTenantTree';
 import toast from '../../../shared/utils/toast';
 import type { ContextCompany } from '../../../shared/interfaces/session.interface';
 import type { PaginationMeta } from '../../../shared/interfaces/pagination.interface';
@@ -14,14 +15,14 @@ import '../styles/MyCompanys.css';
 
 const PAGE_SIZE = 20;
 
-const Branches = ({ branches }: { branches: { publicId: string; name: string; detail?: string | null }[] }) => (
+const Branches = ({ tenantId, branches }: { tenantId: string; branches: { publicId: string; name: string; detail?: string | null }[] }) => (
     branches.length ? (
         <ul className="booking_companies_branches">
             {branches.map((branch) => (
                 <li className="booking_companies_branch" key={branch.publicId}>
                     <span className="booking_companies_branch_icon"><MapPin size={17} /></span>
                     <div className="booking_companies_branch_info"><strong>{branch.name}</strong><span>{branch.detail || 'Sucursal'}</span></div>
-                    <Link className="booking_companies_branch_link" to={`/bookings/branch/${encodeURIComponent(branch.publicId)}`} aria-label={`Ir a reservas de ${branch.name}`}>
+                    <Link className="booking_companies_branch_link" to={`/bookings/${encodeURIComponent(tenantId)}/branch/${encodeURIComponent(branch.publicId)}`} aria-label={`Ir a reservas de ${branch.name}`}>
                         Ir a reservas <ArrowRight size={16} />
                     </Link>
                 </li>
@@ -30,7 +31,7 @@ const Branches = ({ branches }: { branches: { publicId: string; name: string; de
     ) : <p className="booking_companies_empty_branch">No hay sucursales disponibles.</p>
 );
 
-const ContextCompanyCard = ({ company }: { company: ContextCompany }) => {
+const ContextCompanyCard = ({ tenantId, company }: { tenantId: string; company: ContextCompany }) => {
     const branches = company.sucursales.filter((branch) => branch.access);
 
     return (
@@ -42,7 +43,7 @@ const ContextCompanyCard = ({ company }: { company: ContextCompany }) => {
                     <p>{company.isPrimary ? 'Empresa principal' : 'Empresa'} · {branches.length} {branches.length === 1 ? 'sucursal' : 'sucursales'}</p>
                 </div>
             </div>
-            <Branches branches={branches.map((branch) => {
+            <Branches tenantId={tenantId} branches={branches.map((branch) => {
                 const spaces = branch.spaces.filter((space) => space.access).length;
                 return {
                     publicId: branch.publicId, name: branch.name,
@@ -85,7 +86,7 @@ const SystemCompanyCard = ({ company }: { company: CompanyAdmin }) => {
             </div>
             {open && (loading ? <p className="booking_companies_empty_branch" role="status">Cargando sucursales...</p>
                 : error ? <p className="booking_companies_empty_branch" role="alert">No se pudieron cargar las sucursales. Cierra y vuelve a abrir para reintentar.</p>
-                    : <Branches branches={(branches ?? []).map((branch) => ({ ...branch, detail: branch.address }))} />)}
+                    : <Branches tenantId={company.tenantId} branches={(branches ?? []).map((branch) => ({ ...branch, detail: branch.address }))} />)}
         </article>
     );
 };
@@ -151,11 +152,10 @@ const SystemCompanies = () => {
 
 const MyCompanys = () => {
     const scopeLevel = useSessionStore((state) => state.scopeLevel);
-    const contextCompanies = useCompanyContextStore((state) => state.companies);
+    const tenantId = useSessionStore((state) => state.user?.tenantId);
+    const { companies: treeCompanies, isLoading } = useTenantTree(tenantId);
     const isSystem = scopeLevel === 1;
-    // El backend entrega las empresas del tenant con `access` dinámico;
-    // acá solo se listan las que están dentro del alcance del usuario.
-    const companies = contextCompanies.filter((company) => company.access);
+    const companies = treeCompanies.filter((company) => company.access);
 
     usePageHeader({
         title: 'Reservas',
@@ -172,13 +172,11 @@ const MyCompanys = () => {
             {isSystem ? <SystemCompanies /> : (
                 <>
                     <div className="booking_companies_section_heading"><div><h2>Mis empresas y sucursales</h2><p>Estas son las empresas y sucursales disponibles en tu cuenta.</p></div></div>
-                    {companies.length ? <div className="booking_companies_list">{companies.map((company) => <ContextCompanyCard key={company.publicId} company={company} />)}</div>
-                        : <p className="booking_companies_message">No tienes empresas ni sucursales asignadas.</p>}
+                    {isLoading ? <p className="booking_companies_message" role="status">Cargando empresas...</p>
+                        : companies.length && tenantId ? <div className="booking_companies_list">{companies.map((company) => <ContextCompanyCard key={company.publicId} tenantId={tenantId} company={company} />)}</div>
+                            : <p className="booking_companies_message">No tienes empresas ni sucursales asignadas.</p>}
                 </>
             )}
-            <pre>
-                {JSON.stringify(contextCompanies, null, 6)}
-            </pre>
         </main>
     );
 };

@@ -55,8 +55,6 @@
         gap: 1.2rem;
         padding: 1.4rem;
         background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 12px;
         box-shadow: var(--shadow);
 
         .company_card_header {

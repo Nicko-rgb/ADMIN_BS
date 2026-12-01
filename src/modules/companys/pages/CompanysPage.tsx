@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Building2, Eye, Plus, Search } from 'lucide-react';
+import { Building2, Eye, Plus, Search, Settings } from 'lucide-react';
 import { Table, TableImage, TableActions } from '../../../shared/components/Table';
 import type { TableColumn } from '../../../shared/components/Table';
 import { Button } from '../../../shared/components/Button';
@@ -52,11 +52,11 @@ const CompanysPage = () => {
         icon: Building2,
         breadcrumbs: [{ label: 'Empresas' }],
         extra: canCreate ? (
-            <Button text="Crear empresa" size="sm" icon={Plus} iconPosition="left" onClick={() => navigate('/companys/register-company')} />
+            <Button text="Crear empresa" size='md' icon={Plus} iconPosition="left" onClick={() => navigate('/company/register')} />
         ) : undefined,
     });
 
-    const goToCompany = (company: CompanyAdmin) => navigate(`/companys/company/${company.publicId}`);
+    const goToCompany = (company: CompanyAdmin) => navigate(`/company/${company.publicId}`);
 
     const columns: TableColumn<CompanyAdmin>[] = [
         { key: 'name', header: 'Empresa' },
@@ -137,7 +137,7 @@ const CompanysPage = () => {
                                 </div>
                             </div>
 
-                            <Button text="Gestionar" size="sm" onClick={() => goToCompany(company)} />
+                            <Button text="Gestionar" icon={Settings} onClick={() => goToCompany(company)} />
                         </div>
                     ))}
                 </div>

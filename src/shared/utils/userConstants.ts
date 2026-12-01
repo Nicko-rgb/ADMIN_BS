@@ -13,6 +13,21 @@ export const ROLE_MANAGE_PERMISSIONS: Record<ManagedRole, string> = {
 export const isManagedRole = (role: string): role is ManagedRole =>
     Object.prototype.hasOwnProperty.call(ROLE_MANAGE_PERMISSIONS, role);
 
+// scope_level de cada rol base — mismo que system/database/seeders/002_role.ts del backend.
+export const ROLE_SCOPE_LEVELS: Record<ManagedRole, number | null> = {
+    system: 1,
+    super_admin: 2,
+    administrador: 3,
+    empleado: 4,
+    cliente: null,
+};
+
+// super_admin, administrador y empleado — los únicos con asignación a empresa/sucursal.
+export const isAssignableScope = (scope: number | null): boolean => scope !== null && scope >= 2 && scope <= 4;
+
+// administrador y empleado — los únicos que cambian de rol entre sí.
+export const isBranchScope = (scope: number | null): boolean => scope === 3 || scope === 4;
+
 // Etiqueta visible de cada rol — para mostrar sin depender del catálogo del backend (useCatalogActive).
 export const ROLE_LABELS: Record<ManagedRole, string> = {
     system: 'Sistema',

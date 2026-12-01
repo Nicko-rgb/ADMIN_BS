@@ -1,6 +1,6 @@
 import type { CountryDisplay } from '../../../shared/interfaces/catalog.interface';
 import type { CompanyContextData, ContextCompany, ContextSucursal, ContextSpace } from '../../../shared/interfaces/session.interface';
-import type { DocumentType, ManagedRole } from '../../users/interfaces/user.interface';
+import type { DocumentType, ManagedRole } from '../../../shared/interfaces/user.interface';
 
 export type CompanyEnabled = 'A' | 'I' | 'P';
 
@@ -21,6 +21,7 @@ export interface CompanyPlan {
 // Listado de empresas (toCompanyListDto) — sin `website` (el backend no lo envía acá).
 export interface CompanyAdmin {
     publicId: string;
+    tenantId: string;
     name: string;
     document: string;
     phoneCell: string;
@@ -44,7 +45,14 @@ export interface CompanyUser {
     documentNumber: string | null;
     dateBirth: string | null;
     country: { id: number; name: string; flagUrl: string; phoneCode: string } | null;
-    sucursales: { publicId: string; name: string | null }[];
+    assignments: CompanyUserAssignment[];
+}
+
+// Asignación del usuario dentro de la empresa: la empresa misma o una de sus sucursales.
+export interface CompanyUserAssignment {
+    publicId: string;
+    name: string | null;
+    entity: 'company' | 'sucursal';
 }
 
 // Ubigeo en el detalle — ids de catálogo para precargar el form + string formateado.
@@ -63,6 +71,8 @@ export interface CompanySubsidiary {
     publicId: string;
     name: string;
     address: string;
+    // País de la sucursal — lo usa Configuración de pagos para pedir el catálogo de ese país.
+    countryId: number | null;
     ubigeo: string | null;
     status: 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE' | null;
 }
@@ -71,6 +81,7 @@ export interface CompanySubsidiary {
 // el frontend lo extrae de `users` filtrando role === 'super_admin'.
 export interface CompanyDetail {
     publicId: string;
+    tenantId: string;
     name: string;
     document: string;
     address: string;
