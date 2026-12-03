@@ -1,6 +1,6 @@
 import { apiService } from '../utils/apiService';
 import type {
-    Country, SportType, SportCategory, SurfaceType, PaymentType, Plan, RoleAdmin, UbigeoNode,
+    Country, SportType, SportCategory, SurfaceType, PaymentType, Plan, UbigeoNode,
 } from '../interfaces/catalog.interface';
 
 const extractArrayData = <T>(payload: unknown): T[] => {
@@ -45,11 +45,6 @@ class CatalogActiveService {
     static async listPlans(): Promise<Plan[]> {
         const res = await apiService.get('/saas/plans/active');
         return extractArrayData<Plan>(res.data);
-    }
-
-    static async listRoles(): Promise<RoleAdmin[]> {
-        const res = await apiService.get('/system/roles');
-        return extractArrayData<RoleAdmin>(res.data);
     }
 
     // Un nivel del ubigeo: `countryId` trae el nivel 1 de ese país, `parentId` los hijos directos de ese nodo.

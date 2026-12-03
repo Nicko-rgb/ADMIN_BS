@@ -131,10 +131,6 @@ html.theme-switching *::after {
     &.active {
         background: var(--success-light);
         color: var(--success);
-
-        &::before {
-            animation: status_badge_pulse 1.8s ease-out infinite;
-        }
     }
 
     &.inactive {
@@ -151,17 +147,6 @@ html.theme-switching *::after {
         &::before {
             animation: none;
         }
-    }
-}
-
-/* Halo que se expande y se desvanece alrededor del punto, sin agrandarlo. */
-@keyframes status_badge_pulse {
-    from {
-        box-shadow: 0 0 0 0 currentColor;
-    }
-
-    to {
-        box-shadow: 0 0 0 6px transparent;
     }
 }
 

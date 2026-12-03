@@ -1,20 +1,16 @@
-import { useState } from 'react';
 import {
-    Settings, Pencil, Store, Plus, Users, MapPin, Globe, Gift, ShieldCheck,
-    UserCog, Phone, FileText, Mail, Calendar, Building2, UserCircle, CardSim,
+    Settings, Pencil, Store, Plus, Users, MapPin, Globe, Gift,
+    Phone, FileText, Mail, Calendar, Building2, UserCircle, CardSim,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button, LoadingScreen, NotFoundScreen, ForbiddenScreen, EmptyScreen } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { PlanUsageBar } from '../../saas/components/PlanUsageBar';
-import { usePermission } from '../../../shared/hooks/usePermission';
 import { formatPhone } from '../../../shared/utils/formatText';
 import { formatDateText } from '../../../shared/utils/formatDate';
-import { DOCUMENT_TYPE_LABELS, ROLE_LABELS, ROLE_MANAGE_PERMISSIONS } from '../../../shared/utils/userConstants';
-import { ManageUserPermissions } from '../../users/components/ManageUserPermissions';
+import { DOCUMENT_TYPE_LABELS, ROLE_LABELS } from '../../../shared/utils/userConstants';
 import CompanyEdit from '../components/CompanyEdit';
 import SucursalForm from '../components/SucursalForm';
-import UserFormManage from '../../../shared/components/UserFormManage';
 import useCompany from '../hooks/useCompany';
 import '../styles/Company.css';
 
@@ -29,17 +25,11 @@ const Company = () => {
         company, subsidiaries, users, branchesStatus, usersStatus, isLoading, errorStatus, errorMessage, retry, planUsage,
         isEditCompanyOpen, openEditCompany, closeEditCompany, isSavingCompany,
         handleSubmitCompanyEdit, companyEditProps,
-        openRegisterSucursal, userForm, openUserModal, openManageUser, canManageUser, closeUserForm,
+        openRegisterSucursal,
         isRegisterSucursalOpen, closeRegisterSucursal,
     } = useCompany();
 
     const navigate = useNavigate();
-
-    const can = usePermission();
-    const canManageCompanyUsers = can(ROLE_MANAGE_PERMISSIONS.administrador, ROLE_MANAGE_PERMISSIONS.empleado);
-    const canManagePermissions = can('user.permission_manage');
-
-    const [managingUser, setManagingUser] = useState<{ publicId: string; name: string } | null>(null);
 
     // Los hooks van SIEMPRE antes de cualquier return condicional. El header se
     // configura con datos opcionales y se actualiza solo cuando llega la empresa.
@@ -217,9 +207,6 @@ const Company = () => {
                     <div className="heading"><h2>Usuarios</h2><p>Usuarios del grupo y sus accesos en esta empresa.</p></div>
                     <div className="controls">
                         <PlanUsageBar value={planUsage?.users} label="Usuarios" />
-                        {canManageCompanyUsers && (
-                            <Button text="Nuevo Usuario" icon={Plus} onClick={openUserModal} disabled={branchesStatus !== 'ready'} />
-                        )}
                     </div>
                 </header>
                 {usersStatus === 'loading' ?
@@ -249,25 +236,6 @@ const Company = () => {
                                             </span>
                                         ))}
                                     </div>
-                                    {(canManagePermissions || canManageUser(user)) && (
-                                        <div className="card_actions">
-                                            {canManagePermissions && (
-                                                <Button
-                                                    text="Permisos"
-                                                    icon={ShieldCheck}
-                                                    color="secondary"
-                                                    onClick={() => setManagingUser({
-                                                        publicId: user.publicId,
-                                                        name: `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.email || '—',
-                                                    })}
-                                                    size='lg'
-                                                />
-                                            )}
-                                            {canManageUser(user) && (
-                                                <Button text="Gestionar" icon={UserCog} color="secondary" onClick={() => openManageUser(user)} size='lg' />
-                                            )}
-                                        </div>
-                                    )}
                                 </article>
                             ))}
                         </div>
@@ -283,16 +251,6 @@ const Company = () => {
                 isSaving={isSavingCompany}
                 fields={companyEditProps}
             />
-
-            {userForm && <UserFormManage {...userForm} onClose={closeUserForm} onSaved={retry} />}
-
-            {canManagePermissions && (
-                <ManageUserPermissions
-                    publicId={managingUser?.publicId ?? null}
-                    userName={managingUser?.name ?? ''}
-                    onClose={() => setManagingUser(null)}
-                />
-            )}
 
             { isRegisterSucursalOpen && (
                 <SucursalForm
