@@ -109,10 +109,9 @@
 }
 
 .table_image {
-    height: 22px;
-    max-width: 25px;
+    height: 15px;
     width: auto;
-    border-radius: 4px;
+    border-radius: 2px;
     object-fit: contain;
     display: block;
 

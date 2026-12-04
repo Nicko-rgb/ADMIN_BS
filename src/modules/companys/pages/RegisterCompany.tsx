@@ -6,19 +6,18 @@ import { usePermission } from '../../../shared/hooks/usePermission';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import CompanyStepForm from '../components/CompanyStepForm';
 import PlanStepForm from '../components/PlanStepForm';
-import { UserFormFields } from '../../../shared/components/UserFormManage';
+import PersonFormFields from '../../../shared/components/PersonFormFields';
 import useRegisterCompany from '../hooks/useRegisterCompany';
 import '../styles/RegisterCompany.css';
 
 // Alta de empresa — wizard de 3 pasos (empresa, dueño, plan). Todo el estado y la validación
-// viven en useRegisterCompany; esta página solo arma el paso actual con CompanyStepForm,
-// UserFormFields de UserFormManage (dueño, rol super_admin) y PlanStepForm según el step actual.
+// viven en useRegisterCompany; esta página solo arma el paso actual.
 const RegisterCompany = () => {
     const {
         step, totalSteps, direction, goNext, goBack,
         isPrimaryRegistration, sourceCompanies, sourceCompanyPublicId, setSourceCompany,
         companyForm, setCompanyField, companyErrors,
-        ownerValues, setOwnerField, ownerErrors,
+        ownerForm, setOwnerField, ownerPhoneCode, ownerErrors,
         planForm, setPlanField, isPlanStepValid,
         countryOptions, plans,
         departments, provinces, districts, departmentId, provinceId,
@@ -82,7 +81,7 @@ const RegisterCompany = () => {
                     )}
 
                     {step === 2 && isPrimaryRegistration && (
-                        <UserFormFields role="super_admin" mode="register" values={ownerValues} onChange={setOwnerField} errors={ownerErrors} />
+                        <PersonFormFields form={ownerForm} setField={setOwnerField} errors={ownerErrors} countryOptions={countryOptions} phoneCode={ownerPhoneCode} />
                     )}
 
                     {step === 3 && isPrimaryRegistration && (

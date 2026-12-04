@@ -6,23 +6,20 @@ import { handleApiError } from '../../../shared/utils/errorHandler';
 import { trimValues } from '../../../shared/utils/trimValues';
 import toast from '../../../shared/utils/toast';
 import { usePlanUsage } from '../../saas/hooks/usePlanUsage';
+import { usePermission } from '../../../shared/hooks/usePermission';
 import { hasPlanRoom } from '../../saas/utils/planUsage';
 import CompanyService from '../service/companyService';
 import SucursalService from '../service/sucursalService';
-import UserService from '../../users/service/userService';
-import { usePermission } from '../../../shared/hooks/usePermission';
-import { useSessionStore } from '../../../shared/store/sessionStore';
-import { ROLE_MANAGE_PERMISSIONS } from '../../../shared/utils/userConstants';
-import type { UserFormTarget } from '../../../shared/interfaces/user.interface';
 import { COMPANY_REQUIRED_FIELDS, EMPTY_COMPANY_FORM } from '../utils/tenantForm';
 import useTenantForm from './useTenantForm';
-import type { CompanyDetail, CompanySubsidiary, CompanyUser } from '../interfaces/company.interface';
+import type { CompanyDetail, CompanySubsidiary } from '../interfaces/company.interface';
 
 export type CompanyErrorStatus = 'not_found' | 'forbidden' | 'unknown';
 
-// El detalle, las sucursales y los usuarios se consultan de manera independiente.
+// El detalle y las sucursales se consultan de manera independiente.
 export const useCompany = () => {
     const { publicId } = useParams<{ publicId: string }>();
+    const can = usePermission();
 
     const [company, setCompany] = useState<CompanyDetail | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -30,9 +27,7 @@ export const useCompany = () => {
     const [errorMessage, setErrorMessage] = useState('');
     const [reloadToken, setReloadToken] = useState(0);
     const [subsidiaries, setSubsidiaries] = useState<CompanySubsidiary[]>([]);
-    const [users, setUsers] = useState<CompanyUser[]>([]);
     const [branchesStatus, setBranchesStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-    const [usersStatus, setUsersStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
     useEffect(() => {
         if (!publicId) return;
@@ -64,16 +59,7 @@ export const useCompany = () => {
                 if (active) { setSubsidiaries(data); setBranchesStatus('ready'); }
             } catch { if (active) setBranchesStatus('error'); }
         };
-        const fetchUsers = async () => {
-            setUsersStatus('loading');
-            setUsers([]);
-            try {
-                const data = await UserService.listByCompany(publicId);
-                if (active) { setUsers(data); setUsersStatus('ready'); }
-            } catch { if (active) setUsersStatus('error'); }
-        };
         void fetchBranches();
-        void fetchUsers();
 
         return () => { active = false; };
     }, [publicId, reloadToken]);
@@ -147,37 +133,11 @@ export const useCompany = () => {
 
     const closeRegisterSucursal = () => setIsRegisterSucursalOpen(false);
 
-    // Modal global de usuario — alta, edición o el propio perfil, con el árbol del tenant de esta empresa.
-    const can = usePermission();
-    const sessionUserPublicId = useSessionStore((state) => state.user?.publicId);
-    const [userForm, setUserForm] = useState<UserFormTarget | null>(null);
-
-    const openUserModal = () => {
-        if (!company) return;
-        if (!hasPlanRoom(planUsage?.users)) {
-            return toast.warning('Alcanzaste el límite de tu plan para registrar usuarios, actualiza de plan.', { duration: 5000 });
-        }
-        setUserForm({ mode: 'register', role: 'administrador', tenantId: company.tenantId });
-    };
-
-    const isSelf = (user: CompanyUser) => user.publicId === sessionUserPublicId;
-    const canManageUser = (user: CompanyUser) => isSelf(user) || can(ROLE_MANAGE_PERMISSIONS[user.role]);
-
-    const openManageUser = (user: CompanyUser) => {
-        if (!company) return;
-        setUserForm(isSelf(user)
-            ? { mode: 'self', role: user.role, tenantId: company.tenantId }
-            : { mode: 'edit', role: user.role, publicId: user.publicId, tenantId: company.tenantId });
-    };
-
-    const closeUserForm = () => setUserForm(null);
-
     return {
         company,
         subsidiaries,
-        users,
         branchesStatus,
-        usersStatus,
+        canViewUsers: can('user.view'),
         isLoading,
         errorStatus,
         errorMessage,
@@ -197,11 +157,6 @@ export const useCompany = () => {
 
         openRegisterSucursal,
 
-        userForm,
-        openUserModal,
-        openManageUser,
-        canManageUser,
-        closeUserForm,
         isRegisterSucursalOpen,
         closeRegisterSucursal,
     };

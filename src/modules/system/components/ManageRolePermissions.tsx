@@ -4,7 +4,7 @@ import { Button } from '../../../shared/components/Button';
 import { CheckboxField, FormSection, FormActions } from '../../../shared/components';
 import { MODULE_LABELS } from '../utils/permissionConstants';
 import type { PermissionAdmin, PermissionModule } from '../interfaces/permission.interface';
-import '../../users/styles/ManageUserPermissions.css';
+import '../styles/ManageRolePermissions.css';
 
 interface ManageRolePermissionsProps {
     isOpen: boolean;
@@ -23,7 +23,7 @@ interface ManageRolePermissionsProps {
 type GroupedByModule = [PermissionModule, [string, PermissionAdmin[]][]][];
 
 /**
- * Agrupa el catálogo en dos niveles — mismo criterio que ManageUserPermissions.tsx: módulo real
+ * Agrupa el catálogo en dos niveles: módulo real
  * del código primero (permission.module), grupo funcional después (permission.groupName) dentro
  * de cada módulo. Agrupar solo por módulo daría bloques enormes (16+ permisos juntos en
  * `companys`); solo por grupo pierde el panorama de a qué módulo pertenece cada cosa.
@@ -43,7 +43,7 @@ const groupByModuleAndGroupName = (catalog: PermissionAdmin[]): GroupedByModule 
 };
 
 /**
- * Modal de plantilla de permisos de un rol — mismo patrón que ManageUserPermissions.tsx
+ * Modal de plantilla de permisos de un rol
  * (checklist en tarjetas por módulo vía FormSection, reemplazo completo al guardar) pero
  * apuntando a un rol: sin sync solo cambia lo que reciben los usuarios NUEVOS; con
  * "Aplicar a existentes" propaga el diff a todos los usuarios que ya tienen ese rol.

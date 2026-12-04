@@ -1,20 +1,16 @@
-import { useState } from 'react';
 import {
-    Settings, Pencil, Store, Plus, Users, MapPin, Globe, Gift, ShieldCheck,
-    UserCog, Phone, FileText, Mail, Calendar, Building2, UserCircle, CardSim,
+    Settings, Pencil, Store, Plus, Users, MapPin, Globe, Gift,
+    Phone, FileText, Mail, Calendar, Building2, UserCircle, CardSim,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button, LoadingScreen, NotFoundScreen, ForbiddenScreen, EmptyScreen } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { PlanUsageBar } from '../../saas/components/PlanUsageBar';
-import { usePermission } from '../../../shared/hooks/usePermission';
 import { formatPhone } from '../../../shared/utils/formatText';
 import { formatDateText } from '../../../shared/utils/formatDate';
-import { DOCUMENT_TYPE_LABELS, ROLE_LABELS, ROLE_MANAGE_PERMISSIONS } from '../../../shared/utils/userConstants';
-import { ManageUserPermissions } from '../../users/components/ManageUserPermissions';
+import { DOCUMENT_TYPE_LABELS } from '../../../shared/utils/userConstants';
 import CompanyEdit from '../components/CompanyEdit';
 import SucursalForm from '../components/SucursalForm';
-import UserFormManage from '../../../shared/components/UserFormManage';
 import useCompany from '../hooks/useCompany';
 import '../styles/Company.css';
 
@@ -26,20 +22,14 @@ const SUCURSAL_STATUS_CLASSNAMES = { ACTIVE: 'active', INACTIVE: 'inactive', MAI
 
 const Company = () => {
     const {
-        company, subsidiaries, users, branchesStatus, usersStatus, isLoading, errorStatus, errorMessage, retry, planUsage,
+        company, subsidiaries, branchesStatus, canViewUsers, isLoading, errorStatus, errorMessage, retry, planUsage,
         isEditCompanyOpen, openEditCompany, closeEditCompany, isSavingCompany,
         handleSubmitCompanyEdit, companyEditProps,
-        openRegisterSucursal, userForm, openUserModal, openManageUser, canManageUser, closeUserForm,
+        openRegisterSucursal,
         isRegisterSucursalOpen, closeRegisterSucursal,
     } = useCompany();
 
     const navigate = useNavigate();
-
-    const can = usePermission();
-    const canManageCompanyUsers = can(ROLE_MANAGE_PERMISSIONS.administrador, ROLE_MANAGE_PERMISSIONS.empleado);
-    const canManagePermissions = can('user.permission_manage');
-
-    const [managingUser, setManagingUser] = useState<{ publicId: string; name: string } | null>(null);
 
     // Los hooks van SIEMPRE antes de cualquier return condicional. El header se
     // configura con datos opcionales y se actualiza solo cuando llega la empresa.
@@ -72,7 +62,7 @@ const Company = () => {
         return <LoadingScreen message="Empresa no encontrada..." size="sm" />;
     }
 
-    const owner = users.find((u) => u.role === 'super_admin') ?? null;
+    const { owner } = company;
     const isPrimary = company.publicId === planUsage?.primaryCompany?.publicId;
 
     return (
@@ -104,6 +94,14 @@ const Company = () => {
                             color="secondary"
                             onClick={() => navigate(`/company/payments/config?tenant=${company.tenantId}&company=${company.publicId}`)}
                         />
+                        {canViewUsers && (
+                            <Button
+                                text="Usuarios"
+                                icon={Users}
+                                color="secondary"
+                                onClick={() => navigate(`/users?tenant=${company.tenantId}`)}
+                            />
+                        )}
                     </div>
                 </div>
 
@@ -140,7 +138,7 @@ const Company = () => {
                 {/* Sección compacta del dueño en chips */}
                 <div className="hero_owner">
                     <h3 className="owner_label"><UserCircle size={16} />DUEÑO:</h3>
-                    {usersStatus === 'loading' ? <span className="owner_empty">Cargando dueño...</span> : usersStatus === 'error' ? <span className="owner_empty">No se pudo cargar el dueño.</span> : owner ? (
+                    {owner ? (
                         <div className="owner_chips">
                             <span className="owner_chip name_chip">
                                 <strong>{`${owner.firstName ?? ''} ${owner.lastName ?? ''}`.trim() || '—'}</strong>
@@ -210,72 +208,6 @@ const Company = () => {
                     )}
             </section>
 
-            {/* ── Sección de Usuarios ──────────────────────────────── */}
-            <section className="section_company">
-                <header className="header">
-                    <span className="icon center"><Users size={19} /></span>
-                    <div className="heading"><h2>Usuarios</h2><p>Usuarios del grupo y sus accesos en esta empresa.</p></div>
-                    <div className="controls">
-                        <PlanUsageBar value={planUsage?.users} label="Usuarios" />
-                        {canManageCompanyUsers && (
-                            <Button text="Nuevo Usuario" icon={Plus} onClick={openUserModal} disabled={branchesStatus !== 'ready'} />
-                        )}
-                    </div>
-                </header>
-                {usersStatus === 'loading' ?
-                    <LoadingScreen message='Sucursales...' size='sm' />
-                    : users.length > 0 ? (
-                        <div className="users_grid">
-                            {users.map((user) => (
-                                <article className="user_card card" key={user.publicId}>
-                                    <div className="header">
-                                        <span className="avatar center" aria-hidden="true">{user.firstName?.charAt(0) || user.email?.charAt(0) || 'U'}</span>
-                                        <span className="name">{`${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || '—'}</span>
-                                        <span className={`role ${user.role}`}>{ROLE_LABELS[user.role]}</span>
-                                    </div>
-                                    <div className="info">
-                                        <p>{user.email ?? 'Sin Email'}</p>
-                                        <p>{formatPhone(user.country?.phoneCode, user.phone) || '—'}</p>
-                                        <p>
-                                            <img src={user.country?.flagUrl} alt={user.country?.name} />
-                                            <span>{user.country?.name}</span>
-                                        </p>
-                                    </div>
-
-                                    <div className="user_assignments">
-                                        {user.assignments.map((assignment) => (
-                                            <span className={`assignment_pill center ${assignment.entity}`} key={assignment.publicId} title={assignment.entity === 'company' ? 'Empresa' : 'Sucursal'}>
-                                                {assignment.entity === 'company' ? <Building2 size={16} /> : <Store size={16} />}{assignment.name ?? '—'}
-                                            </span>
-                                        ))}
-                                    </div>
-                                    {(canManagePermissions || canManageUser(user)) && (
-                                        <div className="card_actions">
-                                            {canManagePermissions && (
-                                                <Button
-                                                    text="Permisos"
-                                                    icon={ShieldCheck}
-                                                    color="secondary"
-                                                    onClick={() => setManagingUser({
-                                                        publicId: user.publicId,
-                                                        name: `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.email || '—',
-                                                    })}
-                                                    size='lg'
-                                                />
-                                            )}
-                                            {canManageUser(user) && (
-                                                <Button text="Gestionar" icon={UserCog} color="secondary" onClick={() => openManageUser(user)} size='lg' />
-                                            )}
-                                        </div>
-                                    )}
-                                </article>
-                            ))}
-                        </div>
-                    ) : (
-                        <EmptyScreen message='Todavía no hay usuarios' />
-                    )}
-            </section>
-
             <CompanyEdit
                 isOpen={isEditCompanyOpen}
                 onClose={closeEditCompany}
@@ -283,16 +215,6 @@ const Company = () => {
                 isSaving={isSavingCompany}
                 fields={companyEditProps}
             />
-
-            {userForm && <UserFormManage {...userForm} onClose={closeUserForm} onSaved={retry} />}
-
-            {canManagePermissions && (
-                <ManageUserPermissions
-                    publicId={managingUser?.publicId ?? null}
-                    userName={managingUser?.name ?? ''}
-                    onClose={() => setManagingUser(null)}
-                />
-            )}
 
             { isRegisterSucursalOpen && (
                 <SucursalForm

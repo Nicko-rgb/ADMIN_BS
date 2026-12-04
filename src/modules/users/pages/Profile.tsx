@@ -1,8 +1,7 @@
-import { BadgeCheck, CalendarDays, CheckCircle2, CreditCard, Crown, Edit, KeyRound, Mail, Phone, ShieldCheck, UserCircle } from 'lucide-react';
+import { BadgeCheck, CalendarDays, CheckCircle2, CreditCard, Crown, KeyRound, Mail, Phone, ShieldCheck, UserCircle } from 'lucide-react';
 import { LoadingScreen, ForbiddenScreen, Button } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import ProfileCompanyContext from '../components/ProfileCompanyContext';
-import UserFormManage from '../../../shared/components/UserFormManage';
 import useProfile from '../hooks/useProfile';
 import type { HeaderSectionProps } from '../interfaces/user.interface';
 import PasswordFoget from '../../auth/components/PasswordFoget';
@@ -20,7 +19,7 @@ const HeaderSections = ({ title, subtitle, icon: Icon, extra, className }: Heade
     );
 }
 
-// Vista de cuenta del usuario autenticado. La edición se incorporará en una sección posterior.
+// Vista de cuenta del usuario autenticado.
 const Profile = () => {
     const {
         canReadProfile, canViewSubscription, scopeLevel, companies,
@@ -37,7 +36,6 @@ const Profile = () => {
         birthDateLabel,
         isLoadingSubscription,
         isPasswordFogetOpen, openPasswordReset, closePasswordReset,
-        selfForm, openEditProfile, closeEditProfile, reloadProfile,
         navigateToSubscriptions,
     } = useProfile();
 
@@ -72,9 +70,7 @@ const Profile = () => {
                 <div className={`profile_content ${scopeLevel === 1 ? 'system_profile' : ''}`}>
                     <div className='group_content'>
                         <section className="card profile_card">
-                            <HeaderSections title='Datos de la cuenta' icon={UserCircle} subtitle='Información registrada para tu usuario.'
-                                extra={<Button text='Editar' icon={Edit} size='sm' onClick={openEditProfile} />}
-                            />
+                            <HeaderSections title='Datos de la cuenta' icon={UserCircle} subtitle='Información registrada para tu usuario.' />
                             <dl className="profile_data_list">
                                 <div><dt><Mail size={16} />Correo</dt><dd>{profile.email}</dd></div>
                                 <div><dt><Phone size={16} />Teléfono</dt><dd>{profile.phone}</dd></div>
@@ -161,7 +157,6 @@ const Profile = () => {
                     {scopeLevel !== 1 && <ProfileCompanyContext companies={companies} scopeLevel={scopeLevel} />}
                 </div>
             </main>
-            {selfForm && <UserFormManage {...selfForm} onClose={closeEditProfile} onSaved={reloadProfile} />}
             <PasswordFoget isOpen={isPasswordFogetOpen} onClose={closePasswordReset} />
         </div>
     );

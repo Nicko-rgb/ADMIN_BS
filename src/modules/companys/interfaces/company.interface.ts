@@ -1,6 +1,6 @@
 import type { CountryDisplay } from '../../../shared/interfaces/catalog.interface';
 import type { CompanyContextData, ContextCompany, ContextSucursal, ContextSpace } from '../../../shared/interfaces/session.interface';
-import type { DocumentType, ManagedRole } from '../../../shared/interfaces/user.interface';
+import type { DocumentType } from '../../../shared/interfaces/user.interface';
 
 export type CompanyEnabled = 'A' | 'I' | 'P';
 
@@ -32,27 +32,16 @@ export interface CompanyAdmin {
     createdAt: string;
 }
 
-// Usuario asignado a la empresa o a alguna de sus sucursales — todos los roles llegan acá,
-// el dueño (super_admin) se extrae en el front filtrando por role.
-export interface CompanyUser {
+// Dueño del tenant en el detalle de la empresa.
+export interface CompanyOwner {
     publicId: string;
     firstName: string | null;
     lastName: string | null;
     email: string | null;
     phone: string | null;
-    role: ManagedRole;
     documentType: DocumentType | null;
     documentNumber: string | null;
-    dateBirth: string | null;
-    country: { id: number; name: string; flagUrl: string; phoneCode: string } | null;
-    assignments: CompanyUserAssignment[];
-}
-
-// Asignación del usuario dentro de la empresa: la empresa misma o una de sus sucursales.
-export interface CompanyUserAssignment {
-    publicId: string;
-    name: string | null;
-    entity: 'company' | 'sucursal';
+    country: { name: string; flagUrl: string; phoneCode: string } | null;
 }
 
 // Ubigeo en el detalle — ids de catálogo para precargar el form + string formateado.
@@ -77,8 +66,7 @@ export interface CompanySubsidiary {
     status: 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE' | null;
 }
 
-// Detalle de una empresa — `owner` ya no existe como campo separado;
-// el frontend lo extrae de `users` filtrando role === 'super_admin'.
+// Detalle de una empresa con el dueño de su tenant.
 export interface CompanyDetail {
     publicId: string;
     tenantId: string;
@@ -90,6 +78,7 @@ export interface CompanyDetail {
     isEnabled: CompanyEnabled | null;
     country: { id: number; name: string; flagUrl: string; phoneCode: string } | null;
     ubigeo: CompanyUbigeo | null;
+    owner: CompanyOwner | null;
     createdAt: string;
 }
 

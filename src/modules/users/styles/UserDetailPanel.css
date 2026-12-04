@@ -1,0 +1,234 @@
+.user_panel_overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: flex-end;
+    background: transparent;
+    visibility: hidden;
+    transition: background-color .3s ease, visibility .3s;
+
+    .user_panel {
+        display: flex;
+        flex-direction: column;
+        width: min(440px, 100%);
+        height: 100%;
+        background: var(--surface);
+        border-left: 1px solid var(--border);
+        box-shadow: var(--shadow-md);
+        transform: translateX(100%);
+        transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+
+        .user_panel_header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+
+            h2 {
+                font-size: 1.8rem;
+                color: var(--text);
+            }
+
+            p {
+                font-size: 1.3rem;
+                color: var(--text-muted);
+                overflow-wrap: anywhere;
+            }
+
+            .user_panel_close {
+                display: flex;
+                flex-shrink: 0;
+                padding: 6px;
+                border: none;
+                border-radius: var(--radius-md);
+                background: transparent;
+                color: var(--text-muted);
+                cursor: pointer;
+
+                &:hover {
+                    background: var(--surface-muted);
+                    color: var(--text);
+                }
+            }
+        }
+
+        .user_panel_body {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 1.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+
+            .user_panel_chips {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+
+            h3 {
+                margin-bottom: 1rem;
+                padding-bottom: .5rem;
+                border-bottom: 1px solid var(--border);
+                font-size: 1.4rem;
+                color: var(--text);
+            }
+
+            dl {
+                display: grid;
+                grid-template-columns: auto 1fr;
+                gap: .6rem 1.5rem;
+                font-size: 1.3rem;
+
+                dt {
+                    color: var(--text-muted);
+                }
+
+                dd {
+                    margin: 0;
+                    text-align: right;
+                    color: var(--text);
+                    overflow-wrap: anywhere;
+                }
+            }
+
+            .user_panel_empty {
+                font-size: 1.3rem;
+                color: var(--text-muted);
+            }
+
+            .user_panel_company + .user_panel_company {
+                margin-top: 1.5rem;
+            }
+
+            .user_panel_sucursales {
+                display: flex;
+                flex-direction: column;
+                gap: .8rem;
+                margin: .8rem 0 0 1rem;
+                padding-left: 1rem;
+                border-left: 2px solid var(--border);
+            }
+
+            .user_panel_entity {
+                padding: 1rem;
+                border: 1px solid var(--border);
+                border-radius: var(--radius-md);
+                font-size: 1.3rem;
+
+                .user_panel_entity_title {
+                    display: flex;
+                    align-items: center;
+                    gap: .8rem;
+                    color: var(--text);
+
+                    strong {
+                        flex: 1;
+                    }
+                }
+
+                p {
+                    display: flex;
+                    align-items: flex-start;
+                    gap: .5rem;
+                    margin-top: .5rem;
+                    color: var(--text-soft);
+
+                    svg {
+                        flex-shrink: 0;
+                        margin-top: 2px;
+                    }
+                }
+
+                .user_panel_entity_footer {
+                    display: flex;
+                    align-items: center;
+                    gap: 1rem;
+                    margin-top: .5rem;
+
+                    small {
+                        color: var(--text-muted);
+                    }
+
+                    .user_panel_more {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: .4rem;
+                        margin-left: auto;
+                        font-weight: 600;
+                        color: var(--primary);
+                        text-decoration: none;
+
+                        &:hover {
+                            text-decoration: underline;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    .user_panel_footer {
+        display: flex;
+        gap: 1rem;
+        padding: 1.2rem 2rem;
+        border-top: 1px solid var(--border);
+
+        .user_panel_action {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            justify-content: center;
+            gap: .6rem;
+            padding: 8px 10px;
+            /* border: 1px solid var(--border); */
+            border-radius: var(--radius-md);
+            background: transparent;
+            color: var(--text);
+            font-size: 1.3rem;
+            font-weight: 600;
+            cursor: pointer;
+
+            &.edit{
+                color: var(--warning);
+                &:hover { background: var(--warning-light); color: var(--warning-dark); }
+            } 
+            &.disable{
+                color: var(--warning);
+                &:hover { background: var(--warning-light); color: var(--warning-dark); }
+            }
+            &.delete{
+                color: var(--danger);
+                &:hover { background: var(--danger-light); color: var(--danger-dark); }
+            }
+            &.enable{
+                color: var(--success-dark);
+                &:hover { background: var(--success-light); }
+            }
+            &.permissions{
+                color: var(--accent);
+                &:hover { background: var(--accent-light); color: var(--accent-dark); }
+            }
+        }
+    }
+
+    &.is_open {
+        background: var(--overlay);
+        visibility: visible;
+
+        .user_panel {
+            transform: translateX(0);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .user_panel_overlay,
+    .user_panel_overlay .user_panel {
+        transition: none;
+    }
+}

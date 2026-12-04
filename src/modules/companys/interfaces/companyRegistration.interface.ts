@@ -1,4 +1,4 @@
-import type { CreateManagedUserPayload } from '../../../shared/interfaces/user.interface';
+import type { PersonPayload } from '../../../shared/interfaces/personForm.interface';
 import type { TenantFormErrors } from '../utils/tenantForm';
 
 // Paso 1 — datos de la empresa. ubigeo_id es el distrito (nivel 3) final, resuelto por la
@@ -24,10 +24,10 @@ export interface PlanStepForm {
 }
 
 // Payload de POST /companys/register — mismo shape que valida el backend (registerCompanySchema).
-// `owner` sale de toUserPayload (rol super_admin, modo alta).
+// `owner` sale de toPersonPayload.
 export interface RegisterCompanyPayload {
     company: CompanyStepForm;
-    owner?: CreateManagedUserPayload;
+    owner?: PersonPayload;
     plan?: PlanStepForm;
     source_company_public_id?: string;
 }

@@ -245,9 +245,7 @@
             }
         }
 
-
-        .subsidiaries_grid,
-        .users_grid {
+        .subsidiaries_grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
             gap: 2rem;
@@ -284,29 +282,6 @@
                         font-size: 2rem;
                         font-weight: 700;
                     }
-
-                    .role {
-                        margin-left: auto;
-                        padding: .4rem .8rem;
-                        border-radius: 999px;
-                        font-size: 1.2rem;
-                        font-weight: 600;
-
-                        &.super_admin {
-                            background: var(--success-light);
-                            color: var(--success);
-                        }
-
-                        &.administrador {
-                            background: var(--accent-light);
-                            color: var(--accent);
-                        }
-
-                        &.empleado {
-                            background: var(--info-light);
-                            color: var(--info);
-                        }
-                    }
                 }
 
                 .info {
@@ -329,43 +304,6 @@
                             border-radius: 2px;
                             object-fit: cover;
                         }
-                    }
-                }
-
-                .user_assignments {
-                    display: flex;
-                    flex-wrap: wrap;
-                    gap: .5rem;
-
-                    .assignment_pill {
-                        gap: 5px;
-                        padding: .4rem .7rem;
-                        border-radius: var(--radius-sm);
-                        font-size: 1.3rem;
-                        font-weight: 500;
-
-                        &.company {
-                            background: var(--primary-light);
-                            color: var(--primary);
-                        }
-
-                        &.sucursal {
-                            background: var(--accent-light);
-                            color: var(--accent);
-                        }
-                    }
-                }
-
-                .card_actions {
-                    display: flex;
-                    flex-wrap: wrap;
-                    gap: .7rem;
-                    margin-top: auto;
-                    padding-top: 1.2rem;
-                    border-top: 1px solid var(--border);
-
-                    button {
-                        flex: 1;
                     }
                 }
             }

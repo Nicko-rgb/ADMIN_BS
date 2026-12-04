@@ -14,9 +14,8 @@ interface SubscriptionState {
 export const resolveSubscriptionState = (subscription: CompanySubscription): SubscriptionState => {
     const states: Record<SubscriptionStatus, SubscriptionState> = {
         PENDING: { label: 'Pendiente de pago', tone: 'warning' },
-        TRIAL: { label: 'En prueba', tone: 'info' },
         ACTIVE: { label: 'Activa', tone: 'success' },
-        PAST_DUE: { label: 'Vencida', tone: 'danger' },
+        PAST_DUE: { label: 'Pago atrasado', tone: 'danger' },
         CANCELED: { label: 'Cancelada', tone: 'neutral' },
         INCOMPLETE: { label: 'Pago incompleto', tone: 'warning' },
     };

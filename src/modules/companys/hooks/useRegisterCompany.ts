@@ -7,9 +7,9 @@ import CompanyService from '../service/companyService';
 import { COMPANY_REQUIRED_FIELDS, EMPTY_COMPANY_FORM } from '../utils/tenantForm';
 import useTenantForm from './useTenantForm';
 import { hasErrors } from '../../../shared/utils/formErrors';
-import { createEmptyUserForm, toUserPayload, validateUserForm } from '../../../shared/utils/userForm';
+import { EMPTY_PERSON_FORM, toPersonPayload, validatePersonForm } from '../../../shared/utils/personForm';
 import type { PlanStepForm } from '../interfaces/companyRegistration.interface';
-import type { UserFormValues } from '../../../shared/interfaces/user.interface';
+import type { PersonForm } from '../../../shared/interfaces/personForm.interface';
 import { useSessionStore } from '../../../shared/store/sessionStore';
 import { useTenantTree } from '../../../shared/hooks/useTenantTree';
 
@@ -20,12 +20,11 @@ const EMPTY_PLAN_FORM: PlanStepForm = {
 
 /**
  * Wizard de alta de empresa — 3 pasos (empresa, dueño, plan) en un solo hook. El paso "empresa"
- * reusa useTenantForm (mismo estado que la edición de empresa y que el modal de sucursal); el
- * paso "dueño" usa los helpers de UserFormManage con rol super_admin en modo alta.
+ * reusa useTenantForm (mismo estado que la edición de empresa y que el modal de sucursal).
  */
 export const useRegisterCompany = () => {
     const navigate = useNavigate();
-    const { plans, loadPlans } = useCatalogActive();
+    const { plans, loadPlans, countries, loadCountries } = useCatalogActive();
     const isPrimaryRegistration = useSessionStore((state) => state.scopeLevel === 1);
     const tenantId = useSessionStore((state) => state.user?.tenantId);
     const { companies: contextCompanies } = useTenantTree(tenantId);
@@ -33,9 +32,13 @@ export const useRegisterCompany = () => {
     const [selectedSource, setSourceCompany] = useState('');
     const sourceCompanyPublicId = selectedSource || (sourceCompanies.length === 1 ? sourceCompanies[0].publicId : '');
 
-    useEffect(() => { if (isPrimaryRegistration) loadPlans(); }, [loadPlans, isPrimaryRegistration]);
+    useEffect(() => {
+        if (!isPrimaryRegistration) return;
+        loadPlans();
+        loadCountries();
+    }, [loadPlans, loadCountries, isPrimaryRegistration]);
 
-    const [step, setStep] = useState<1 | 2 | 3>(1);
+    const [step, setStep] = useState<1 | 2 | 3>(3);
 
     const {
         form: companyForm, setField: setCompanyField, errors: companyErrors, isValid: isCompanyStepValid,
@@ -43,11 +46,12 @@ export const useRegisterCompany = () => {
         selectCountry, selectDepartment, selectProvince, selectDistrict,
     } = useTenantForm(EMPTY_COMPANY_FORM, COMPANY_REQUIRED_FIELDS);
 
-    const [ownerValues, setOwnerValues] = useState<UserFormValues>(() => createEmptyUserForm('super_admin'));
-    const setOwnerField = <K extends keyof UserFormValues>(field: K, value: UserFormValues[K]) => {
-        setOwnerValues((prev) => ({ ...prev, [field]: value }));
+    const [ownerForm, setOwnerForm] = useState<PersonForm>(EMPTY_PERSON_FORM);
+    const setOwnerField = <K extends keyof PersonForm>(name: K, value: PersonForm[K]) => {
+        setOwnerForm((prev) => ({ ...prev, [name]: value }));
     };
-    const ownerErrors = validateUserForm('super_admin', 'register', ownerValues);
+    const ownerErrors = validatePersonForm(ownerForm);
+    const ownerPhoneCode = countries.find((country) => country.id === ownerForm.country_id)?.phoneCode;
     const isOwnerStepValid = !isPrimaryRegistration || !hasErrors(ownerErrors);
 
     const [planForm, setPlanForm] = useState<PlanStepForm>(EMPTY_PLAN_FORM);
@@ -97,7 +101,7 @@ export const useRegisterCompany = () => {
         try {
             const result = await CompanyService.register({
                 company: companyForm,
-                ...(isPrimaryRegistration ? { owner: toUserPayload('super_admin', 'register', ownerValues), plan: planForm } : { source_company_public_id: sourceCompanyPublicId }),
+                ...(isPrimaryRegistration ? { owner: toPersonPayload(ownerForm), plan: planForm } : { source_company_public_id: sourceCompanyPublicId }),
             });
             toast.success(result.message);
             navigate('/companys');
@@ -112,7 +116,7 @@ export const useRegisterCompany = () => {
         step, totalSteps, direction, goNext, goBack,
         isPrimaryRegistration, sourceCompanies, sourceCompanyPublicId, setSourceCompany,
         companyForm, setCompanyField, companyErrors: showErrors ? companyErrors : {},
-        ownerValues, setOwnerField, ownerErrors: showErrors ? ownerErrors : {},
+        ownerForm, setOwnerField, ownerPhoneCode, ownerErrors: showErrors ? ownerErrors : {},
         planForm, setPlanField, isPlanStepValid,
         countryOptions, plans,
         departments, provinces, districts, departmentId, provinceId,

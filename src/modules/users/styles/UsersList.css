@@ -1,0 +1,107 @@
+.users_list_page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+
+    .users_list_toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 1.5rem;
+        margin-top: 1rem;
+
+        .users_list_search {
+            flex: 1;
+            min-width: 220px;
+            max-width: 320px;
+        }
+
+        .users_list_filter {
+            width: 180px;
+        }
+    }
+
+    .users_list_pill {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: var(--gray-medium);
+        color: var(--text-soft);
+        font-size: 1.2rem;
+        font-weight: 600;
+
+        &.system { background: var(--accent-light); color: var(--accent-dark); }
+        &.super_admin { background: var(--warning-light); color: var(--warning-dark); }
+        &.administrador { background: var(--info-light); color: var(--info-dark); }
+        &.empleado { background: var(--primary-light); color: var(--primary-dark); }
+        &.yes { background: var(--success-light); color: var(--success-dark); }
+    }
+
+    .user_actions {
+        display: inline-block;
+        anchor-name: --user-actions;
+        anchor-scope: --user-actions;
+
+        .user_actions_trigger {
+            width: 28px;
+            height: 28px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--surface);
+            color: var(--text-soft);
+        }
+
+        /* Menú fijo y anclado al botón: el scroll de la tabla no lo recorta */
+        .user_actions_menu {
+            position: fixed;
+            position-anchor: --user-actions;
+            top: anchor(bottom);
+            right: anchor(right);
+            position-try-fallbacks: flip-block;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            min-width: 150px;
+            padding: 4px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity .15s ease, visibility .15s;
+
+            .user_actions_item {
+                justify-content: start;
+                gap: .8rem;
+                padding: 7px 10px;
+                border: none;
+                border-radius: var(--radius-sm);
+                background: transparent;
+                color: var(--text);
+                font-size: 1.3rem;
+                font-weight: 500;
+
+                &.edit:hover { background: var(--warning-light); color: var(--warning-dark); }
+                &.view:hover { background: var(--info-light); color: var(--info-dark); }
+                &.disable:hover { background: var(--warning-light); color: var(--warning-dark); }
+                &.delete:hover { background: var(--danger-light); color: var(--danger-dark); }
+                &.enable:hover { background: var(--success-light); color: var(--success-dark); }
+                &.permissions:hover { background: var(--accent-light); color: var(--accent-dark); }
+            }
+        }
+
+        &:hover,
+        &:focus-within {
+            .user_actions_trigger {
+                background: var(--surface-muted);
+                color: var(--text);
+            }
+
+            .user_actions_menu {
+                visibility: visible;
+                opacity: 1;
+            }
+        }
+    }
+}
