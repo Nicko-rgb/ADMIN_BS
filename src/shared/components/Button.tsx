@@ -22,7 +22,6 @@ interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'chi
     color?: ButtonColor;
     /**
      * Tamaño del botón.
-     * - `'xs'` — compacto, ej. acciones dentro de una fila de tabla.
      * - `'sm'` / `'md'` (default) / `'lg'` — escala normal de formularios y toolbars.
      */
     size?: ButtonSize;

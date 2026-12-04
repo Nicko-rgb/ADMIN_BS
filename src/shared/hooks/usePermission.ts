@@ -9,7 +9,6 @@ import { useSessionStore } from '../store/sessionStore';
  *   const can = usePermission();
  *   const canConfirm = can('booking.confirm');
  *   const canManageUsers = can('user.administrator_manage', 'user.employee_manage');
- *   rows.map((row) => can(ROLE_MANAGE_PERMISSIONS[row.role]) && ...);
  */
 export const usePermission = () => {
     const permissions = useSessionStore((state) => state.permissions);

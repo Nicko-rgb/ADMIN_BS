@@ -2,7 +2,7 @@ import type { PlanNotificationsTier } from './planUsage.interface';
 
 // Estados que puede devolver el backend (`SaaSSubscription.status`). `PENDING` es el alta
 // iniciada pero no autorizada en la pasarela. La vigencia depende de `isEffective`.
-export type SubscriptionStatus = 'PENDING' | 'TRIAL' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'INCOMPLETE';
+export type SubscriptionStatus = 'PENDING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'INCOMPLETE';
 
 export type BillingPeriod = 'monthly' | 'yearly';
 

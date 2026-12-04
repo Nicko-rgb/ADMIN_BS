@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import ManageUserService from '../../../shared/service/manageUserService';
+import UserService from '../service/userService';
 import SubscriptionService from '../../saas/service/subscriptionService';
 import type { CompanySubscription } from '../../saas/interfaces/subscription.interface';
 import { resolveSubscriptionState } from '../../saas/utils/subscriptionStatus';
@@ -10,8 +10,8 @@ import { useSessionStore } from '../../../shared/store/sessionStore';
 import { useTenantTree } from '../../../shared/hooks/useTenantTree';
 import { usePermission } from '../../../shared/hooks/usePermission';
 import { formatDate, formatDateText } from '../../../shared/utils/formatDate';
-import { DOCUMENT_TYPE_LABELS, ROLE_LABELS, isManagedRole } from '../../../shared/utils/userConstants';
-import type { DocumentType, ManagedRole, UserDetail, UserFormTarget } from '../../../shared/interfaces/user.interface';
+import { DOCUMENT_TYPE_LABELS, ROLE_LABELS } from '../../../shared/utils/userConstants';
+import type { DocumentType, ManagedRole, UserDetail } from '../../../shared/interfaces/user.interface';
 
 const BILLING_PERIOD_LABELS: Record<string, string> = { monthly: 'Mensual', yearly: 'Anual' };
 const profileName = (profile: UserDetail) => [profile.firstName, profile.lastName].filter(Boolean).join(' ');
@@ -28,7 +28,7 @@ export const useProfile = () => {
     const navigate = useNavigate();
     const scopeLevel = useSessionStore((state) => state.scopeLevel);
     const tenantId = useSessionStore((state) => state.user?.tenantId);
-    const { tree, companies, isLoading: isLoadingTree } = useTenantTree(tenantId);
+    const { companies, isLoading: isLoadingTree } = useTenantTree(tenantId);
     const canViewSubscription = scopeLevel !== 1 && can('subscription.view');
     const subscriptionCompany = companies.find((company) => company.isPrimary) ?? companies[0];
     const companyPublicId = canViewSubscription ? subscriptionCompany?.publicId : undefined;
@@ -39,12 +39,11 @@ export const useProfile = () => {
     const [subscription, setSubscription] = useState<CompanySubscription | null>(null);
     const [isLoadingSubscription, setIsLoadingSubscription] = useState(Boolean(companyPublicId));
     const [isPasswordFogetOpen, setPasswordFogetOpen] = useState(false);
-    const [selfForm, setSelfForm] = useState<UserFormTarget | null>(null);
 
     const fetchProfile = useCallback(async () => {
         setIsLoading(true);
         try {
-            const detail = await ManageUserService.getOwnProfile();
+            const detail = await UserService.getOwnProfile();
             setProfile(detail);
         } catch (err) {
             toast.error(handleApiError(err));
@@ -64,14 +63,6 @@ export const useProfile = () => {
             setIsLoadingSubscription(false);
         }
     }, [companyPublicId]);
-
-    // Autoedición en el modal global — el dueño del tenant además se reasigna sobre su árbol.
-    const openEditProfile = () => {
-        if (!profile || !isManagedRole(profile.role)) return;
-        setSelfForm({ mode: 'self', role: profile.role, tenantId: tree?.isOwner ? tree.tenantId : null });
-    };
-
-    const closeEditProfile = () => setSelfForm(null);
 
     const openPasswordReset = () => setPasswordFogetOpen(true);
     const closePasswordReset = () => setPasswordFogetOpen(false);
@@ -110,10 +101,6 @@ export const useProfile = () => {
         isPasswordFogetOpen,
         openPasswordReset,
         closePasswordReset,
-        selfForm,
-        openEditProfile,
-        closeEditProfile,
-        reloadProfile: fetchProfile,
         navigateToSubscriptions: () => navigate('/suscriptions'),
     };
 };

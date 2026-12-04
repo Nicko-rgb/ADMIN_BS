@@ -92,7 +92,7 @@ const PermissionsPage = () => {
             ? 'Catálogo de permisos disponibles en el sistema'
             : 'Roles del sistema — permisos base y alcance de datos',
         icon: isPermissionsTab ? ShieldCheck : ShieldUser,
-        extra: <Button text={isPermissionsTab ? 'Nuevo permiso' : 'Nuevo rol'} size='sm' icon={Plus} onClick={isPermissionsTab ? openPermissionCreate : openRoleCreate} />,
+        extra: <Button text={isPermissionsTab ? 'Nuevo permiso' : 'Nuevo rol'} icon={Plus} onClick={isPermissionsTab ? openPermissionCreate : openRoleCreate} />,
     });
 
     return (
@@ -183,9 +183,9 @@ const PermissionsPage = () => {
                             </div>
 
                             <div className="role_card_actions">
-                                <Button text="Gestionar permisos" icon={ShieldCheck} size="sm" onClick={() => openManageRolePermissions(role)} />
-                                <Button text="Editar" icon={Pencil} size="sm" color="secondary" onClick={() => openRoleEdit(role)} />
-                                    <Button text="Eliminar" icon={Trash2} size="sm" color="danger" onClick={() => openRoleDelete(role)} />
+                                <Button text="Gestionar permisos" icon={ShieldCheck} onClick={() => openManageRolePermissions(role)} />
+                                <Button text="Editar" icon={Pencil} color="secondary" onClick={() => openRoleEdit(role)} />
+                                    <Button text="Eliminar" icon={Trash2} color="danger" onClick={() => openRoleDelete(role)} />
                             </div>
                         </div>
                     ))}

@@ -1,0 +1,47 @@
+.user_permissions {
+    .user_permissions_empty {
+        text-align: center;
+        font-size: 1.4rem;
+        color: var(--text-muted);
+    }
+
+    .user_permissions_group {
+        width: 100%;
+
+        & + .user_permissions_group {
+            margin-top: 1.5rem;
+        }
+
+        h4 {
+            margin-bottom: .8rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: var(--text-soft);
+        }
+
+        ul {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: .8rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+
+            li {
+                display: flex;
+                flex-direction: column;
+                padding: .8rem 1rem;
+                border: 1px solid var(--border);
+                border-radius: var(--radius-md);
+
+                small {
+                    font-size: 1.1rem;
+                    color: var(--text-muted);
+                    overflow-wrap: anywhere;
+                }
+            }
+        }
+    }
+}
