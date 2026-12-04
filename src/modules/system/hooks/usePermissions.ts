@@ -79,8 +79,7 @@ export const usePermissions = () => {
     const [deletingItem, setDeletingItem] = useState<PermissionAdmin | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    // Servida dinámica, sin paginar — reusada por el picker de ManageRolePermissions (evita un
-    // segundo fetch: es la misma data que ya trae listAssignable()).
+    // Catálogo completo, sin paginar — alimenta el picker de ManageRolePermissions.
     const [permissionCatalog, setPermissionCatalog] = useState<PermissionAdmin[]>([]);
 
     // ── Roles ────────────────────────────────────────────────────────────────
@@ -132,11 +131,11 @@ export const usePermissions = () => {
         return () => { active = false; };
     }, []);
 
-    // Servida dinámica — se carga una sola vez, alimenta el picker de ManageRolePermissions.
+    // Se carga una sola vez, alimenta el picker de ManageRolePermissions.
     useEffect(() => {
         let active = true;
 
-        PermissionService.listAssignable()
+        PermissionService.listCatalog()
             .then((catalog) => { if (active) setPermissionCatalog(catalog); })
             .catch((err) => { if (active) toast.error(handleApiError(err)); });
 

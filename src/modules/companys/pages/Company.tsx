@@ -8,7 +8,7 @@ import { usePageHeader } from '../../../shared/store/headerStore';
 import { PlanUsageBar } from '../../saas/components/PlanUsageBar';
 import { formatPhone } from '../../../shared/utils/formatText';
 import { formatDateText } from '../../../shared/utils/formatDate';
-import { DOCUMENT_TYPE_LABELS, ROLE_LABELS } from '../../../shared/utils/userConstants';
+import { DOCUMENT_TYPE_LABELS } from '../../../shared/utils/userConstants';
 import CompanyEdit from '../components/CompanyEdit';
 import SucursalForm from '../components/SucursalForm';
 import useCompany from '../hooks/useCompany';
@@ -22,7 +22,7 @@ const SUCURSAL_STATUS_CLASSNAMES = { ACTIVE: 'active', INACTIVE: 'inactive', MAI
 
 const Company = () => {
     const {
-        company, subsidiaries, users, branchesStatus, usersStatus, isLoading, errorStatus, errorMessage, retry, planUsage,
+        company, subsidiaries, branchesStatus, canViewUsers, isLoading, errorStatus, errorMessage, retry, planUsage,
         isEditCompanyOpen, openEditCompany, closeEditCompany, isSavingCompany,
         handleSubmitCompanyEdit, companyEditProps,
         openRegisterSucursal,
@@ -62,7 +62,7 @@ const Company = () => {
         return <LoadingScreen message="Empresa no encontrada..." size="sm" />;
     }
 
-    const owner = users.find((u) => u.role === 'super_admin') ?? null;
+    const { owner } = company;
     const isPrimary = company.publicId === planUsage?.primaryCompany?.publicId;
 
     return (
@@ -94,6 +94,14 @@ const Company = () => {
                             color="secondary"
                             onClick={() => navigate(`/company/payments/config?tenant=${company.tenantId}&company=${company.publicId}`)}
                         />
+                        {canViewUsers && (
+                            <Button
+                                text="Usuarios"
+                                icon={Users}
+                                color="secondary"
+                                onClick={() => navigate(`/users?tenant=${company.tenantId}`)}
+                            />
+                        )}
                     </div>
                 </div>
 
@@ -130,7 +138,7 @@ const Company = () => {
                 {/* Sección compacta del dueño en chips */}
                 <div className="hero_owner">
                     <h3 className="owner_label"><UserCircle size={16} />DUEÑO:</h3>
-                    {usersStatus === 'loading' ? <span className="owner_empty">Cargando dueño...</span> : usersStatus === 'error' ? <span className="owner_empty">No se pudo cargar el dueño.</span> : owner ? (
+                    {owner ? (
                         <div className="owner_chips">
                             <span className="owner_chip name_chip">
                                 <strong>{`${owner.firstName ?? ''} ${owner.lastName ?? ''}`.trim() || '—'}</strong>
@@ -197,50 +205,6 @@ const Company = () => {
                         </div>
                     ) : (
                         <EmptyScreen message='Aún no tienes sucursales registradas' icon={Store} size='sm' />
-                    )}
-            </section>
-
-            {/* ── Sección de Usuarios ──────────────────────────────── */}
-            <section className="section_company">
-                <header className="header">
-                    <span className="icon center"><Users size={19} /></span>
-                    <div className="heading"><h2>Usuarios</h2><p>Usuarios del grupo y sus accesos en esta empresa.</p></div>
-                    <div className="controls">
-                        <PlanUsageBar value={planUsage?.users} label="Usuarios" />
-                    </div>
-                </header>
-                {usersStatus === 'loading' ?
-                    <LoadingScreen message='Sucursales...' size='sm' />
-                    : users.length > 0 ? (
-                        <div className="users_grid">
-                            {users.map((user) => (
-                                <article className="user_card card" key={user.publicId}>
-                                    <div className="header">
-                                        <span className="avatar center" aria-hidden="true">{user.firstName?.charAt(0) || user.email?.charAt(0) || 'U'}</span>
-                                        <span className="name">{`${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || '—'}</span>
-                                        <span className={`role ${user.role}`}>{ROLE_LABELS[user.role]}</span>
-                                    </div>
-                                    <div className="info">
-                                        <p>{user.email ?? 'Sin Email'}</p>
-                                        <p>{formatPhone(user.country?.phoneCode, user.phone) || '—'}</p>
-                                        <p>
-                                            <img src={user.country?.flagUrl} alt={user.country?.name} />
-                                            <span>{user.country?.name}</span>
-                                        </p>
-                                    </div>
-
-                                    <div className="user_assignments">
-                                        {user.assignments.map((assignment) => (
-                                            <span className={`assignment_pill center ${assignment.entity}`} key={assignment.publicId} title={assignment.entity === 'company' ? 'Empresa' : 'Sucursal'}>
-                                                {assignment.entity === 'company' ? <Building2 size={16} /> : <Store size={16} />}{assignment.name ?? '—'}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </article>
-                            ))}
-                        </div>
-                    ) : (
-                        <EmptyScreen message='Todavía no hay usuarios' />
                     )}
             </section>
 

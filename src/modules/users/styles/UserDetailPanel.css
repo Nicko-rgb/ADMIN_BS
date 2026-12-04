@@ -197,9 +197,17 @@
                 color: var(--warning);
                 &:hover { background: var(--warning-light); color: var(--warning-dark); }
             } 
+            &.disable{
+                color: var(--warning);
+                &:hover { background: var(--warning-light); color: var(--warning-dark); }
+            }
             &.delete{
                 color: var(--danger);
                 &:hover { background: var(--danger-light); color: var(--danger-dark); }
+            }
+            &.enable{
+                color: var(--success-dark);
+                &:hover { background: var(--success-light); }
             }
             &.permissions{
                 color: var(--accent);

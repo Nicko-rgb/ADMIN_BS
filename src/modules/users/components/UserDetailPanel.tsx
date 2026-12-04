@@ -1,19 +1,22 @@
-import { ArrowRight, Building2, KeyRound, MapPin, Pencil, Store, Trash2, X } from 'lucide-react';
+import { ArrowRight, Building2, KeyRound, MapPin, Pencil, Power, Store, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LoadingScreen } from '../../../shared/components';
 import { formatDateText } from '../../../shared/utils/formatDate';
 import { formatPhone } from '../../../shared/utils/formatText';
 import { DOCUMENT_TYPE_LABELS, ROLE_LABELS } from '../../../shared/utils/userConstants';
-import type { UserAssignment, UserTree } from '../interfaces/usersManage.interface';
+import type { UserAssignment, UserDetail, UserListItem } from '../interfaces/usersManage.interface';
 import '../styles/UserDetailPanel.css';
 
 interface UserDetailPanelProps {
     isOpen: boolean;
     onClose: () => void;
-    user: UserTree | null;
+    user: UserDetail | null;
     isLoading: boolean;
+    actions: { edit: boolean; permissions: boolean; status: boolean; delete: boolean };
     onEdit: (publicId: string) => void;
-    onPermissions: (user: UserTree) => void;
+    onPermissions: (user: UserDetail) => void;
+    onToggleStatus: (user: UserListItem) => void;
+    onDelete: (user: UserListItem) => void;
 }
 
 const fullName = (person: { firstName: string | null; lastName: string | null }) =>
@@ -38,7 +41,7 @@ const Assignment = ({ entity, icon: Icon, to }: { entity: UserAssignment; icon: 
     </div>
 );
 
-export const UserDetailPanel = ({ isOpen, onClose, user, isLoading, onEdit, onPermissions }: UserDetailPanelProps) => (
+export const UserDetailPanel = ({ isOpen, onClose, user, isLoading, actions, onEdit, onPermissions, onToggleStatus, onDelete }: UserDetailPanelProps) => (
     <div className={`user_panel_overlay ${isOpen ? 'is_open' : ''}`} onClick={onClose}>
         <aside
             className="user_panel"
@@ -99,7 +102,7 @@ export const UserDetailPanel = ({ isOpen, onClose, user, isLoading, onEdit, onPe
                             </dl>
                         </section>
 
-                        {user.isTenant && (
+                        {user.tenantId && (
                             <section>
                                 <h3>Empresas y sucursales</h3>
                                 {user.companies.length === 0 && <p className="user_panel_empty">Sin asignaciones</p>}
@@ -121,17 +124,28 @@ export const UserDetailPanel = ({ isOpen, onClose, user, isLoading, onEdit, onPe
                 )}
             </div>
 
-            {user && (
+            {user && Object.values(actions).some(Boolean) && (
                 <footer className="user_panel_footer">
-                    <button type="button" className="user_panel_action edit" onClick={() => onEdit(user.publicId)}>
-                        <Pencil size={15} />Editar
-                    </button>
-                    <button type="button" className="user_panel_action delete">
-                        <Trash2 size={15} />Eliminar
-                    </button>
-                    <button type="button" className="user_panel_action permissions" onClick={() => onPermissions(user)}>
-                        <KeyRound size={15} />Permisos
-                    </button>
+                    {actions.edit && (
+                        <button type="button" className="user_panel_action edit" onClick={() => onEdit(user.publicId)}>
+                            <Pencil size={15} />Editar
+                        </button>
+                    )}
+                    {actions.status && (
+                        <button type="button" className={`user_panel_action ${user.isEnabled ? 'disable' : 'enable'}`} onClick={() => onToggleStatus(user)}>
+                            <Power size={15} />{user.isEnabled ? 'Inhabilitar' : 'Habilitar'}
+                        </button>
+                    )}
+                    {actions.permissions && (
+                        <button type="button" className="user_panel_action permissions" onClick={() => onPermissions(user)}>
+                            <KeyRound size={15} />Permisos
+                        </button>
+                    )}
+                    {actions.delete && (
+                        <button type="button" className="user_panel_action delete" onClick={() => onDelete(user)}>
+                            <Trash2 size={15} />Eliminar
+                        </button>
+                    )}
                 </footer>
             )}
         </aside>

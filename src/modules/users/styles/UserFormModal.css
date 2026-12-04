@@ -1,0 +1,83 @@
+.user_form {
+    .user_form_notice {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding: 1rem 1.5rem;
+        border: 1px solid var(--warning-light);
+        border-radius: var(--radius-md);
+        background: var(--warning-light);
+        color: var(--warning-dark);
+
+        svg {
+            flex-shrink: 0;
+        }
+
+        p {
+            font-size: 1.3rem;
+        }
+    }
+
+    .user_form_hint {
+        font-size: 1.3rem;
+        color: var(--text-muted);
+    }
+
+    .user_form_entities {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1rem;
+        width: 100%;
+
+        .user_form_company {
+            padding: 1rem 1.2rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--surface);
+
+            .user_form_company_name {
+                display: flex;
+                align-items: center;
+                gap: .6rem;
+                font-size: 1.4rem;
+                font-weight: 600;
+                color: var(--text);
+
+                svg {
+                    color: var(--primary);
+                }
+            }
+
+            ul {
+                display: flex;
+                flex-direction: column;
+                gap: .4rem;
+                margin: .8rem 0 0;
+                padding: .8rem 0 0 1rem;
+                border-top: 1px solid var(--border);
+                list-style: none;
+
+                li {
+                    display: flex;
+                    align-items: center;
+                    gap: .6rem;
+
+                    svg {
+                        flex-shrink: 0;
+                        color: var(--text-muted);
+                    }
+                }
+            }
+        }
+    }
+
+    .error_message {
+        font-size: 1.2rem;
+        color: var(--danger);
+    }
+
+    .form_actions {
+        margin-top: 0;
+    }
+}

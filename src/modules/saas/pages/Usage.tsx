@@ -64,9 +64,9 @@ const Usage = () => {
                 </article>
                 <article className="summary_item">
                     <span className="summary_icon"><Users size={19} /></span>
-                    <span className="summary_label">Usuarios del plan</span>
-                    <strong>{data.users.used}<small> / {data.users.max ?? '∞'}</small></strong>
-                    <p>Incluye al dueño; el límite se aplica a todo el grupo</p>
+                    <span className="summary_label">Usuarios por empresa</span>
+                    <strong>{formatPlanLimit(data.subscription.plan?.maxUsers ?? null)}</strong>
+                    <p>Cuenta los usuarios asignados a la empresa o a sus sucursales</p>
                 </article>
                 <article className="summary_item">
                     <span className="summary_icon lavender"><Store size={19} /></span>
@@ -120,6 +120,13 @@ const Usage = () => {
                             </div>
 
                             <div className="company_metrics">
+                                <div className="usage_metric">
+                                    <span className="metric_icon"><Users size={16} /></span>
+                                    <div className="metric_body">
+                                        <PlanUsageBar value={company.users} label="Usuarios de la empresa" />
+                                        <p>{describePlanUsage(company.users)}</p>
+                                    </div>
+                                </div>
                                 <div className="usage_metric">
                                     <span className="metric_icon"><MapPin size={16} /></span>
                                     <div className="metric_body">

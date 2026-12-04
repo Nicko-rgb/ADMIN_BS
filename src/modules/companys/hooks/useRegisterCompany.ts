@@ -38,7 +38,7 @@ export const useRegisterCompany = () => {
         loadCountries();
     }, [loadPlans, loadCountries, isPrimaryRegistration]);
 
-    const [step, setStep] = useState<1 | 2 | 3>(1);
+    const [step, setStep] = useState<1 | 2 | 3>(3);
 
     const {
         form: companyForm, setField: setCompanyField, errors: companyErrors, isValid: isCompanyStepValid,

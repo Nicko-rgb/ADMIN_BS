@@ -11,8 +11,7 @@ import type { CreateRolePayload, UpdateRolePayload } from '../interfaces/role.in
  */
 class PermissionService {
     // ── Catálogo de permisos ────────────────────────────────────────────────
-    // list() siempre pagina (manda page/limit); listAssignable() trae la servida
-    // dinámica para pickers. `search`/`module`/`group` filtran en ambos casos.
+    // list() pagina (manda page/limit); listCatalog() trae el catálogo completo para pickers.
     static async list(page: number, limit: number, search?: string, module?: string, group?: string): Promise<PaginatedResponse<PermissionAdmin>> {
         const res = await apiService.get('/system/permissions', { params: { page, limit, search: search || undefined, module: module || undefined, group: group || undefined } });
         return { data: res.data.data, pagination: res.data.pagination };
@@ -24,10 +23,9 @@ class PermissionService {
         return res.data.data;
     }
 
-    // Servida dinámica para pickers — system ve todo, el resto solo lo repartible.
-    // Sin page/limit el backend trae todo.
-    static async listAssignable(): Promise<PermissionAdmin[]> {
-        const res = await apiService.get('/system/permissions/assignable');
+    // Catálogo completo, sin page/limit.
+    static async listCatalog(): Promise<PermissionAdmin[]> {
+        const res = await apiService.get('/system/permissions');
         return res.data.data;
     }
 
