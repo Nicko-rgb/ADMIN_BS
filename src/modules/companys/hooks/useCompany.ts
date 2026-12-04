@@ -10,6 +10,7 @@ import { usePermission } from '../../../shared/hooks/usePermission';
 import { hasPlanRoom } from '../../saas/utils/planUsage';
 import CompanyService from '../service/companyService';
 import SucursalService from '../service/sucursalService';
+import SubscriptionService from '../../saas/service/subscriptionService';
 import { COMPANY_REQUIRED_FIELDS, EMPTY_COMPANY_FORM } from '../utils/tenantForm';
 import useTenantForm from './useTenantForm';
 import type { CompanyDetail, CompanySubsidiary } from '../interfaces/company.interface';
@@ -28,6 +29,7 @@ export const useCompany = () => {
     const [reloadToken, setReloadToken] = useState(0);
     const [subsidiaries, setSubsidiaries] = useState<CompanySubsidiary[]>([]);
     const [branchesStatus, setBranchesStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+    const [isSyncingPayment, setIsSyncingPayment] = useState(false);
 
     useEffect(() => {
         if (!publicId) return;
@@ -133,11 +135,29 @@ export const useCompany = () => {
 
     const closeRegisterSucursal = () => setIsRegisterSucursalOpen(false);
 
+    // Relee de MercadoPago el pago de una empresa que quedó pendiente.
+    const syncPayment = async () => {
+        if (!publicId) return;
+        setIsSyncingPayment(true);
+        try {
+            const res = await SubscriptionService.syncWithGateway(publicId);
+            toast.success(res.message);
+            reload();
+        } catch (err) {
+            toast.error(handleApiError(err));
+        } finally {
+            setIsSyncingPayment(false);
+        }
+    };
+
     return {
         company,
         subsidiaries,
         branchesStatus,
         canViewUsers: can('user.view'),
+        canSyncPayment: can('system.full_access') && company?.isEnabled === 'P',
+        isSyncingPayment,
+        syncPayment,
         isLoading,
         errorStatus,
         errorMessage,

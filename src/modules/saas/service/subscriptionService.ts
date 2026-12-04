@@ -8,6 +8,11 @@ class SubscriptionService {
         const res = await apiService.get(`/saas/subscription/${companyPublicId}/current-plan`);
         return res.data.data || {};
     }
+
+    static async syncWithGateway(companyPublicId: string): Promise<{ message: string }> {
+        const res = await apiService.post(`/saas/subscription/${companyPublicId}/sync`);
+        return { message: res.data.message };
+    }
 }
 
 export default SubscriptionService;
