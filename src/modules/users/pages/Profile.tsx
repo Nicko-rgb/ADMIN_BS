@@ -97,8 +97,8 @@ const Profile = () => {
                                             <div>
                                                 <span className='subscription_eyebrow'>Tu plan</span>
                                                 <div className='subscription_plan'>
-                                                    <span className='subscription_plan_name'>{subscription.plan?.name ?? 'Sin plan'}</span>
-                                                    <span className='subscription_plan_code'>{subscription.plan?.code}</span>
+                                                    <span className='subscription_plan_name'>{subscription.planName}</span>
+                                                    <span className='subscription_plan_code'>{subscription.planCode}</span>
                                                 </div>
                                             </div>
                                             <div className='subscription_chips'>

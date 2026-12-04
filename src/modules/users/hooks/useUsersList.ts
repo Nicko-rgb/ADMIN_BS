@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTenantParam } from '../../../shared/hooks/useTenantParam';
 import UsersManageService from '../service/usersManageService';
 import { useCatalogActive } from '../../../shared/hooks/useCatalogActive';
 import { usePermission } from '../../../shared/hooks/usePermission';
@@ -21,9 +22,10 @@ const useUsersList = () => {
 
     useEffect(() => { loadCountries(); }, [loadCountries]);
 
-    const [searchParams, setSearchParams] = useSearchParams();
-    const tenantFilter = searchParams.get('tenant') ?? undefined;
-    const clearTenantFilter = () => setSearchParams({});
+    // Sin tenant (system) se listan los usuarios de todos.
+    const [, setSearchParams] = useSearchParams();
+    const tenantFilter = useTenantParam();
+    const sessionTenantId = useSessionStore((state) => state.user?.tenantId);
 
     const can = usePermission();
     const sessionPublicId = useSessionStore((state) => state.user?.publicId);
@@ -51,6 +53,11 @@ const useUsersList = () => {
     const [isDeleting, setIsDeleting] = useState(false);
 
     const reload = () => setReloadToken((token) => token + 1);
+
+    const clearTenantFilter = () => {
+        setSearchParams({});
+        setPage(1);
+    };
 
     // Acciones disponibles sobre un usuario según los permisos de la sesión y su flag `canManage`.
     const actionsFor = (user: UserListItem) => ({
@@ -174,6 +181,7 @@ const useUsersList = () => {
         search, setSearch,
         countryFilter, changeCountry, countryOptions, countries,
         tenantFilter, clearTenantFilter,
+        canClearTenantFilter: Boolean(tenantFilter) && !sessionTenantId,
         canCreate: can('user.create'),
         actionsFor,
         isDetailOpen, detail, isLoadingDetail, openDetail, closeDetail,

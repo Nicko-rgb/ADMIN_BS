@@ -1,15 +1,15 @@
 import { apiService } from '../../../shared/utils/apiService';
 import type { PlanUsage, PlanUsageOverview } from '../interfaces/planUsage.interface';
 
-// Plan de una empresa, su empresa primaria y el uso de cada uno de sus límites.
+// Suscripción del tenant y el consumo de cada límite del plan.
 class PlanUsageService {
-    static async getOverview(companyPublicId: string): Promise<PlanUsageOverview> {
-        const res = await apiService.get(`/saas/plan-usage/${companyPublicId}/overview`);
+    static async getByTenantId(tenantId: string): Promise<PlanUsage> {
+        const res = await apiService.get(`/saas/plan-usage/${tenantId}`);
         return res.data.data;
     }
 
-    static async getByCompanyPublicId(companyPublicId: string): Promise<PlanUsage> {
-        const res = await apiService.get(`/saas/plan-usage/${companyPublicId}`);
+    static async getOverview(tenantId: string): Promise<PlanUsageOverview> {
+        const res = await apiService.get(`/saas/plan-usage/${tenantId}/overview`);
         return res.data.data;
     }
 }

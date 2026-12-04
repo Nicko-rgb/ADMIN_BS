@@ -1,5 +1,5 @@
 import {
-    Settings, Pencil, Store, Plus, Users, MapPin, Globe, Gift,
+    Crown, Settings, Pencil, Store, Plus, Users, MapPin, Globe, Gift,
     Phone, FileText, Mail, Calendar, Building2, UserCircle, CardSim, RefreshCw,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -22,7 +22,7 @@ const SUCURSAL_STATUS_CLASSNAMES = { ACTIVE: 'active', INACTIVE: 'inactive', MAI
 
 const Company = () => {
     const {
-        company, subsidiaries, branchesStatus, canViewUsers, canSyncPayment, isSyncingPayment, syncPayment, isLoading, errorStatus, errorMessage, retry, planUsage,
+        company, subsidiaries, branchesStatus, canViewUsers, canViewSubscription, canSyncPayment, isSyncingPayment, syncPayment, isLoading, errorStatus, errorMessage, retry, planName, companyUsage,
         isEditCompanyOpen, openEditCompany, closeEditCompany, isSavingCompany,
         handleSubmitCompanyEdit, companyEditProps,
         openRegisterSucursal,
@@ -63,7 +63,7 @@ const Company = () => {
     }
 
     const { owner } = company;
-    const isPrimary = company.publicId === planUsage?.primaryCompany?.publicId;
+    const isPrimary = companyUsage?.isPrimary ?? false;
 
     return (
         <div className="company_page">
@@ -78,7 +78,7 @@ const Company = () => {
                             <span className={`status_badge ${ENABLED_CLASSNAMES[company.isEnabled!]}`}>
                                 {ENABLED_LABELS[company.isEnabled!]}
                             </span>
-                            <span className="plan"><Gift size={15} />Plan {planUsage?.planName || '-'}</span>
+                            <span className="plan"><Gift size={15} />Plan {planName ?? '-'}</span>
                             <span className={`${isPrimary ? 'primary' : 'secondary'}`}>{isPrimary ? 'Empresa Primaria' : 'Empresa Sucundaria'} </span>
                         </div>
                     </div>
@@ -101,6 +101,14 @@ const Company = () => {
                                 color="secondary"
                                 loading={isSyncingPayment}
                                 onClick={syncPayment}
+                            />
+                        )}
+                        {canViewSubscription && (
+                            <Button
+                                text="Ver suscripción"
+                                icon={Crown}
+                                color="secondary"
+                                onClick={() => navigate(`/suscriptions?tenant=${company.tenantId}`)}
                             />
                         )}
                         {canViewUsers && (
@@ -181,7 +189,7 @@ const Company = () => {
                     <span className="icon center"><Store size={19} /></span>
                     <div className="heading"><h2>Sucursales</h2><p>Gestiona las sedes y sus ubicaciones.</p></div>
                     <div className="controls">
-                        <PlanUsageBar value={planUsage?.subsidiaries} label="Sucursales" />
+                        <PlanUsageBar value={companyUsage?.subsidiaries} label="Sucursales" />
                         <Button text="Sucursal" icon={Plus} onClick={openRegisterSucursal} />
                     </div>
                 </header>

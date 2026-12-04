@@ -1,4 +1,4 @@
-import type { CompanySubscription, SubscriptionStatus } from '../interfaces/subscription.interface';
+import type { SubscriptionStatus } from '../interfaces/subscription.interface';
 
 export type SubscriptionTone = 'success' | 'info' | 'warning' | 'danger' | 'neutral';
 
@@ -11,7 +11,7 @@ interface SubscriptionState {
  * Muestra el estado comercial tal como lo devuelve el backend.
  * La vigencia se muestra por separado mediante `isEffective`.
  */
-export const resolveSubscriptionState = (subscription: CompanySubscription): SubscriptionState => {
+export const resolveSubscriptionState = (subscription: { status: SubscriptionStatus }): SubscriptionState => {
     const states: Record<SubscriptionStatus, SubscriptionState> = {
         PENDING: { label: 'Pendiente de pago', tone: 'warning' },
         ACTIVE: { label: 'Activa', tone: 'success' },
