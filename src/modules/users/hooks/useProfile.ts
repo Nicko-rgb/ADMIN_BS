@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import UserService from '../service/userService';
-import SubscriptionService from '../../saas/service/subscriptionService';
-import type { CompanySubscription } from '../../saas/interfaces/subscription.interface';
+import { usePlanUsage } from '../../saas/hooks/usePlanUsage';
 import { resolveSubscriptionState } from '../../saas/utils/subscriptionStatus';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
@@ -17,27 +16,19 @@ const BILLING_PERIOD_LABELS: Record<string, string> = { monthly: 'Mensual', year
 const profileName = (profile: UserDetail) => [profile.firstName, profile.lastName].filter(Boolean).join(' ');
 const initials = (name: string) => name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 
-/**
- * Datos de la vista de perfil: cuenta del usuario autenticado + suscripción de su
- * empresa. `companyPublicId` debe ser una empresa raíz (nunca una sucursal) y es
- * opcional: sin él (ej. alcance `system`, que no tiene empresas en el contexto) la
- * suscripción queda vacía sin disparar request.
- */
+// Cuenta del usuario autenticado y suscripción de su tenant (system no tiene).
 export const useProfile = () => {
     const can = usePermission();
     const navigate = useNavigate();
     const scopeLevel = useSessionStore((state) => state.scopeLevel);
     const tenantId = useSessionStore((state) => state.user?.tenantId);
-    const { companies, isLoading: isLoadingTree } = useTenantTree(tenantId);
+    const { companies } = useTenantTree(tenantId);
     const canViewSubscription = scopeLevel !== 1 && can('subscription.view');
-    const subscriptionCompany = companies.find((company) => company.isPrimary) ?? companies[0];
-    const companyPublicId = canViewSubscription ? subscriptionCompany?.publicId : undefined;
     // Perfil
     const [profile, setProfile] = useState<UserDetail | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    // Suscripción
-    const [subscription, setSubscription] = useState<CompanySubscription | null>(null);
-    const [isLoadingSubscription, setIsLoadingSubscription] = useState(Boolean(companyPublicId));
+    const { planUsage, isLoadingPlanUsage } = usePlanUsage(canViewSubscription ? tenantId : undefined);
+    const subscription = planUsage?.subscription ?? null;
     const [isPasswordFogetOpen, setPasswordFogetOpen] = useState(false);
 
     const fetchProfile = useCallback(async () => {
@@ -52,34 +43,12 @@ export const useProfile = () => {
         }
     }, []);
 
-    const fetchSubscription = useCallback(async ({ companyPublicId: companyId }: { companyPublicId: string }) => {
-        setIsLoadingSubscription(true);
-        try {
-            const data = await SubscriptionService.getByCompanyPublicId(companyId);
-            setSubscription(data);
-        } catch (err) {
-            toast.error(handleApiError(err));
-        } finally {
-            setIsLoadingSubscription(false);
-        }
-    }, [companyPublicId]);
-
     const openPasswordReset = () => setPasswordFogetOpen(true);
     const closePasswordReset = () => setPasswordFogetOpen(false);
 
     useEffect(() => {
         fetchProfile();
     }, [fetchProfile]);
-
-    useEffect(() => {
-        if (!companyPublicId) {
-            setSubscription(null);
-            setIsLoadingSubscription(false);
-            return;
-        }
-        fetchSubscription({ companyPublicId });
-    }, [fetchSubscription, companyPublicId]);
-
 
     return {
         canReadProfile: can('user.profile_view'),
@@ -90,14 +59,14 @@ export const useProfile = () => {
         isLoading,
         subscription,
         subscriptionState: subscription ? resolveSubscriptionState(subscription) : null,
-        nextInvoiceLabel: subscription ? formatDate(subscription.nextInvoiceAt ?? subscription.currentPeriodEnd) : '—',
+        nextInvoiceLabel: subscription ? formatDate(subscription.currentPeriodEnd) : '—',
         billingPeriodLabel: subscription ? BILLING_PERIOD_LABELS[subscription.billingPeriod ?? ''] ?? '—' : '—',
         name: profile ? profileName(profile) : '',
         initials: profile ? initials(profileName(profile)) : '',
         roleLabel: profile ? ROLE_LABELS[profile.role as ManagedRole] ?? profile.role : '',
         documentLabel: profile?.documentType ? DOCUMENT_TYPE_LABELS[profile.documentType as DocumentType] : null,
         birthDateLabel: profile ? formatDateText(profile.dateBirth) : '—',
-        isLoadingSubscription: isLoadingSubscription || isLoadingTree,
+        isLoadingSubscription: isLoadingPlanUsage,
         isPasswordFogetOpen,
         openPasswordReset,
         closePasswordReset,

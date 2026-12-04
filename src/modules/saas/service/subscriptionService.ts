@@ -1,12 +1,11 @@
 import { apiService } from '../../../shared/utils/apiService';
-import type { CompanySubscription } from '../interfaces/subscription.interface';
+import type { PaginatedResponse } from '../../../shared/interfaces/pagination.interface';
+import type { SubscriptionInvoice } from '../interfaces/invoice.interface';
 
-// Suscripción de una empresa raíz: plan, estado comercial y empresa titular.
 class SubscriptionService {
-
-    static async getByCompanyPublicId(companyPublicId: string): Promise<CompanySubscription> {
-        const res = await apiService.get(`/saas/subscription/${companyPublicId}/current-plan`);
-        return res.data.data || {};
+    static async listInvoices(tenantId: string, page: number, limit: number): Promise<PaginatedResponse<SubscriptionInvoice>> {
+        const res = await apiService.get(`/saas/subscription/${tenantId}/invoices`, { params: { page, limit } });
+        return res.data;
     }
 
     static async syncWithGateway(companyPublicId: string): Promise<{ message: string }> {

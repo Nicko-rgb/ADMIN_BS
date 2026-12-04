@@ -4,28 +4,34 @@ import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
 import type { PlanUsage } from '../interfaces/planUsage.interface';
 
-/**
- * Plan de una empresa, el uso de cada límite y su nivel de notificaciones ('basic' | 'full').
- * `planUsage` es null mientras carga; `reloadPlanUsage` lo vuelve a pedir.
- */
-export const usePlanUsage = (companyPublicId?: string) => {
-    const [planUsage, setPlanUsage] = useState<PlanUsage | null>(null);
+// Suscripción y consumo del tenant; sin tenant no hace request.
+export const usePlanUsage = (tenantId?: string | null) => {
+    const [result, setResult] = useState<{ tenantId: string; data: PlanUsage | null }>({ tenantId: '', data: null });
     const [reloadToken, setReloadToken] = useState(0);
 
     useEffect(() => {
-        if (!companyPublicId) return;
+        if (!tenantId) return;
 
         let isCurrent = true;
-        PlanUsageService.getByCompanyPublicId(companyPublicId)
-            .then((data) => isCurrent && setPlanUsage(data))
-            .catch((err) => isCurrent && toast.error(handleApiError(err)));
+        PlanUsageService.getByTenantId(tenantId)
+            .then((data) => { if (isCurrent) setResult({ tenantId, data }); })
+            .catch((err: unknown) => {
+                if (!isCurrent) return;
+                setResult({ tenantId, data: null });
+                toast.error(handleApiError(err));
+            });
 
         return () => { isCurrent = false; };
-    }, [companyPublicId, reloadToken]);
+    }, [tenantId, reloadToken]);
 
     const reloadPlanUsage = useCallback(() => setReloadToken((token) => token + 1), []);
+    const isLoaded = Boolean(tenantId) && result.tenantId === tenantId;
 
-    return { planUsage , notificationsTier: planUsage?.notificationsTier ?? null, reloadPlanUsage };
+    return {
+        planUsage: isLoaded ? result.data : null,
+        isLoadingPlanUsage: Boolean(tenantId) && !isLoaded,
+        reloadPlanUsage,
+    };
 };
 
 export default usePlanUsage;
