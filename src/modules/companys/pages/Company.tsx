@@ -1,6 +1,6 @@
 import {
     Settings, Pencil, Store, Plus, Users, MapPin, Globe, Gift,
-    Phone, FileText, Mail, Calendar, Building2, UserCircle, CardSim,
+    Phone, FileText, Mail, Calendar, Building2, UserCircle, CardSim, RefreshCw,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button, LoadingScreen, NotFoundScreen, ForbiddenScreen, EmptyScreen } from '../../../shared/components';
@@ -22,7 +22,7 @@ const SUCURSAL_STATUS_CLASSNAMES = { ACTIVE: 'active', INACTIVE: 'inactive', MAI
 
 const Company = () => {
     const {
-        company, subsidiaries, branchesStatus, canViewUsers, isLoading, errorStatus, errorMessage, retry, planUsage,
+        company, subsidiaries, branchesStatus, canViewUsers, canSyncPayment, isSyncingPayment, syncPayment, isLoading, errorStatus, errorMessage, retry, planUsage,
         isEditCompanyOpen, openEditCompany, closeEditCompany, isSavingCompany,
         handleSubmitCompanyEdit, companyEditProps,
         openRegisterSucursal,
@@ -94,6 +94,15 @@ const Company = () => {
                             color="secondary"
                             onClick={() => navigate(`/company/payments/config?tenant=${company.tenantId}&company=${company.publicId}`)}
                         />
+                        {canSyncPayment && (
+                            <Button
+                                text="Sincronizar pago"
+                                icon={RefreshCw}
+                                color="secondary"
+                                loading={isSyncingPayment}
+                                onClick={syncPayment}
+                            />
+                        )}
                         {canViewUsers && (
                             <Button
                                 text="Usuarios"
