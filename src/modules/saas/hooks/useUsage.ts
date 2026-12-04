@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Gauge } from 'lucide-react';
-import { useSessionStore } from '../../../shared/store/sessionStore';
-import { useTenantTree } from '../../../shared/hooks/useTenantTree';
+import { useTenantParam } from '../../../shared/hooks/useTenantParam';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
@@ -16,18 +15,15 @@ const formatDate = (date: string | null): string => {
 };
 
 export const useUsage = () => {
-    const tenantId = useSessionStore((state) => state.user?.tenantId);
-    const { companies, isLoading: isLoadingTree } = useTenantTree(tenantId);
-    const companyPublicId = (companies.find((company) => company.isPrimary && company.publicId)
-        ?? companies.find((company) => company.publicId))?.publicId;
+    const tenantId = useTenantParam();
     const [reloadToken, setReloadToken] = useState(0);
     const [result, setResult] = useState<{
-        companyPublicId?: string;
+        tenantId?: string;
         requestKey: string;
         data: PlanUsageOverview | null;
         error: string;
     }>({ requestKey: '', data: null, error: '' });
-    const requestKey = `${companyPublicId ?? ''}:${reloadToken}`;
+    const requestKey = `${tenantId ?? ''}:${reloadToken}`;
 
     usePageHeader({
         title: 'Uso de mi plan',
@@ -38,24 +34,24 @@ export const useUsage = () => {
     });
 
     useEffect(() => {
-        if (!companyPublicId) return;
+        if (!tenantId) return;
         let isCurrent = true;
-        PlanUsageService.getOverview(companyPublicId)
+        PlanUsageService.getOverview(tenantId)
             .then((data) => {
-                if (isCurrent) setResult({ companyPublicId, requestKey, data, error: '' });
+                if (isCurrent) setResult({ tenantId, requestKey, data, error: '' });
             })
             .catch((err: unknown) => {
                 if (!isCurrent) return;
                 const error = handleApiError(err);
-                setResult({ companyPublicId, requestKey, data: null, error });
+                setResult({ tenantId, requestKey, data: null, error });
                 toast.error(error);
             });
         return () => { isCurrent = false; };
-    }, [companyPublicId, requestKey]);
+    }, [tenantId, requestKey]);
 
     const reload = useCallback(() => setReloadToken((value) => value + 1), []);
-    const data = companyPublicId && result.companyPublicId === companyPublicId ? result.data : null;
-    const isLoading = isLoadingTree || (Boolean(companyPublicId) && result.requestKey !== requestKey);
+    const data = tenantId && result.tenantId === tenantId ? result.data : null;
+    const isLoading = Boolean(tenantId) && result.requestKey !== requestKey;
     const error = result.requestKey === requestKey ? result.error : '';
     const plan = data?.subscription.plan;
     const features = plan ? [
@@ -69,7 +65,7 @@ export const useUsage = () => {
         : [];
 
     return {
-        companyPublicId, data, isLoading, isLoadingTree, error, reload, features, additionalFeatures,
+        tenantId, data, isLoading, error, reload, features, additionalFeatures,
         alerts: data ? getPlanUsageAlerts(data) : [],
         subscriptionState: data ? resolveSubscriptionState(data.subscription) : null,
         periodStart: formatDate(data?.subscription.currentPeriodStart ?? null),

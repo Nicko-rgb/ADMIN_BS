@@ -66,7 +66,8 @@ export const useCompany = () => {
         return () => { active = false; };
     }, [publicId, reloadToken]);
 
-    const { planUsage, notificationsTier, reloadPlanUsage } = usePlanUsage(company?.publicId);
+    const { planUsage, reloadPlanUsage } = usePlanUsage(company?.tenantId);
+    const companyUsage = planUsage?.companyUsage.find((item) => item.publicId === company?.publicId);
 
     const reload = () => {
         setReloadToken((token) => token + 1);
@@ -127,7 +128,7 @@ export const useCompany = () => {
     };
 
     const openRegisterSucursal = () => {
-        if (!hasPlanRoom(planUsage?.subsidiaries)) {
+        if (!hasPlanRoom(companyUsage?.subsidiaries)) {
             return toast.warning('Alcanzaste el límite de tu plan para registrar sucursales, actualiza de plan.', { duration: 5000 });
         }
         setIsRegisterSucursalOpen(true);
@@ -155,6 +156,7 @@ export const useCompany = () => {
         subsidiaries,
         branchesStatus,
         canViewUsers: can('user.view'),
+        canViewSubscription: can('system.full_access'),
         canSyncPayment: can('system.full_access') && company?.isEnabled === 'P',
         isSyncingPayment,
         syncPayment,
@@ -162,8 +164,8 @@ export const useCompany = () => {
         errorStatus,
         errorMessage,
         retry: reload,
-        planUsage,
-        notificationsTier,
+        planName: planUsage?.subscription.planName,
+        companyUsage,
 
         isEditCompanyOpen,
         openEditCompany,

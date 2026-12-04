@@ -45,7 +45,9 @@ const InfoChip = ({ icon: Icon, image, value, title, className, href, trailingIc
 const Sucursal = () => {
     const navigate = useNavigate();
     const { publicId, sucursal, config, banner, spaces, isLoading, errorStatus, errorMessage, retry, reloadBanner, reloadSpaces, handleToggleStatus, isTogglingStatus } = useSucursal();
-    const { planUsage, reloadPlanUsage } = usePlanUsage(sucursal?.companyPublicId ?? undefined);
+    const { planUsage, reloadPlanUsage } = usePlanUsage(sucursal?.tenantId);
+    const branchUsage = planUsage?.companyUsage.flatMap((company) => company.branches)
+        .find((branch) => branch.publicId === sucursal?.publicId);
     const can = usePermission();
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isConfigOpen, setIsConfigOpen] = useState(false);
@@ -325,7 +327,7 @@ const Sucursal = () => {
                 <div className="title_card">
                     <Dumbbell />
                     <h3>Mis recursos deportivos</h3>
-                    <PlanUsageBar value={planUsage?.spaces} label="Espacios" />
+                    <PlanUsageBar value={branchUsage?.spaces} label="Espacios" />
                     <Button text="Nuevo Espacio" icon={Plus} onClick={() => setIsSpaceOpen(true)} />
                 </div>
                 {spaces.length > 0 ? (

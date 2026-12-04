@@ -51,7 +51,7 @@ const UsersList = () => {
         users, isLoading, pagination, setPage, reload,
         search, setSearch,
         countryFilter, changeCountry, countryOptions, countries,
-        tenantFilter, clearTenantFilter,
+        tenantFilter, clearTenantFilter, canClearTenantFilter,
         canCreate, actionsFor,
         isDetailOpen, detail, isLoadingDetail, openDetail, closeDetail,
         statusTarget, isSavingStatus, askToggleStatus, cancelToggleStatus, confirmToggleStatus,
@@ -142,7 +142,7 @@ const UsersList = () => {
                         showDefaultOption
                     />
                 </div>
-                {tenantFilter && (
+                {canClearTenantFilter && (
                     <Button text="Quitar filtro de empresa" icon={X} color="secondary" onClick={clearTenantFilter} />
                 )}
             </div>

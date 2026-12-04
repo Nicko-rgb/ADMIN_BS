@@ -10,10 +10,10 @@ import { describePlanUsage, formatPlanLimit } from '../utils/planUsage';
 import '../styles/Usage.css';
 
 const Usage = () => {
-    const { companyPublicId, data, isLoading, isLoadingTree, error, reload, features, additionalFeatures, alerts,
+    const { tenantId, data, isLoading, error, reload, features, additionalFeatures, alerts,
         subscriptionState, periodStart, periodEnd, updatedAt, branchCount, spaceCount } = useUsage();
 
-    if (!isLoadingTree && !companyPublicId) return <EmptyScreen icon={Building2} message="No tienes una empresa asociada para consultar el uso de un plan." />;
+    if (!tenantId) return <EmptyScreen icon={Building2} message="No tienes una empresa asociada para consultar el uso de un plan." />;
     if (isLoading ) return <LoadingScreen message="Consultando uso..." size='sm' />;
     if (error) return <EmptyScreen icon={AlertCircle} message={error} actionText="Volver a intentar" iconBtn={RefreshCw} onAction={reload} />;
     if (!data) return <EmptyScreen icon={Crown} message="No hay información de uso disponible para tu empresa." />;

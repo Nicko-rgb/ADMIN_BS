@@ -1,10 +1,12 @@
+import type { BillingPeriod, CompanySubscription, SubscriptionStatus } from './subscription.interface';
+
 // Uso de un límite del plan — `max` en null cuando el plan lo tiene ilimitado.
 export interface PlanLimitUsage {
     used: number;
     max: number | null;
 }
 
-// Empresa titular de la suscripción — puede ser la misma empresa consultada.
+// Empresa titular de la suscripción.
 export interface PlanPrimaryCompany {
     publicId: string;
     name: string;
@@ -13,26 +15,14 @@ export interface PlanPrimaryCompany {
 // Nivel de notificaciones del plan: 'basic' (solo email) o 'full' (todos los canales).
 export type PlanNotificationsTier = 'basic' | 'full';
 
-export interface PlanUsage {
-    planName: string;
-    notificationsTier: PlanNotificationsTier;
-    primaryCompany: PlanPrimaryCompany | null;
-    subsidiaries: PlanLimitUsage;
-    users: PlanLimitUsage;
-    spaces: PlanLimitUsage;
-    invoicesMonthly: PlanLimitUsage;
-}
-import type { CompanySubscription } from './subscription.interface';
-
-
 export interface PlanBranchUsage {
     publicId: string;
-    name: string;
     spaces: PlanLimitUsage;
     invoicesMonthly: { used: number | null; max: number | null };
 }
 
-export interface PlanCompanyUsage extends PlanPrimaryCompany {
+export interface PlanCompanyUsage {
+    publicId: string;
     isPrimary: boolean;
     /** Usuarios distintos asignados a la empresa o a sus sucursales. */
     users: PlanLimitUsage;
@@ -40,11 +30,33 @@ export interface PlanCompanyUsage extends PlanPrimaryCompany {
     branches: PlanBranchUsage[];
 }
 
+// Suscripción del tenant y su consumo — `GET /api/v2/saas/plan-usage/:tenantId`.
+export interface PlanUsage {
+    subscription: {
+        planName: string;
+        planCode: string;
+        status: SubscriptionStatus;
+        isEffective: boolean;
+        billingPeriod: BillingPeriod | null;
+        currentPeriodStart: string | null;
+        currentPeriodEnd: string | null;
+        cancelAtPeriodEnd: boolean;
+    };
+    features: { notificationsTier: PlanNotificationsTier; advancedReports: boolean };
+    companies: PlanLimitUsage;
+    companyUsage: PlanCompanyUsage[];
+}
+
+export interface PlanCompanyUsageDetail extends PlanCompanyUsage {
+    name: string;
+    branches: (PlanBranchUsage & { name: string })[];
+}
+
 export interface PlanUsageOverview {
     company: PlanPrimaryCompany;
     subscription: CompanySubscription;
     companies: PlanLimitUsage;
-    companyUsage: PlanCompanyUsage[];
+    companyUsage: PlanCompanyUsageDetail[];
     invoicesTrackingAvailable: boolean;
     updatedAt: string;
 }

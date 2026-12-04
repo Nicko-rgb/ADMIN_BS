@@ -1,70 +1,124 @@
 import {
-    Building2, CalendarDays, Check, Clock3, CreditCard,
-    FileText, Gauge, Gift, Users,
+    AlertCircle, ArrowUpCircle, Building2, CalendarDays, CheckCircle2, CreditCard,
+    Crown, Info, RefreshCw, TriangleAlert,
 } from 'lucide-react';
+import { Button, Dialog, EmptyScreen, ForbiddenScreen, LoadingScreen, Table } from '../../../shared/components';
+import type { TableColumn } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
+import { formatMediumDate } from '../../../shared/utils/formatDate';
+import { useSubscription } from '../hooks/useSubscription';
+import type { SubscriptionInvoice } from '../interfaces/invoice.interface';
+import { BILLING_PERIOD_LABELS, formatMoney, INVOICE_STATUS_LABELS, INVOICE_TYPE_LABELS } from '../utils/invoiceFormat';
 import '../styles/SubscriptionsPage.css';
 
-const usage = [
-    { label: 'Empresas', used: '—', total: '—', icon: Building2 },
-    { label: 'Usuarios', used: '—', total: '—', icon: Users },
-    { label: 'Espacios', used: '—', total: '—', icon: Gauge },
+const INVOICE_COLUMNS: TableColumn<SubscriptionInvoice>[] = [
+    { key: 'paidAt', header: 'Fecha de pago', render: (row) => formatMediumDate(row.paidAt) },
+    { key: 'planName', header: 'Plan', render: (row) => `${row.planName} · ${BILLING_PERIOD_LABELS[row.billingPeriod] ?? row.billingPeriod}` },
+    { key: 'period', header: 'Período', render: (row) => `${formatMediumDate(row.periodStart)} — ${formatMediumDate(row.periodEnd)}` },
+    { key: 'type', header: 'Concepto', render: (row) => INVOICE_TYPE_LABELS[row.type] ?? row.type },
+    { key: 'amount', header: 'Monto', render: (row) => formatMoney(row.amount, row.currency) },
+    {
+        key: 'status',
+        header: 'Estado',
+        render: (row) => <span className={`invoice_status ${row.status.toLowerCase()}`}>{INVOICE_STATUS_LABELS[row.status] ?? row.status}</span>,
+    },
 ];
 
-/** Maqueta visual de la gestión de suscripciones; todavía no consulta ni modifica datos. */
+const RENEWAL_ICONS = { info: Info, warning: AlertCircle, danger: TriangleAlert };
+
 const SubscriptionsPage = () => {
+    const {
+        tenantId, canView, canManage, subscription, subscriptionState, renewal, canCancel,
+        isLoading, error, reload, invoices, pagination, isLoadingInvoices, setPage,
+        isCancelOpen, openCancel, closeCancel, confirmCancel, upgradePlan,
+    } = useSubscription();
+
     usePageHeader({
         title: 'Mi suscripción',
-        subtitle: 'Consulta tu plan, consumo y facturación.',
+        subtitle: 'Consulta tu plan y tu historial de facturación.',
         icon: CreditCard,
         breadcrumbs: [{ label: 'Mi suscripción' }],
     });
 
+    if (!canView) return <ForbiddenScreen message="No tienes acceso a la suscripción." />;
+    if (!tenantId) return <EmptyScreen icon={Building2} message="No tienes una empresa asociada para consultar una suscripción." />;
+    if (isLoading) return <LoadingScreen message="Cargando suscripción..." size="sm" />;
+    if (error) return <EmptyScreen icon={AlertCircle} message={error} actionText="Volver a intentar" iconBtn={RefreshCw} onAction={reload} />;
+    if (!subscription || !subscriptionState || !renewal) return <EmptyScreen icon={Crown} message="No hay una suscripción registrada." />;
+
+    const RenewalIcon = RENEWAL_ICONS[renewal.tone];
+
     return (
         <div className="subscriptions_page">
-            <section className="subscriptions_current card">
-                <div className="subscriptions_current_main">
-                    <div className="subscriptions_section_icon"><Gift size={21} /></div>
-                    <div>
-                        <span className="subscriptions_overline">Plan actual</span>
-                        <h2>Tu plan</h2>
-                        <p>Resumen de la suscripción de tu grupo de empresas.</p>
+            <section className="current_plan card">
+                <div className="plan_header">
+                    <span className="plan_icon center"><Crown size={22} /></span>
+                    <div className="plan_title">
+                        <span className="overline">Plan actual</span>
+                        <h2>{subscription.plan?.name ?? 'Sin plan'}</h2>
+                        <div className="badges">
+                            <span className={`badge ${subscriptionState.tone}`}>{subscriptionState.label}</span>
+                            <span className={`badge ${subscription.isEffective ? 'success' : 'neutral'}`}>
+                                <CheckCircle2 size={13} />{subscription.isEffective ? 'Vigente' : 'No vigente'}
+                            </span>
+                        </div>
                     </div>
+                    {canManage && <Button text="Mejorar plan" icon={ArrowUpCircle} onClick={upgradePlan} />}
                 </div>
-                <div className="subscriptions_status_group">
-                    <span className="subscriptions_pill status">Estado de suscripción</span>
-                    <span className="subscriptions_pill effective"><Check size={14} />Vigencia</span>
-                </div>
-                <div className="subscriptions_facts">
-                    <div><span><Building2 size={15} />Empresa titular</span><strong>—</strong></div>
-                    <div><span><CalendarDays size={15} />Próxima factura</span><strong>—</strong></div>
-                    <div><span><CreditCard size={15} />Frecuencia</span><strong>—</strong></div>
-                </div>
+
+                <p className={`renewal_note ${renewal.tone}`}><RenewalIcon size={17} />{renewal.text}</p>
+
+                <dl className="plan_facts">
+                    <div>
+                        <dt><CreditCard size={15} />Facturación</dt>
+                        <dd>{BILLING_PERIOD_LABELS[subscription.billingPeriod ?? ''] ?? '—'}</dd>
+                    </div>
+                    <div>
+                        <dt><CalendarDays size={15} />Fin del período</dt>
+                        <dd>{formatMediumDate(subscription.currentPeriodEnd)}</dd>
+                    </div>
+                    <div>
+                        <dt><Building2 size={15} />Empresa titular</dt>
+                        <dd>{subscription.primaryCompany?.name ?? '—'}</dd>
+                    </div>
+                </dl>
+            </section>
+            
+            <section className="invoices">
+                <header>
+                    <h2>Facturas</h2>
+                    <p>Pagos asociados a tu suscripción.</p>
+                </header>
+                <Table
+                    columns={INVOICE_COLUMNS}
+                    data={invoices}
+                    keyExtractor={(row) => row.publicId}
+                    isLoading={isLoadingInvoices}
+                    emptyMessage="Aún no hay facturas"
+                    pagination={pagination}
+                    onPageChange={setPage}
+                />
             </section>
 
-            <section className="subscriptions_section card">
-                <div className="subscriptions_section_heading">
-                    <div><h2>Consumo del plan</h2><p>Uso actual de los recursos incluidos en tu suscripción.</p></div>
-                    <span className="subscriptions_period">Período actual</span>
-                </div>
-                <div className="subscriptions_usage_grid">
-                    {usage.map(({ label, used, total, icon: Icon }) => (
-                        <article className="subscriptions_usage_item" key={label}>
-                            <div className="subscriptions_usage_title"><span><Icon size={17} />{label}</span><strong>{used}<small> / {total}</small></strong></div>
-                            <div className="subscriptions_usage_track"><span /></div>
-                            <p>Consumo del límite contratado</p>
-                        </article>
-                    ))}
-                </div>
-            </section>
+            {canCancel && (
+                <section className="danger_zone card">
+                    <div>
+                        <h2><TriangleAlert size={18} />Zona de peligro</h2>
+                        <p>Al cancelar se detiene el cobro automático. Tu plan sigue vigente hasta que termine el período actual.</p>
+                    </div>
+                    <Button text="Cancelar plan" color="danger" onClick={openCancel} />
+                </section>
+            )}
 
-            <section className="subscriptions_section card subscriptions_history">
-                <div className="subscriptions_section_heading">
-                    <div><h2>Historial de facturación</h2><p>Facturas y pagos asociados a tu suscripción.</p></div>
-                    <Clock3 size={19} />
-                </div>
-                <div className="subscriptions_history_empty"><FileText size={23} /><div><strong>Aún no hay movimientos</strong><p>Cuando se registren facturas o pagos, aparecerán aquí.</p></div></div>
-            </section>
+            <Dialog
+                isOpen={isCancelOpen}
+                onClose={closeCancel}
+                variant="danger"
+                title="¿Cancelar tu plan?"
+                description={`Se anulará el pago recurrente. Podrás seguir usando tu plan hasta el ${formatMediumDate(subscription.currentPeriodEnd)}.`}
+                primaryAction={{ label: 'Sí, cancelar plan', onClick: confirmCancel }}
+                secondaryAction={{ label: 'Mantener plan', onClick: closeCancel }}
+            />
         </div>
     );
 };

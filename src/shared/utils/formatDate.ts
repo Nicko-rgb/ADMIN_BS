@@ -77,3 +77,7 @@ export const toClosingMinutes = (time: string): number =>
 /** Minutos desde medianoche → etiqueta 'HH:mm'. */
 export const formatMinutes = (minutes: number): string =>
     `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+
+// Fecha con mes corto (es-PE) — '31 dic 2026', o '—' si no hay valor.
+export const formatMediumDate = (dateString: string | null | undefined): string =>
+    dateString ? new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(dateString)) : '—';
