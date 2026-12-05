@@ -30,6 +30,8 @@ export const useInvoices = () => {
     const [invoices, setInvoices] = useState<{ key: string; rows: SubscriptionInvoice[]; pagination: PaginationMeta }>({ key: '', rows: [], pagination: EMPTY_PAGINATION });
     const [isCancelOpen, setIsCancelOpen] = useState(false);
     const [isCanceling, setIsCanceling] = useState(false);
+    const [isReactivateOpen, setIsReactivateOpen] = useState(false);
+    const [isReactivating, setIsReactivating] = useState(false);
 
     const planKey = `${requestTenantId ?? ''}:${reloadToken}`;
     const invoicesKey = `${planKey}:${page}`;
@@ -76,19 +78,43 @@ export const useInvoices = () => {
             setIsCanceling(false);
         }
     };
+    const openReactivate = () => setIsReactivateOpen(true);
+    const closeReactivate = () => setIsReactivateOpen(false);
+
+    const confirmReactivate = async () => {
+        if (!requestTenantId) return;
+        setIsReactivating(true);
+        try {
+            const res = await SubscriptionService.reactivate(requestTenantId);
+            toast.success(res.message);
+            closeReactivate();
+            reload();
+        } catch (err) {
+            toast.error(handleApiError(err));
+        } finally {
+            setIsReactivating(false);
+        }
+    };
+
     // Mejorar plan todavía no tiene endpoint.
     const upgradePlan = () => toast.warning('Pronto podrás mejorar tu plan desde aquí.');
+    // Actualizar tarjeta todavía no tiene endpoint.
+    const updateCard = () => toast.warning('Pronto podrás actualizar tu tarjeta desde aquí.');
 
     const { subscription } = plan;
     const canManage = can('subscription.manage');
+    const isOwnerManager = canManage && plan.isOwner && !!subscription;
 
     return {
         tenantId, canView, canManage,
         subscription,
         subscriptionState: subscription ? resolveSubscriptionState(subscription) : null,
         renewal: subscription ? describeRenewal(subscription) : null,
-        canCancel: canManage && plan.isOwner && !!subscription && !subscription.cancelAtPeriodEnd
+        canCancel: isOwnerManager && !subscription.cancelAtPeriodEnd
             && (subscription.status === 'ACTIVE' || subscription.status === 'PAST_DUE'),
+        canUpdateCard: isOwnerManager && !!subscription.paymentCard && subscription.status !== 'CANCELED',
+        canReactivate: isOwnerManager && subscription.status === 'CANCELED' && subscription.isEffective
+            && !!subscription.currentPeriodEnd && new Date(subscription.currentPeriodEnd) > new Date(),
         isLoading: Boolean(requestTenantId) && plan.key !== planKey,
         error: plan.key === planKey ? plan.error : '',
         reload,
@@ -97,7 +123,8 @@ export const useInvoices = () => {
         isLoadingInvoices: invoices.key !== invoicesKey,
         setPage,
         isCancelOpen, isCanceling, openCancel, closeCancel, confirmCancel,
-        upgradePlan,
+        isReactivateOpen, isReactivating, openReactivate, closeReactivate, confirmReactivate,
+        upgradePlan, updateCard,
     };
 };
 

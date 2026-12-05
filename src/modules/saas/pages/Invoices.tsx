@@ -1,6 +1,6 @@
 import {
     AlertCircle, ArrowUpCircle, Building2, CalendarDays, CheckCircle2, CreditCard,
-    Crown, Info, RefreshCw, TriangleAlert,
+    Crown, Info, RefreshCw, RotateCcw, TriangleAlert, Wallet,
 } from 'lucide-react';
 import { Button, Dialog, EmptyScreen, ForbiddenScreen, LoadingScreen, Table } from '../../../shared/components';
 import type { TableColumn } from '../../../shared/components';
@@ -8,7 +8,7 @@ import { usePageHeader } from '../../../shared/store/headerStore';
 import { formatMediumDate } from '../../../shared/utils/formatDate';
 import { useInvoices } from '../hooks/useInvoices';
 import type { SubscriptionInvoice } from '../interfaces/invoice.interface';
-import { BILLING_PERIOD_LABELS, formatMoney, INVOICE_STATUS_LABELS, INVOICE_TYPE_LABELS } from '../utils/invoiceFormat';
+import { BILLING_PERIOD_LABELS, formatMoney, formatPaymentCard, INVOICE_STATUS_LABELS, INVOICE_TYPE_LABELS } from '../utils/invoiceFormat';
 import '../styles/Invoices.css';
 
 const INVOICE_COLUMNS: TableColumn<SubscriptionInvoice>[] = [
@@ -28,9 +28,10 @@ const RENEWAL_ICONS = { info: Info, warning: AlertCircle, danger: TriangleAlert 
 
 const Invoices = () => {
     const {
-        tenantId, canView, canManage, subscription, subscriptionState, renewal, canCancel,
+        tenantId, canView, canManage, subscription, subscriptionState, renewal, canCancel, canReactivate, canUpdateCard,
         isLoading, error, reload, invoices, pagination, isLoadingInvoices, setPage,
-        isCancelOpen, isCanceling, openCancel, closeCancel, confirmCancel, upgradePlan,
+        isCancelOpen, isCanceling, openCancel, closeCancel, confirmCancel,
+        isReactivateOpen, isReactivating, openReactivate, closeReactivate, confirmReactivate, upgradePlan, updateCard,
     } = useInvoices();
 
     usePageHeader({
@@ -66,7 +67,11 @@ const Invoices = () => {
                     {canManage && <Button text="Mejorar plan" icon={ArrowUpCircle} onClick={upgradePlan} />}
                 </div>
 
-                <p className={`renewal_note ${renewal.tone}`}><RenewalIcon size={17} />{renewal.text}</p>
+                <div className={`renewal_note ${renewal.tone}`}>
+                    <RenewalIcon size={17} />
+                    <p>{renewal.text}</p>
+                    {canReactivate && <Button text="Reactivar Suscripción" icon={RotateCcw} onClick={openReactivate} />}
+                </div>
 
                 <dl className="plan_facts">
                     <div>
@@ -83,7 +88,21 @@ const Invoices = () => {
                     </div>
                 </dl>
             </section>
-            
+
+            <section className="payment_method">
+                <header>
+                    <h2>Medio de pago</h2>
+                    <p>Tarjeta con la que se hará el próximo cobro de tu suscripción.</p>
+                </header>
+                <div className="payment_card card">
+                    <span className="card_icon center"><Wallet size={20} /></span>
+                    <p className={subscription.paymentCard ? 'card_label' : 'card_label empty'}>
+                        {subscription.paymentCard ? formatPaymentCard(subscription.paymentCard) : 'Aún no hay una tarjeta registrada.'}
+                    </p>
+                    {canUpdateCard && <Button text="Actualizar" size="sm" color="secondary" icon={RefreshCw} onClick={updateCard} />}
+                </div>
+            </section>
+
             <section className="invoices">
                 <header>
                     <h2>Facturas</h2>
@@ -119,6 +138,16 @@ const Invoices = () => {
                 description={`Se anulará el pago recurrente. Podrás seguir usando tu suscripción hasta el ${formatMediumDate(subscription.currentPeriodEnd)}.`}
                 primaryAction={{ label: 'Sí, cancelar suscripción', onClick: confirmCancel }}
                 secondaryAction={{ label: 'Mantener suscripción', onClick: closeCancel }}
+            />
+
+            <Dialog
+                isOpen={isReactivateOpen}
+                isLoading={isReactivating}
+                onClose={closeReactivate}
+                title="¿Reactivar tu suscripción?"
+                description={`No se te cobrará nada ahora. El cobro automático continuará el ${formatMediumDate(subscription.currentPeriodEnd)}.`}
+                primaryAction={{ label: 'Sí, reactivar', onClick: confirmReactivate }}
+                secondaryAction={{ label: 'Cancelar', onClick: closeReactivate }}
             />
         </div>
     );

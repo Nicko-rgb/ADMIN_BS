@@ -13,6 +13,11 @@ class SubscriptionService {
         return { message: res.data.message };
     }
 
+    static async reactivate(tenantId: string): Promise<{ message: string }> {
+        const res = await apiService.post(`/saas/subscription/${tenantId}/reactivate`);
+        return { message: res.data.message };
+    }
+
     static async syncWithGateway(companyPublicId: string): Promise<{ message: string }> {
         const res = await apiService.post(`/saas/subscription/${companyPublicId}/sync`);
         return { message: res.data.message };
