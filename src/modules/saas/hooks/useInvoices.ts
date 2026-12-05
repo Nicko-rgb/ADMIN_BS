@@ -15,20 +15,21 @@ const PAGE_LIMIT = 10;
 const EMPTY_PAGINATION: PaginationMeta = { page: 1, limit: PAGE_LIMIT, total: 0, totalPages: 1 };
 
 // Plan actual y facturas paginadas de la suscripción del tenant.
-export const useSubscription = () => {
+export const useInvoices = () => {
     const can = usePermission();
     const tenantId = useTenantParam();
     const canView = can('subscription.view');
     const requestTenantId = canView ? tenantId : undefined;
 
     const [reloadToken, setReloadToken] = useState(0);
-    const [plan, setPlan] = useState<{ key: string; subscription: CompanySubscription | null; error: string }>({ key: '', subscription: null, error: '' });
+    const [plan, setPlan] = useState<{ key: string; subscription: CompanySubscription | null; isOwner: boolean; error: string }>({ key: '', subscription: null, isOwner: false, error: '' });
     // La página elegida pertenece a un tenant: al cambiar de tenant vuelve a la primera.
     const [selected, setSelected] = useState({ tenantId: '', page: 1 });
     const page = selected.tenantId === requestTenantId ? selected.page : 1;
     const setPage = (next: number) => setSelected({ tenantId: requestTenantId ?? '', page: next });
     const [invoices, setInvoices] = useState<{ key: string; rows: SubscriptionInvoice[]; pagination: PaginationMeta }>({ key: '', rows: [], pagination: EMPTY_PAGINATION });
     const [isCancelOpen, setIsCancelOpen] = useState(false);
+    const [isCanceling, setIsCanceling] = useState(false);
 
     const planKey = `${requestTenantId ?? ''}:${reloadToken}`;
     const invoicesKey = `${planKey}:${page}`;
@@ -37,9 +38,9 @@ export const useSubscription = () => {
         if (!requestTenantId) return;
         let isCurrent = true;
         PlanUsageService.getOverview(requestTenantId)
-            .then((data) => { if (isCurrent) setPlan({ key: planKey, subscription: data.subscription, error: '' }); })
+            .then((data) => { if (isCurrent) setPlan({ key: planKey, subscription: data.subscription, isOwner: data.isOwner, error: '' }); })
             .catch((err: unknown) => {
-                if (isCurrent) setPlan({ key: planKey, subscription: null, error: handleApiError(err) });
+                if (isCurrent) setPlan({ key: planKey, subscription: null, isOwner: false, error: handleApiError(err) });
             });
         return () => { isCurrent = false; };
     }, [requestTenantId, planKey]);
@@ -61,11 +62,21 @@ export const useSubscription = () => {
     const openCancel = () => setIsCancelOpen(true);
     const closeCancel = () => setIsCancelOpen(false);
 
-    // Cancelar y mejorar plan todavía no tienen endpoint.
-    const confirmCancel = () => {
-        closeCancel();
-        toast.warning('La cancelación aún no está disponible. Tu suscripción no se modificó.');
+    const confirmCancel = async () => {
+        if (!requestTenantId) return;
+        setIsCanceling(true);
+        try {
+            const res = await SubscriptionService.cancel(requestTenantId);
+            toast.success(res.message);
+            closeCancel();
+            reload();
+        } catch (err) {
+            toast.error(handleApiError(err));
+        } finally {
+            setIsCanceling(false);
+        }
     };
+    // Mejorar plan todavía no tiene endpoint.
     const upgradePlan = () => toast.warning('Pronto podrás mejorar tu plan desde aquí.');
 
     const { subscription } = plan;
@@ -76,7 +87,7 @@ export const useSubscription = () => {
         subscription,
         subscriptionState: subscription ? resolveSubscriptionState(subscription) : null,
         renewal: subscription ? describeRenewal(subscription) : null,
-        canCancel: canManage && !!subscription && !subscription.cancelAtPeriodEnd
+        canCancel: canManage && plan.isOwner && !!subscription && !subscription.cancelAtPeriodEnd
             && (subscription.status === 'ACTIVE' || subscription.status === 'PAST_DUE'),
         isLoading: Boolean(requestTenantId) && plan.key !== planKey,
         error: plan.key === planKey ? plan.error : '',
@@ -85,9 +96,9 @@ export const useSubscription = () => {
         pagination: invoices.pagination,
         isLoadingInvoices: invoices.key !== invoicesKey,
         setPage,
-        isCancelOpen, openCancel, closeCancel, confirmCancel,
+        isCancelOpen, isCanceling, openCancel, closeCancel, confirmCancel,
         upgradePlan,
     };
 };
 
-export default useSubscription;
+export default useInvoices;

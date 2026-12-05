@@ -57,6 +57,7 @@ export interface PlanUsageOverview {
     subscription: CompanySubscription;
     companies: PlanLimitUsage;
     companyUsage: PlanCompanyUsageDetail[];
+    isOwner: boolean;
     invoicesTrackingAvailable: boolean;
     updatedAt: string;
 }

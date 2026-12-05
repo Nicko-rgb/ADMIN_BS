@@ -8,6 +8,11 @@ class SubscriptionService {
         return res.data;
     }
 
+    static async cancel(tenantId: string): Promise<{ message: string }> {
+        const res = await apiService.post(`/saas/subscription/${tenantId}/cancel`);
+        return { message: res.data.message };
+    }
+
     static async syncWithGateway(companyPublicId: string): Promise<{ message: string }> {
         const res = await apiService.post(`/saas/subscription/${companyPublicId}/sync`);
         return { message: res.data.message };
