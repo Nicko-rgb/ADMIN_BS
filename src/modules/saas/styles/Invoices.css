@@ -78,12 +78,17 @@
         .renewal_note {
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: .8rem;
-            padding: 1.1rem 1.4rem;
+            padding: .6rem 1.4rem;
             border-radius: var(--radius-md);
             font-size: 1.35rem;
 
             svg { flex: 0 0 auto; }
+
+            p { flex: 1; min-width: 20rem; }
+
+            button { flex: 0 0 auto; }
 
             &.info { background: var(--info-light); color: var(--info-dark); }
             &.warning { background: var(--warning-light); color: var(--warning); }
@@ -119,6 +124,7 @@
         }
     }
 
+    .payment_method,
     .invoices {
         display: flex;
         flex-direction: column;
@@ -128,7 +134,38 @@
             font-size: 1.25rem;
             color: var(--text-muted);
         }
+    }
 
+    .payment_method .payment_card {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        padding: 1.4rem 1.8rem;
+        border-radius: var(--radius-lg);
+
+        .card_icon {
+            width: 4rem;
+            height: 4rem;
+            border-radius: var(--radius-md);
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .card_label {
+            flex: 1;
+            min-width: 18rem;
+            font-size: 1.45rem;
+            font-weight: 600;
+
+            &.empty {
+                font-weight: 400;
+                color: var(--text-muted);
+            }
+        }
+    }
+
+    .invoices {
         .invoice_status {
             padding: .3rem .9rem;
             border-radius: 999px;

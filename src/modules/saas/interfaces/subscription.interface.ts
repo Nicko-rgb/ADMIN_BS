@@ -24,6 +24,13 @@ export interface SubscriptionPlan {
     features: string[] | null;
 }
 
+// Tarjeta con la que se hará el próximo cobro (solo marca, tipo y últimos 4 dígitos).
+export interface SubscriptionPaymentCard {
+    brand: string | null;
+    type: string | null;
+    lastFour: string;
+}
+
 // Empresa titular de la suscripción (la que factura). Puede ser distinta de la consultada
 // cuando el plan cubre varias empresas.
 export interface SubscriptionPrimaryCompany {
@@ -41,6 +48,7 @@ export interface CompanySubscription {
     billingPeriod: BillingPeriod | null;
     gateway: string;
     cancelAtPeriodEnd: boolean;
+    paymentCard: SubscriptionPaymentCard | null;
     currentPeriodStart: string | null;
     currentPeriodEnd: string | null;
     /** Fecha de fin del período, usada como fecha prevista del próximo cobro. */
