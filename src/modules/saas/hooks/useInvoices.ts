@@ -98,21 +98,20 @@ export const useInvoices = () => {
 
     // Mejorar plan todavía no tiene endpoint.
     const upgradePlan = () => toast.warning('Pronto podrás mejorar tu plan desde aquí.');
-    // Actualizar tarjeta todavía no tiene endpoint.
-    const updateCard = () => toast.warning('Pronto podrás actualizar tu tarjeta desde aquí.');
 
     const { subscription } = plan;
     const canManage = can('subscription.manage');
     const isOwnerManager = canManage && plan.isOwner && !!subscription;
 
     return {
-        tenantId, canView, canManage,
+        tenantId, requestTenantId, canView, canManage,
         subscription,
         subscriptionState: subscription ? resolveSubscriptionState(subscription) : null,
         renewal: subscription ? describeRenewal(subscription) : null,
         canCancel: isOwnerManager && !subscription.cancelAtPeriodEnd
             && (subscription.status === 'ACTIVE' || subscription.status === 'PAST_DUE'),
-        canUpdateCard: isOwnerManager && !!subscription.paymentCard && subscription.status !== 'CANCELED',
+        canUpdateCard: isOwnerManager && subscription.gateway === 'MERCADOPAGO' && !!subscription.paymentCard
+            && (subscription.status === 'ACTIVE' || subscription.status === 'PAST_DUE'),
         canReactivate: isOwnerManager && subscription.status === 'CANCELED' && subscription.isEffective
             && !!subscription.currentPeriodEnd && new Date(subscription.currentPeriodEnd) > new Date(),
         isLoading: Boolean(requestTenantId) && plan.key !== planKey,
@@ -124,7 +123,7 @@ export const useInvoices = () => {
         setPage,
         isCancelOpen, isCanceling, openCancel, closeCancel, confirmCancel,
         isReactivateOpen, isReactivating, openReactivate, closeReactivate, confirmReactivate,
-        upgradePlan, updateCard,
+        upgradePlan,
     };
 };
 

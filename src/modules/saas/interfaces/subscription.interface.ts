@@ -57,3 +57,11 @@ export interface CompanySubscription {
     createdAt: string;
     updatedAt: string;
 }
+
+// Tarjeta nueva tokenizada por el Brick de MercadoPago — `PUT /api/v2/saas/subscription/:tenantId/card`.
+export interface UpdateCardPayload {
+    cardToken: string;
+    paymentMethodId: string;
+    paymentTypeId: string | null;
+    lastFour: string;
+}

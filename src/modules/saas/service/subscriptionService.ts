@@ -1,6 +1,7 @@
 import { apiService } from '../../../shared/utils/apiService';
 import type { PaginatedResponse } from '../../../shared/interfaces/pagination.interface';
 import type { SubscriptionInvoice } from '../interfaces/invoice.interface';
+import type { UpdateCardPayload } from '../interfaces/subscription.interface';
 
 class SubscriptionService {
     static async listInvoices(tenantId: string, page: number, limit: number): Promise<PaginatedResponse<SubscriptionInvoice>> {
@@ -15,6 +16,11 @@ class SubscriptionService {
 
     static async reactivate(tenantId: string): Promise<{ message: string }> {
         const res = await apiService.post(`/saas/subscription/${tenantId}/reactivate`);
+        return { message: res.data.message };
+    }
+
+    static async updateCard(tenantId: string, payload: UpdateCardPayload): Promise<{ message: string }> {
+        const res = await apiService.put(`/saas/subscription/${tenantId}/card`, payload);
         return { message: res.data.message };
     }
 

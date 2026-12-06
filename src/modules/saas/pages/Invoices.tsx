@@ -7,6 +7,8 @@ import type { TableColumn } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { formatMediumDate } from '../../../shared/utils/formatDate';
 import { useInvoices } from '../hooks/useInvoices';
+import { useUpdateCard } from '../hooks/useUpdateCard';
+import { UpdateCardModal } from '../components/UpdateCardModal';
 import type { SubscriptionInvoice } from '../interfaces/invoice.interface';
 import { BILLING_PERIOD_LABELS, formatMoney, formatPaymentCard, INVOICE_STATUS_LABELS, INVOICE_TYPE_LABELS } from '../utils/invoiceFormat';
 import '../styles/Invoices.css';
@@ -28,11 +30,12 @@ const RENEWAL_ICONS = { info: Info, warning: AlertCircle, danger: TriangleAlert 
 
 const Invoices = () => {
     const {
-        tenantId, canView, canManage, subscription, subscriptionState, renewal, canCancel, canReactivate, canUpdateCard,
+        tenantId, requestTenantId, canView, canManage, subscription, subscriptionState, renewal, canCancel, canReactivate, canUpdateCard,
         isLoading, error, reload, invoices, pagination, isLoadingInvoices, setPage,
         isCancelOpen, isCanceling, openCancel, closeCancel, confirmCancel,
-        isReactivateOpen, isReactivating, openReactivate, closeReactivate, confirmReactivate, upgradePlan, updateCard,
+        isReactivateOpen, isReactivating, openReactivate, closeReactivate, confirmReactivate, upgradePlan,
     } = useInvoices();
+    const { isCardOpen, isSavingCard, openCard, closeCard, cardAmount, payerEmail, submitCard } = useUpdateCard(requestTenantId, subscription, reload);
 
     usePageHeader({
         title: 'Facturación',
@@ -99,7 +102,7 @@ const Invoices = () => {
                     <p className={subscription.paymentCard ? 'card_label' : 'card_label empty'}>
                         {subscription.paymentCard ? formatPaymentCard(subscription.paymentCard) : 'Aún no hay una tarjeta registrada.'}
                     </p>
-                    {canUpdateCard && <Button text="Actualizar" size="sm" color="secondary" icon={RefreshCw} onClick={updateCard} />}
+                    {canUpdateCard && <Button text="Actualizar" size="sm" color="secondary" icon={RefreshCw} onClick={openCard} />}
                 </div>
             </section>
 
@@ -138,6 +141,15 @@ const Invoices = () => {
                 description={`Se anulará el pago recurrente. Podrás seguir usando tu suscripción hasta el ${formatMediumDate(subscription.currentPeriodEnd)}.`}
                 primaryAction={{ label: 'Sí, cancelar suscripción', onClick: confirmCancel }}
                 secondaryAction={{ label: 'Mantener suscripción', onClick: closeCancel }}
+            />
+
+            <UpdateCardModal
+                isOpen={isCardOpen}
+                isSaving={isSavingCard}
+                amount={cardAmount}
+                payerEmail={payerEmail}
+                onClose={closeCard}
+                onSubmit={submitCard}
             />
 
             <Dialog
