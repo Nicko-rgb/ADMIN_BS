@@ -11,6 +11,7 @@
     },
     "dependencies": {
         "@lottiefiles/dotlottie-react": "^0.20.0",
+        "@mercadopago/sdk-react": "^1.2.0",
         "axios": "^1.19.0",
         "lucide-react": "^1.33.0",
         "ogl": "^1.0.11",
