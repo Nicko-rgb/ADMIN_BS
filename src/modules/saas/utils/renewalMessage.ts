@@ -14,7 +14,7 @@ export const describeRenewal = (subscription: CompanySubscription): RenewalMessa
     if (status === 'PENDING') {
         return paymentLinkExpiresAt && new Date(paymentLinkExpiresAt) > new Date()
             ? { text: `Te enviamos el link de pago a tu correo; vence el ${formatMediumDate(paymentLinkExpiresAt)}. Tu suscripción se activará cuando se confirme el pago.`, tone: 'warning' }
-            : { text: 'Tu link de pago venció. Adquiere un plan para activar tu suscripción.', tone: 'danger' };
+            : { text: 'No tienes un link de pago vigente. Adquiere un plan para activar tu suscripción.', tone: 'danger' };
     }
     if (!isEffective) {
         return { text: currentPeriodEnd ? `Tu suscripción no está vigente. El último período terminó el ${date}.` : 'Tu suscripción no está vigente.', tone: 'danger' };
