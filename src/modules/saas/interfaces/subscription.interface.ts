@@ -4,7 +4,9 @@ import type { PlanNotificationsTier } from './planUsage.interface';
 // iniciada pero no autorizada en la pasarela. La vigencia depende de `isEffective`.
 export type SubscriptionStatus = 'PENDING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'INCOMPLETE';
 
-export type BillingPeriod = 'monthly' | 'yearly';
+import type { BillingPeriod } from '../../../shared/interfaces/catalog.interface';
+
+export type { BillingPeriod };
 
 // Plan embebido en la suscripción — mismo shape que `toSubscriptionPlanDto` del backend.
 export interface SubscriptionPlan {
@@ -49,6 +51,8 @@ export interface CompanySubscription {
     gateway: string;
     cancelAtPeriodEnd: boolean;
     paymentCard: SubscriptionPaymentCard | null;
+    /** Vencimiento del link de pago de una suscripción pendiente. */
+    paymentLinkExpiresAt: string | null;
     currentPeriodStart: string | null;
     currentPeriodEnd: string | null;
     /** Fecha de fin del período, usada como fecha prevista del próximo cobro. */
@@ -64,4 +68,10 @@ export interface UpdateCardPayload {
     paymentMethodId: string;
     paymentTypeId: string | null;
     lastFour: string;
+}
+
+// Plan elegido al adquirir uno sin suscripción vigente — `POST /api/v2/saas/subscription/:tenantId/purchase`.
+export interface PurchasePlanPayload {
+    planPublicId: string;
+    billingPeriod: BillingPeriod;
 }

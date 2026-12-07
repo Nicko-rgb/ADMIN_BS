@@ -8,10 +8,14 @@ export interface RenewalMessage {
 
 // Frase que explica qué pasa con la suscripción al terminar el período actual.
 export const describeRenewal = (subscription: CompanySubscription): RenewalMessage => {
-    const { status, isEffective, cancelAtPeriodEnd, gateway, currentPeriodEnd } = subscription;
+    const { status, isEffective, cancelAtPeriodEnd, gateway, currentPeriodEnd, paymentLinkExpiresAt } = subscription;
     const date = formatMediumDate(currentPeriodEnd);
 
-    if (status === 'PENDING') return { text: 'Tu suscripción se activará cuando se confirme el primer pago.', tone: 'warning' };
+    if (status === 'PENDING') {
+        return paymentLinkExpiresAt && new Date(paymentLinkExpiresAt) > new Date()
+            ? { text: `Te enviamos el link de pago a tu correo; vence el ${formatMediumDate(paymentLinkExpiresAt)}. Tu suscripción se activará cuando se confirme el pago.`, tone: 'warning' }
+            : { text: 'Tu link de pago venció. Adquiere un plan para activar tu suscripción.', tone: 'danger' };
+    }
     if (!isEffective) {
         return { text: currentPeriodEnd ? `Tu suscripción no está vigente. El último período terminó el ${date}.` : 'Tu suscripción no está vigente.', tone: 'danger' };
     }
