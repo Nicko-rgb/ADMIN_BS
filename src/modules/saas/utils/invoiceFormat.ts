@@ -3,10 +3,16 @@ import type { SubscriptionPaymentCard } from '../interfaces/subscription.interfa
 
 export const BILLING_PERIOD_LABELS: Record<string, string> = { monthly: 'Mensual', yearly: 'Anual' };
 
-export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = { PAID: 'Pagada', GRANTED: 'Otorgada' };
+export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
+    PAID: 'Pagada',
+    GRANTED: 'Otorgada',
+    REFUNDED: 'Reembolsada',
+    CHARGED_BACK: 'Contracargo',
+};
 
 export const INVOICE_TYPE_LABELS: Record<InvoiceType, string> = {
     INITIAL: 'Primer pago',
+    RESUBSCRIPTION: 'Nueva suscripción',
     SELF_RENEWAL: 'Renovación',
     ADMIN_CHANGE: 'Cambio de plan',
     MANUAL: 'Manual',

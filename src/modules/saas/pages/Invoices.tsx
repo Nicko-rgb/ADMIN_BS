@@ -1,6 +1,6 @@
 import {
     AlertCircle, ArrowUpCircle, Building2, CalendarDays, CheckCircle2, CreditCard,
-    Crown, Info, RefreshCw, RotateCcw, TriangleAlert, Wallet,
+    Crown, Info, RefreshCw, RotateCcw, Send, ShoppingCart, TriangleAlert, Wallet,
 } from 'lucide-react';
 import { Button, Dialog, EmptyScreen, ForbiddenScreen, LoadingScreen, Table } from '../../../shared/components';
 import type { TableColumn } from '../../../shared/components';
@@ -9,6 +9,8 @@ import { formatMediumDate } from '../../../shared/utils/formatDate';
 import { useInvoices } from '../hooks/useInvoices';
 import { useUpdateCard } from '../hooks/useUpdateCard';
 import { UpdateCardModal } from '../components/UpdateCardModal';
+import { usePurchasePlan } from '../hooks/usePurchasePlan';
+import { PurchasePlanModal } from '../components/PurchasePlanModal';
 import type { SubscriptionInvoice } from '../interfaces/invoice.interface';
 import { BILLING_PERIOD_LABELS, formatMoney, formatPaymentCard, INVOICE_STATUS_LABELS, INVOICE_TYPE_LABELS } from '../utils/invoiceFormat';
 import '../styles/Invoices.css';
@@ -30,12 +32,18 @@ const RENEWAL_ICONS = { info: Info, warning: AlertCircle, danger: TriangleAlert 
 
 const Invoices = () => {
     const {
-        tenantId, requestTenantId, canView, canManage, subscription, subscriptionState, renewal, canCancel, canReactivate, canUpdateCard,
+        tenantId, requestTenantId, canView, subscription, subscriptionState, renewal,
+        canCancel, canReactivate, canUpdateCard, canUpgrade, canPurchase, canResendLink,
         isLoading, error, reload, invoices, pagination, isLoadingInvoices, setPage,
         isCancelOpen, isCanceling, openCancel, closeCancel, confirmCancel,
-        isReactivateOpen, isReactivating, openReactivate, closeReactivate, confirmReactivate, upgradePlan,
+        isReactivateOpen, isReactivating, openReactivate, closeReactivate, confirmReactivate,
+        isResendingLink, resendPaymentLink, upgradePlan,
     } = useInvoices();
     const { isCardOpen, isSavingCard, openCard, closeCard, cardAmount, payerEmail, submitCard } = useUpdateCard(requestTenantId, subscription, reload);
+    const {
+        isPurchaseOpen, isPurchasing, isLoadingPlans, plans, selectedPlanId, billingPeriod,
+        openPurchase, closePurchase, selectPlan, selectBillingPeriod, confirmPurchase,
+    } = usePurchasePlan(requestTenantId, subscription, reload);
 
     usePageHeader({
         title: 'Facturación',
@@ -67,13 +75,15 @@ const Invoices = () => {
                             </span>
                         </div>
                     </div>
-                    {canManage && <Button text="Mejorar plan" icon={ArrowUpCircle} onClick={upgradePlan} />}
+                    {canUpgrade && <Button text="Mejorar plan" icon={ArrowUpCircle} onClick={upgradePlan} />}
+                    {canPurchase && <Button text="Adquirir plan" icon={ShoppingCart} onClick={openPurchase} />}
                 </div>
 
                 <div className={`renewal_note ${renewal.tone}`}>
                     <RenewalIcon size={17} />
                     <p>{renewal.text}</p>
                     {canReactivate && <Button text="Reactivar Suscripción" icon={RotateCcw} onClick={openReactivate} />}
+                    {canResendLink && <Button text="Reenviar link de pago" icon={Send} loading={isResendingLink} onClick={resendPaymentLink} />}
                 </div>
 
                 <dl className="plan_facts">
@@ -150,6 +160,19 @@ const Invoices = () => {
                 payerEmail={payerEmail}
                 onClose={closeCard}
                 onSubmit={submitCard}
+            />
+
+            <PurchasePlanModal
+                isOpen={isPurchaseOpen}
+                isPurchasing={isPurchasing}
+                isLoadingPlans={isLoadingPlans}
+                plans={plans}
+                selectedPlanId={selectedPlanId}
+                billingPeriod={billingPeriod}
+                onClose={closePurchase}
+                onSelectPlan={selectPlan}
+                onSelectBillingPeriod={selectBillingPeriod}
+                onConfirm={confirmPurchase}
             />
 
             <Dialog

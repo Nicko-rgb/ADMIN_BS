@@ -10,6 +10,7 @@ export { Table, TableImage, TableActions } from './Table';
 export type { TableColumn, TableAction, TableActionVariant } from './Table';
 export { LoadingScreen, NotFoundScreen, ForbiddenScreen, EmptyScreen } from './ScreenMessage';
 export { MedibleImage } from './MedibleImage';
+export { PlanPicker } from './PlanPicker';
 export { PersonFormFields } from './PersonFormFields';
 export {
     InputField,

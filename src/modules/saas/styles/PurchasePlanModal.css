@@ -1,0 +1,7 @@
+.purchase_plan_modal {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+
+    .form_actions { margin-top: 0; }
+}

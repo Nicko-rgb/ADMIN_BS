@@ -32,6 +32,7 @@ export const useInvoices = () => {
     const [isCanceling, setIsCanceling] = useState(false);
     const [isReactivateOpen, setIsReactivateOpen] = useState(false);
     const [isReactivating, setIsReactivating] = useState(false);
+    const [isResendingLink, setIsResendingLink] = useState(false);
 
     const planKey = `${requestTenantId ?? ''}:${reloadToken}`;
     const invoicesKey = `${planKey}:${page}`;
@@ -96,6 +97,20 @@ export const useInvoices = () => {
         }
     };
 
+    const resendPaymentLink = async () => {
+        if (!requestTenantId) return;
+        setIsResendingLink(true);
+        try {
+            const res = await SubscriptionService.resendPaymentLink(requestTenantId);
+            toast.success(res.message);
+        } catch (err) {
+            toast.error(handleApiError(err));
+            reload();
+        } finally {
+            setIsResendingLink(false);
+        }
+    };
+
     // Mejorar plan todavía no tiene endpoint.
     const upgradePlan = () => toast.warning('Pronto podrás mejorar tu plan desde aquí.');
 
@@ -114,6 +129,10 @@ export const useInvoices = () => {
             && (subscription.status === 'ACTIVE' || subscription.status === 'PAST_DUE'),
         canReactivate: isOwnerManager && subscription.status === 'CANCELED' && subscription.isEffective
             && !!subscription.currentPeriodEnd && new Date(subscription.currentPeriodEnd) > new Date(),
+        canUpgrade: canManage && !!subscription?.isEffective,
+        canPurchase: isOwnerManager && !subscription.isEffective,
+        canResendLink: isOwnerManager && subscription.status === 'PENDING'
+            && !!subscription.paymentLinkExpiresAt && new Date(subscription.paymentLinkExpiresAt) > new Date(),
         isLoading: Boolean(requestTenantId) && plan.key !== planKey,
         error: plan.key === planKey ? plan.error : '',
         reload,
@@ -123,7 +142,7 @@ export const useInvoices = () => {
         setPage,
         isCancelOpen, isCanceling, openCancel, closeCancel, confirmCancel,
         isReactivateOpen, isReactivating, openReactivate, closeReactivate, confirmReactivate,
-        upgradePlan,
+        isResendingLink, resendPaymentLink, upgradePlan,
     };
 };
 

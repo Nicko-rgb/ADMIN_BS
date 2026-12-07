@@ -77,6 +77,8 @@ export interface PaymentType {
 // Niveles conocidos hoy por el backend (Joi .valid()) — la columna es STRING libre, no ENUM de DB.
 export type PlanNotificationsTier = 'basic' | 'full';
 
+export type BillingPeriod = 'monthly' | 'yearly';
+
 export interface Plan {
     publicId: string;
     name: string;

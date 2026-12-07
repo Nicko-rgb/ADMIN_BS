@@ -15,7 +15,9 @@ export interface CompanyStepForm {
 
 export type CompanyStepErrors = TenantFormErrors<CompanyStepForm>;
 
-export type BillingPeriod = 'monthly' | 'yearly';
+import type { BillingPeriod } from '../../../shared/interfaces/catalog.interface';
+
+export type { BillingPeriod };
 
 // Paso 3 — plan elegido y periodicidad de facturación (por public_id, nunca id interno).
 export interface PlanStepForm {
