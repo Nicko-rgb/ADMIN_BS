@@ -240,10 +240,7 @@
         color: var(--accent);
         background: var(--accent-light);
     }
-    .bh_day:focus-visible,
-    .bh_copy_close:focus-visible,
-    .bh_block_remove:focus-visible { outline: 2px solid var(--focus-border); outline-offset: 2px; }
-    .toggle_input:focus-visible + .toggle_track { outline: 2px solid var(--focus-border); outline-offset: 3px; }
+    .toggle_input:focus-visible + .toggle_track { outline-color: var(--focus-ring); }
 }
 
 .bh_footer.form_actions {

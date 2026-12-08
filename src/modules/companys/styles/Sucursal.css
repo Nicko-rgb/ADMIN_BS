@@ -119,7 +119,6 @@
                             &:focus-visible {
                                 background: var(--primary-light);
                                 color: var(--primary);
-                                outline: none;
                             }
                         }
                     }

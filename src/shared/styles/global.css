@@ -9,6 +9,8 @@ html {
     box-sizing: border-box;
     font-family: var(--font-primary);
     scroll-behavior: smooth;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
 }
 
 /* Cuerpo de toda la aplicacion */
@@ -16,6 +18,11 @@ body {
     color: var(--text);
     background-color: var(--color-bg);
     height: 100vh;
+}
+
+/* Indicador de foco con teclado, único para toda la app: solo cambia el color, la medida es fija */
+:focus-visible {
+    outline-color: var(--focus-ring);
 }
 
 /* Elemento #root, div donde se monta la aplicacion */
