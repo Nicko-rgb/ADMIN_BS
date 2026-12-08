@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { LoadingScreen } from '../../../shared/components';
 import { formatDateText } from '../../../shared/utils/formatDate';
 import { formatPhone } from '../../../shared/utils/formatText';
-import { DOCUMENT_TYPE_LABELS, ROLE_LABELS } from '../../../shared/utils/userConstants';
+import { DOCUMENT_TYPE_LABELS, resolveRoleLabel } from '../../../shared/utils/userConstants';
 import type { UserAssignment, UserDetail, UserListItem } from '../interfaces/usersManage.interface';
 import '../styles/UserDetailPanel.css';
 
@@ -66,7 +66,7 @@ export const UserDetailPanel = ({ isOpen, onClose, user, isLoading, actions, onE
                 {user && (
                     <>
                         <div className="user_panel_chips">
-                            {user.role && <span className={`users_list_pill ${user.role}`}>{ROLE_LABELS[user.role] ?? user.role}</span>}
+                            {user.role && <span className={`users_list_pill ${user.role}`}>{resolveRoleLabel(user.role, user.roleLabel)}</span>}
                             <span className={`status_badge ${user.isEnabled ? 'active' : 'inactive'}`}>
                                 {user.isEnabled ? 'Activo' : 'Inactivo'}
                             </span>

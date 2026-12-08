@@ -7,7 +7,7 @@ import { InputField, SelectField, ToggleField, FormSection, FormRow, FormActions
 const NO_SCOPE_VALUE = '';
 const NO_SCOPE_OPTION = { value: NO_SCOPE_VALUE, label: 'No aplica (ej. cliente)' };
 const SCOPE_OPTIONS = [
-    { value: '1', label: '1 — Todo (system)' },
+    { value: '1', label: '1 — Plataforma, sin empresa (system, ventas, soporte)' },
     { value: '2', label: '2 — Sus empresas (super_admin)' },
     { value: '3', label: '3 — Sus sucursales (administrador)' },
     { value: '4', label: '4 — Sus sucursales (empleado)' },

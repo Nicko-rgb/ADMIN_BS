@@ -20,16 +20,16 @@ interface UserFormModalProps {
     countryOptions: { value: number; label: string }[];
     phoneCode?: string;
     roleOptions: { value: number; label: string }[];
-    isSystemUser: boolean;
+    noRolesMessage: string;
+    isPlatformUser: boolean;
     needsEntities: boolean;
-    entitiesUnavailable: boolean;
     entities: AssignableEntity[];
     onToggleEntity: (publicId: string) => void;
 }
 
 export const UserFormModal = ({
     isEdit, isOpen, isLoading, isSaving, onClose, onSubmit, form, setField, setRole, errors, countryOptions, phoneCode,
-    roleOptions, isSystemUser, needsEntities, entitiesUnavailable, entities, onToggleEntity,
+    roleOptions, noRolesMessage, isPlatformUser, needsEntities, entities, onToggleEntity,
 }: UserFormModalProps) => (
     <Modal
         isOpen={isOpen}
@@ -39,7 +39,17 @@ export const UserFormModal = ({
         description={isEdit ? 'Datos personales, contacto y asignaciones.' : 'Rol, datos personales y asignaciones del usuario.'}
         icon={ShieldUser}
     >
-        {isLoading ? <LoadingScreen size="sm" message="Cargando..." /> : (
+        {isLoading ? <LoadingScreen size="sm" message="Cargando..." /> : noRolesMessage ? (
+            <div className="user_form">
+                <div className="user_form_notice danger">
+                    <ShieldAlert size={20} aria-hidden="true" />
+                    <p>{noRolesMessage}</p>
+                </div>
+                <FormActions>
+                    <Button text="Cerrar" color="secondary" onClick={onClose} />
+                </FormActions>
+            </div>
+        ) : (
             <form className="user_form" onSubmit={onSubmit} noValidate>
                 {!isEdit && (
                     <FormSection title="Rol" icon={ShieldUser}>
@@ -55,10 +65,10 @@ export const UserFormModal = ({
                     </FormSection>
                 )}
 
-                {isSystemUser && (
+                {isPlatformUser && (
                     <div className="user_form_notice">
                         <ShieldAlert size={20} aria-hidden="true" />
-                        <p>Este usuario {isEdit ? 'tiene' : 'tendrá'} <strong>acceso total</strong> a la plataforma. No pertenece a ninguna empresa.</p>
+                        <p>Usuario de <strong>plataforma</strong>: no pertenece a ninguna empresa y su alcance cubre a todas. Solo podrá hacer lo que le permitan sus permisos.</p>
                     </div>
                 )}
 
@@ -73,9 +83,7 @@ export const UserFormModal = ({
 
                 {needsEntities && (
                     <FormSection title="Empresas y sucursales" icon={Building2}>
-                        {entitiesUnavailable ? (
-                            <p className="user_form_hint">Para asignar empresas, entra a Usuarios desde la página de la empresa.</p>
-                        ) : entities.length === 0 ? (
+                        {entities.length === 0 ? (
                             <p className="user_form_hint">No hay empresas ni sucursales disponibles en tu alcance.</p>
                         ) : (
                             <div className="user_form_entities">

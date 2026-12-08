@@ -1,5 +1,5 @@
 import type { CountryDisplay } from '../../../shared/interfaces/catalog.interface';
-import type { DocumentType, ManagedRole } from '../../../shared/interfaces/user.interface';
+import type { DocumentType } from '../../../shared/interfaces/user.interface';
 import type { PersonForm, PersonFormErrors, PersonUpdatePayload } from '../../../shared/interfaces/personForm.interface';
 
 export interface UserListItem {
@@ -10,7 +10,9 @@ export interface UserListItem {
     phone: string | null;
     documentType: DocumentType | null;
     documentNumber: string | null;
-    role: ManagedRole | null;
+    role: string | null;
+    roleLabel: string | null;
+    roleScopeLevel: number | null;
     tenantId: string | null;
     isEnabled: boolean;
     /** El usuario autenticado puede gestionarlo por su rol y alcance. */
@@ -47,7 +49,7 @@ export interface UserDetail extends UserListItem {
 
 export interface CreatableRole {
     id: number;
-    key: ManagedRole;
+    key: string;
     label: string;
     scopeLevel: number | null;
 }

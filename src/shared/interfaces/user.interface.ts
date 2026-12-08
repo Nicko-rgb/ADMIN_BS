@@ -9,6 +9,7 @@ export interface UserDetail {
     lastName: string | null;
     email: string | null;
     role: string;
+    roleLabel: string | null;
     isEnabled: boolean;
     phone: string | null;
     countryId: number | null;

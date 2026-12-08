@@ -10,7 +10,7 @@ import type { Country } from '../../../shared/interfaces/catalog.interface';
 import type { PersonForm } from '../../../shared/interfaces/personForm.interface';
 import type { AssignableEntity, CreatableRole, UserDetail, UserForm, UserFormErrors } from '../interfaces/usersManage.interface';
 
-const SYSTEM_SCOPE_LEVEL = 1;
+const PLATFORM_SCOPE_LEVEL = 1;
 
 const EMPTY_USER_FORM: UserForm = { ...EMPTY_PERSON_FORM, role_id: 0, entities: [] };
 
@@ -59,10 +59,15 @@ const useUserForm = ({ tenantFilter, countries, onSaved }: UseUserFormOptions) =
 
     const createTenantId = tenantFilter ?? sessionUser?.tenantId ?? null;
     const selectedRole = roles.find((role) => role.id === form.role_id);
-    const isSystemUser = editing ? editing.role === 'system' : selectedRole?.scopeLevel === SYSTEM_SCOPE_LEVEL;
-    const needsEntities = editing ? Boolean(editing.tenantId) : Boolean(selectedRole) && !isSystemUser;
-    const entitiesUnavailable = needsEntities && !editing && !createTenantId;
-    const roleOptions = roles.map((role) => ({ value: role.id, label: role.label }));
+    const isPlatformUser = (editing ? editing.roleScopeLevel : selectedRole?.scopeLevel) === PLATFORM_SCOPE_LEVEL;
+    const needsEntities = editing ? Boolean(editing.tenantId) : Boolean(selectedRole) && !isPlatformUser;
+    // Sin tenant en contexto solo se crean usuarios de plataforma; con tenant, solo de esa empresa.
+    const roleOptions = roles
+        .filter((role) => (role.scopeLevel === PLATFORM_SCOPE_LEVEL) !== Boolean(createTenantId))
+        .map((role) => ({ value: role.id, label: role.label }));
+    const noRolesMessage = !editing && !isLoadingForm && roleOptions.length === 0
+        ? `No tienes los permisos suficientes para crear usuarios de ${createTenantId ? 'empresa' : 'plataforma'}.`
+        : '';
     const phoneCode = countries.find((country) => country.id === form.country_id)?.phoneCode;
 
     const openForm = async (load: () => Promise<{ user: UserDetail | null; roles: CreatableRole[]; entities: AssignableEntity[] }>) => {
@@ -153,7 +158,7 @@ const useUserForm = ({ tenantFilter, countries, onSaved }: UseUserFormOptions) =
     return {
         isFormOpen, isLoadingForm, isSaving, editing, openCreate, openEdit, closeForm,
         form, setField, setRole, errors, phoneCode, handleSave,
-        roleOptions, isSystemUser, needsEntities, entitiesUnavailable, entities, toggleEntity,
+        roleOptions, noRolesMessage, isPlatformUser, needsEntities, entities, toggleEntity,
     };
 };
 

@@ -9,8 +9,8 @@ import { useSessionStore } from '../../../shared/store/sessionStore';
 import { useTenantTree } from '../../../shared/hooks/useTenantTree';
 import { usePermission } from '../../../shared/hooks/usePermission';
 import { formatDate, formatDateText } from '../../../shared/utils/formatDate';
-import { DOCUMENT_TYPE_LABELS, ROLE_LABELS } from '../../../shared/utils/userConstants';
-import type { DocumentType, ManagedRole, UserDetail } from '../../../shared/interfaces/user.interface';
+import { DOCUMENT_TYPE_LABELS, resolveRoleLabel } from '../../../shared/utils/userConstants';
+import type { DocumentType, UserDetail } from '../../../shared/interfaces/user.interface';
 
 const BILLING_PERIOD_LABELS: Record<string, string> = { monthly: 'Mensual', yearly: 'Anual' };
 const profileName = (profile: UserDetail) => [profile.firstName, profile.lastName].filter(Boolean).join(' ');
@@ -63,7 +63,7 @@ export const useProfile = () => {
         billingPeriodLabel: subscription ? BILLING_PERIOD_LABELS[subscription.billingPeriod ?? ''] ?? '—' : '—',
         name: profile ? profileName(profile) : '',
         initials: profile ? initials(profileName(profile)) : '',
-        roleLabel: profile ? ROLE_LABELS[profile.role as ManagedRole] ?? profile.role : '',
+        roleLabel: profile ? resolveRoleLabel(profile.role, profile.roleLabel) : '',
         documentLabel: profile?.documentType ? DOCUMENT_TYPE_LABELS[profile.documentType as DocumentType] : null,
         birthDateLabel: profile ? formatDateText(profile.dateBirth) : '—',
         isLoadingSubscription: isLoadingPlanUsage,

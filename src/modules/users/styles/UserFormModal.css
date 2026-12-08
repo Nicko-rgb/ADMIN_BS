@@ -17,6 +17,12 @@
         p {
             font-size: 1.3rem;
         }
+
+        &.danger {
+            border-color: var(--danger-light);
+            background: var(--danger-light);
+            color: var(--danger-dark);
+        }
     }
 
     .user_form_hint {

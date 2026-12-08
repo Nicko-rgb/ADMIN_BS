@@ -3,7 +3,7 @@ import { Button, Dialog, InputField, SelectField, Table, TableImage } from '../.
 import type { TableColumn } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { formatPhone } from '../../../shared/utils/formatText';
-import { DOCUMENT_TYPE_LABELS, ROLE_LABELS } from '../../../shared/utils/userConstants';
+import { DOCUMENT_TYPE_LABELS, resolveRoleLabel } from '../../../shared/utils/userConstants';
 import useUsersList from '../hooks/useUsersList';
 import useUserForm from '../hooks/useUserForm';
 import useUserPermissions from '../hooks/useUserPermissions';
@@ -34,7 +34,7 @@ const columns: TableColumn<UserListItem>[] = [
     },
     {
         key: 'role', header: 'Rol', render: (row) => row.role ? (
-            <span className={`users_list_pill ${row.role}`}>{ROLE_LABELS[row.role] ?? row.role}</span>
+            <span className={`users_list_pill ${row.role}`}>{resolveRoleLabel(row.role, row.roleLabel)}</span>
         ) : '—'
     },
     {
@@ -171,9 +171,9 @@ const UsersList = () => {
                 countryOptions={countryOptions}
                 phoneCode={userForm.phoneCode}
                 roleOptions={userForm.roleOptions}
-                isSystemUser={userForm.isSystemUser}
+                noRolesMessage={userForm.noRolesMessage}
+                isPlatformUser={userForm.isPlatformUser}
                 needsEntities={userForm.needsEntities}
-                entitiesUnavailable={userForm.entitiesUnavailable}
                 entities={userForm.entities}
                 onToggleEntity={userForm.toggleEntity}
             />
