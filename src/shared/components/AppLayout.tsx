@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Bell, CalendarCheck, ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen, ShieldUser, UserCircle } from 'lucide-react';
+import { Bell, CalendarCheck, ChevronDown, LoaderCircle, LogOut, PanelLeftClose, PanelLeftOpen, ShieldUser, UserCircle } from 'lucide-react';
 import { DynamicIcon } from 'lucide-react/dynamic';
 import { useMenu } from '../hooks/useMenu';
 import { useSessionStore } from '../store/sessionStore';
@@ -8,6 +8,9 @@ import type { MenuIconProps } from '../interfaces/menu.interface';
 import { resolveLucideIconName } from '../utils/menuTree';
 import { Header } from './Header';
 import '../styles/AppLayout.css';
+
+// Ítems por grupo del esqueleto mientras carga el menú.
+const SKELETON_GROUPS = [2, 4, 3];
 
 const MenuIcon = ({ name, ...props }: MenuIconProps) => {
     if (name === 'TbCalendarCheck') return <CalendarCheck {...props} />;
@@ -20,7 +23,7 @@ const MenuIcon = ({ name, ...props }: MenuIconProps) => {
 export const AppLayout = () => {
     const { groups, isLoading, expandedKeys, toggleExpanded } = useMenu();
     const user = useSessionStore((state) => state.user);
-    const { isCollapsed, toggleSidebar, isDark, toggleTheme, logout } = useAppLayout();
+    const { isCollapsed, toggleSidebar, isDark, toggleTheme, logout, isLoggingOut } = useAppLayout();
 
     // Sin usuario (sesión recién limpiada, ej. token expirado) — no hay nada que mostrar, ProtectedRoute ya está redirigiendo.
     if (!user) return null;
@@ -44,7 +47,21 @@ export const AppLayout = () => {
                 </div>
 
                 <nav className="menu_list">
-                    {isLoading ? <div className="menu_placeholder">Cargando...</div> : (
+                    {isLoading ? (
+                        <div className="menu_skeleton" aria-busy="true" aria-label="Cargando menú">
+                            {SKELETON_GROUPS.map((count, groupIndex) => (
+                                <div key={groupIndex} className="menu_group">
+                                    <span className="skeleton_bar title" />
+                                    {Array.from({ length: count }, (_, itemIndex) => (
+                                        <div key={itemIndex} className="skeleton_item">
+                                            <span className="skeleton_bar icon" />
+                                            <span className="skeleton_bar label" />
+                                        </div>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
                         groups.map((group) => (
                             <div key={group.title} className="menu_group">
                                 {!isCollapsed && (
@@ -124,9 +141,9 @@ export const AppLayout = () => {
                         </button>
                     </div>
 
-                    <button type="button" className="logout_btn" onClick={logout}>
-                        <LogOut size={16} />
-                        <span className="menu_item_label">Cerrar Sesión</span>
+                    <button type="button" className="logout_btn" onClick={logout} disabled={isLoggingOut} aria-busy={isLoggingOut}>
+                        {isLoggingOut ? <LoaderCircle size={16} className="logout_spinner" /> : <LogOut size={16} />}
+                        <span className="menu_item_label">{isLoggingOut ? 'Cerrando sesión...' : 'Cerrar Sesión'}</span>
                     </button>
                 </div>
             </section>

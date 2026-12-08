@@ -4,8 +4,9 @@ import type { SessionInput } from '../../../shared/interfaces/session.interface'
 
 export class AuthService {
 
-    static async logout(): Promise<void> {
-        await apiService.post('/auth/logout');
+    static async logout(): Promise<{ message: string }> {
+        const res = await apiService.post('/auth/logout');
+        return { message: res.data.message };
     }
 
     // Login del panel admin
