@@ -1,5 +1,5 @@
 import type { DocumentType } from './user.interface';
-import type { FormErrors } from '../utils/formErrors';
+import type { FormErrors } from '../utils/forms';
 
 export interface PersonForm {
     first_name: string;

@@ -1,4 +1,4 @@
-import { REQUIRED_MESSAGE, isValidUrl, requiredErrors, type FormErrors } from '../../../shared/utils/formErrors';
+import { REQUIRED_MESSAGE, isValidUrl, requiredErrors, type FormErrors } from '../../../shared/utils/forms';
 import type { CompanyStepForm } from '../interfaces/companyRegistration.interface';
 import type { SucursalFormData } from '../interfaces/sucursal.interface';
 

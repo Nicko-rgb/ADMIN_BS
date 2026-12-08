@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router-dom';
-import { Building2, Eye, Plus, Search, Settings } from 'lucide-react';
+import { Building2, Eye, Plus, Search, Settings, Store, X } from 'lucide-react';
 import { Table, TableImage, TableActions } from '../../../shared/components/Table';
 import type { TableColumn } from '../../../shared/components/Table';
 import { Button } from '../../../shared/components/Button';
 import { usePageHeader } from '../../../shared/store/headerStore';
-import { InputField, SelectField } from '../../../shared/components';
+import { EmptyScreen, InputField, LoadingScreen, SelectField } from '../../../shared/components';
 import { formatDate } from '../../../shared/utils/formatDate';
 import { formatPhone } from '../../../shared/utils/formatText';
 import useCompanies from '../hooks/useCompanies';
@@ -30,8 +30,8 @@ const STATUS_OPTIONS = [
     { value: 'P', label: 'Pendiente' },
 ];
 
-// Listado de empresas principales — cards para super_admin (dueño de pocas empresas propias,
-// sin buscador), tabla con filtros por país y estado para system (catálogo global).
+// Listado de empresas principales — cards de un tenant (el del usuario o el `?tenant=`),
+// tabla con filtros por país y estado para plataforma sin tenant.
 const CompanysPage = () => {
     const navigate = useNavigate();
     const {
@@ -40,7 +40,7 @@ const CompanysPage = () => {
         search, setSearch,
         countryFilter, setCountryFilter, countryOptions,
         statusFilter, setStatusFilter,
-        isSuperAdmin,
+        isCardsView, isRedirecting, hasNoBranches, clearTenantFilter, canClearTenantFilter,
     } = useCompanies();
 
     const can = usePermission();
@@ -51,8 +51,11 @@ const CompanysPage = () => {
         subtitle: 'Empresas registradas en el sistema',
         icon: Building2,
         breadcrumbs: [{ label: 'Empresas' }],
-        extra: canCreate ? (
-            <Button text="Crear empresa" size='md' icon={Plus} iconPosition="left" onClick={() => navigate('/company/register')} />
+        extra: canClearTenantFilter || canCreate ? (
+            <>
+                {canClearTenantFilter && <Button text="Quitar filtro de empresa" icon={X} color="secondary" onClick={clearTenantFilter} />}
+                {canCreate && <Button text="Crear empresa" size='md' icon={Plus} iconPosition="left" onClick={() => navigate('/company/register')} />}
+            </>
         ) : undefined,
     });
 
@@ -101,9 +104,15 @@ const CompanysPage = () => {
         },
     ];
 
+    if (hasNoBranches) return <EmptyScreen icon={Store} message="Aún no tienes sucursales asignadas. Pide acceso a quien administra tu empresa." />;
+    if (isRedirecting) return <LoadingScreen message="Abriendo tu sucursal..." size="sm" />;
+
     return (
         <div className="companys_page">
-            {isSuperAdmin ? (
+            {isCardsView ? (
+                isLoading ? <LoadingScreen message="Cargando empresas..." size="sm" /> : items.length === 0 ? (
+                    <EmptyScreen icon={Building2} message="No hay empresas en este grupo" />
+                ) : (
                 <div className="companys_cards_grid">
                     {items.map((company) => (
                         <div key={company.publicId} className="company_card">
@@ -141,6 +150,7 @@ const CompanysPage = () => {
                         </div>
                     ))}
                 </div>
+                )
             ) : (
                 <>
                     <div className="companys_toolbar">

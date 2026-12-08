@@ -14,7 +14,7 @@ import MercadoPagoForm from '../components/MercadoPagoForm';
 import PaymentAccountForm from '../components/PaymentAccountForm';
 import type { PaymentConfigBranch } from '../interfaces/paymentConfig.interface';
 import type { PaymentType } from '../../../shared/interfaces/catalog.interface';
-import { formatPaymentCommission } from '../../../shared/utils/formatPaymentCommission';
+import { formatPaymentCommission } from '../../../shared/utils/formatText';
 import '../styles/PaymentConfig.css';
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -71,7 +71,7 @@ const PaymentConfig = () => {
     const canManagePayments = can('payment.account_manage');
 
     const {
-        company, branches, isCompanyLoading, errorStatus, errorMessage,
+        company, tenantId, branches, isCompanyLoading, errorStatus, errorMessage,
         branchesStatus, branchesError, selectedBranch, selectBranch,
         paymentTypes, typesStatus, typesError, retry, retryTypes,
         mpConnected, mpStatus, mpError, reloadMercadoPago,
@@ -96,11 +96,7 @@ const PaymentConfig = () => {
         title: 'Configuración de pagos',
         subtitle: company ? `Cuentas y credenciales de ${company.name}` : 'Cuentas y credenciales por sucursal',
         icon: CreditCard,
-        breadcrumbs: [
-            { label: 'Empresas', path: '/companys' },
-            ...(company ? [{ label: company.name, path: `/company/${company.publicId}` }] : []),
-            { label: 'Pagos' },
-        ],
+        entity: { type: 'company', publicId: company?.publicId, tenantId, current: 'Pagos' },
         documentTitle: company ? `Pagos · ${company.name}` : 'Pagos',
     });
 

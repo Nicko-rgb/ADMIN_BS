@@ -10,6 +10,7 @@ import toast from '../../../shared/utils/toast';
 import SpaceService from '../service/spaceService';
 import type { SpaceFormMode, SpaceFormValues, SpaceDetail } from '../interfaces/space.interface';
 import { EMPTY_SPACE_FORM } from '../interfaces/space.interface';
+import { refreshTenantTrees } from '../../../shared/store/tenantStore';
 
 interface SpaceFormProps {
     mode: SpaceFormMode;
@@ -94,6 +95,7 @@ export const SpaceForm = ({ mode, sucursalPublicId, spacePublicId, space, onClos
                 const result = await SpaceService.register(sucursalPublicId, payload);
                 toast.success(result.message);
             }
+            refreshTenantTrees();
             onSaved();
             onClose();
         } catch (err) {

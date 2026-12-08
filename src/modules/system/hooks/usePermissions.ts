@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import PermissionService from '../service/permissionService';
 import { handleApiError } from '../../../shared/utils/errorHandler';
-import { trimValues } from '../../../shared/utils/trimValues';
+import { trimValues } from '../../../shared/utils/forms';
 import toast from '../../../shared/utils/toast';
 import type { PaginationMeta } from '../../../shared/interfaces/pagination.interface';
 import type { CreatePermissionPayload, PermissionAdmin, PermissionModule, UpdatePermissionPayload } from '../interfaces/permission.interface';

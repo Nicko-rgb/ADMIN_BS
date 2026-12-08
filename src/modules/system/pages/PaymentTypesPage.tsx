@@ -5,7 +5,7 @@ import { usePageHeader } from '../../../shared/store/headerStore';
 import { Dialog } from '../../../shared/components/Dialog';
 import { Button, InputField, SelectField } from '../../../shared/components';
 import { formatDate } from '../../../shared/utils/formatDate';
-import { formatPaymentCommission } from '../../../shared/utils/formatPaymentCommission';
+import { formatPaymentCommission } from '../../../shared/utils/formatText';
 import { usePaymentTypes } from '../hooks/usePaymentTypes';
 import { EditCatalogo } from '../components/EditCatalogo';
 import { CreatePaymentType } from '../components/CreatePaymentType';

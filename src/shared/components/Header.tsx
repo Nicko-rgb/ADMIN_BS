@@ -1,29 +1,83 @@
-import { Bell, BookOpen, ChevronRight, House, User } from 'lucide-react';
+import { Bell, BookOpen, ChevronDown, ChevronRight, House, Store, User } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useHeaderStore } from '../store/headerStore';
 import { useSessionStore } from '../store/sessionStore';
+import { useEntityNavigation } from '../hooks/useEntityNavigation';
+import { useSelectField } from '../hooks/useSelectField';
+import type { HeaderSwitcherProps } from '../interfaces/header.interface';
 
+import '../styles/FormComponents.css';
 import '../styles/Header.css';
+
+// Lista compacta de sucursales: mismo menú que SelectField, con trigger a la altura de los íconos.
+const HeaderSwitcher = ({ value, options, onChange }: HeaderSwitcherProps) => {
+    const { isOpen, dropdownRef, menuRef, menuPosition, handleSelect, toggle } = useSelectField({
+        name: 'sucursalSwitcher', value, options, onChange: (e) => onChange(String(e.target.value)),
+    });
+
+    const selectedLabel = options.find((option) => option.value === value)?.label ?? 'Sucursal';
+
+    return (
+        <div className={`header_switcher ${isOpen ? 'is_open' : ''}`} ref={dropdownRef}>
+            <button type="button" aria-haspopup="listbox" aria-expanded={isOpen} title={selectedLabel} onClick={() => toggle()}>
+                <Store size={15} strokeWidth={1.9} aria-hidden="true" />
+                <span>{selectedLabel}</span>
+                <ChevronDown size={14} strokeWidth={2} className="header_switcher_arrow" aria-hidden="true" />
+            </button>
+
+            {isOpen && menuPosition && createPortal(
+                <div
+                    ref={menuRef}
+                    role="listbox"
+                    className="custom_dropdown_menu header_switcher_menu"
+                    style={{ position: 'fixed', top: menuPosition.top, left: menuPosition.left, width: menuPosition.width }}
+                >
+                    {options.map((option) => (
+                        <div
+                            key={option.value}
+                            role="option"
+                            aria-selected={option.value === value}
+                            className={`custom_dropdown_item ${option.value === value ? 'selected' : ''}`}
+                            title={option.label}
+                            onClick={() => handleSelect(option)}
+                        >
+                            <span>{option.label}</span>
+                        </div>
+                    ))}
+                </div>,
+                document.body,
+            )}
+        </div>
+    );
+};
 
 const Header = () => {
     const config = useHeaderStore((state) => state.config);
     const user = useSessionStore((state) => state.user);
+    const { navigation, switchSucursal } = useEntityNavigation(config.entity);
 
     if (config.visible === false) return null;
 
+    const breadcrumbs = navigation?.breadcrumbs ?? config.breadcrumbs;
+    const sucursalOptions = navigation?.sucursalOptions ?? [];
+
     const Icon = config.icon;
     const userName = user?.firstName || 'Mi cuenta';
+    const switcher = sucursalOptions.length > 1 && (
+        <HeaderSwitcher value={navigation?.sucursalPublicId ?? ''} options={sucursalOptions} onChange={switchSucursal} />
+    );
 
     return (
         <header className={`page_header ${!config.showCard ? 'no_card' : ''}`}>
-            {(config.breadcrumbs) && (
+            {breadcrumbs && (
                 <div className="header_top">
-                    {config.breadcrumbs && (
+                    {breadcrumbs && (
                         <nav className="breadcrumb" aria-label="Breadcrumb">
                             <Link to="/" className="breadcrumb_home" aria-label="Inicio">
                                 <House size={15} strokeWidth={1.8} aria-hidden="true" />
                             </Link>
-                            {config.breadcrumbs.map((crumb, index) => (
+                            {breadcrumbs.map((crumb, index) => (
                                 <span className="breadcrumb_segment" key={`${crumb.label}-${index}`}>
                                     <ChevronRight size={15} strokeWidth={1.6} aria-hidden="true" />
                                     {crumb.path ? <Link to={crumb.path}>{crumb.label}</Link> : (
@@ -35,9 +89,8 @@ const Header = () => {
                     )}
 
                     <div className='btn_icons'>
-                        {!config.showCard && config.extra && (
-                            config.extra
-                        )}
+                        {!config.showCard && switcher}
+                        {!config.showCard && config.extra}
                         <button
                             className="icon_button context_app"
                             data-tooltip="Documentación y pruebas"
@@ -76,7 +129,12 @@ const Header = () => {
                         </div>
                     </div>
 
-                    {config.extra && (config.extra)}
+                    {(switcher || config.extra) && (
+                        <div className="header_main_actions">
+                            {switcher}
+                            {config.extra}
+                        </div>
+                    )}
                 </div>
             }
         </header>

@@ -48,12 +48,8 @@ const Space = () => {
 
     usePageHeader({
         showCard: false,
-        breadcrumbs: [
-            { label: 'Empresas', path: '/companys' },
-            ...(space?.parent?.companyName && space.parent.companyPublicId ? [{ label: space.parent.companyName, path: `/company/${space.parent.companyPublicId}` }] : []),
-            ...(space?.parent?.sucursalName && space.parent.sucursalPublicId ? [{ label: space.parent.sucursalName, path: `/company/sucursal/${space.parent.sucursalPublicId}` }] : []),
-            { label: space?.name || 'Cargando...' },
-        ],
+        entity: { type: 'space', publicId: spacePublicId, tenantId: space?.parent?.tenantId },
+        documentTitle: space?.name,
     });
 
     if (isLoading) {

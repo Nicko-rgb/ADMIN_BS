@@ -1,4 +1,4 @@
-import { requiredErrors } from './formErrors';
+import { requiredErrors } from './forms';
 import type { PersonPayload, PersonFormErrors, PersonForm, PersonUpdatePayload } from '../interfaces/personForm.interface';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

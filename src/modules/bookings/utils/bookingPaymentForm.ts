@@ -1,4 +1,4 @@
-import type { FormErrors } from '../../../shared/utils/formErrors';
+import type { FormErrors } from '../../../shared/utils/forms';
 import type {
     BookingPaymentState, BookingPaymentStatus, PaymentConcept,
     RegisterBookingPaymentForm, RegisterBookingPaymentPayload,

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useTenantParam } from '../../../shared/hooks/useTenantParam';
+import { useTenantParam } from '../../../shared/store/tenantStore';
 import UsersManageService from '../service/usersManageService';
 import { useCatalogActive } from '../../../shared/hooks/useCatalogActive';
 import { usePermission } from '../../../shared/hooks/usePermission';

@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import UsersManageService from '../service/usersManageService';
 import { useSessionStore } from '../../../shared/store/sessionStore';
 import { handleApiError } from '../../../shared/utils/errorHandler';
-import { hasErrors } from '../../../shared/utils/formErrors';
+import { hasErrors } from '../../../shared/utils/forms';
 import toast from '../../../shared/utils/toast';
 import { EMPTY_PERSON_FORM, toPersonUpdatePayload, validatePersonForm } from '../../../shared/utils/personForm';
 import type { Country } from '../../../shared/interfaces/catalog.interface';

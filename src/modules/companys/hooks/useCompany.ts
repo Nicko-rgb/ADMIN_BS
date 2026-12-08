@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { handleApiError } from '../../../shared/utils/errorHandler';
-import { trimValues } from '../../../shared/utils/trimValues';
+import { trimValues } from '../../../shared/utils/forms';
 import toast from '../../../shared/utils/toast';
 import { usePlanUsage } from '../../saas/hooks/usePlanUsage';
 import { usePermission } from '../../../shared/hooks/usePermission';
@@ -14,6 +14,7 @@ import SubscriptionService from '../../saas/service/subscriptionService';
 import { COMPANY_REQUIRED_FIELDS, EMPTY_COMPANY_FORM } from '../utils/tenantForm';
 import useTenantForm from './useTenantForm';
 import type { CompanyDetail, CompanySubsidiary } from '../interfaces/company.interface';
+import { refreshTenantTrees } from '../../../shared/store/tenantStore';
 
 export type CompanyErrorStatus = 'not_found' | 'forbidden' | 'unknown';
 
@@ -118,6 +119,7 @@ export const useCompany = () => {
             const payload = trimValues(companyEditFields.form);
             const result = await CompanyService.updateByPublicId(publicId, payload);
             setCompany(result.data);
+            refreshTenantTrees();
             toast.success(result.message);
             closeEditCompany();
         } catch (err) {

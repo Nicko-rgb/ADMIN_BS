@@ -42,6 +42,7 @@ export interface SpaceListItem {
 export interface SpaceDetail {
     publicId: string;
     parent: {
+        tenantId: string;
         sucursalName: string;
         sucursalPublicId: string;
         companyName: string | null;

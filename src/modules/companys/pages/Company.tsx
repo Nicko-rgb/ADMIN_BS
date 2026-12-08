@@ -31,14 +31,9 @@ const Company = () => {
 
     const navigate = useNavigate();
 
-    // Los hooks van SIEMPRE antes de cualquier return condicional. El header se
-    // configura con datos opcionales y se actualiza solo cuando llega la empresa.
     usePageHeader({
         showCard: false,
-        breadcrumbs: [
-            { label: 'Empresas', path: '/companys' },
-            { label: company?.name ?? 'Cargando...' },
-        ],
+        entity: { type: 'company', publicId: company?.publicId, tenantId: company?.tenantId },
         documentTitle: errorStatus ? undefined : company?.name,
     });
 

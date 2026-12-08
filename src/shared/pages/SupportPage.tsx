@@ -1,11 +1,147 @@
+import { useState } from 'react';
+import type { ComponentType, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Clock, Headset, Mail, Send, ShieldCheck } from 'lucide-react';
-import { Button, InputField, SelectField, TextAreaField } from '../components';
-import useSupportPage from '../hooks/useSupportPage';
 import {
-    SUPPORT_EMAIL, SUPPORT_FAQS, SUPPORT_FEATURES, SUPPORT_HOURS, SUPPORT_STEPS, SUPPORT_TOPICS, SUPPORT_WHATSAPP, SUPPORT_WHATSAPP_URL,
-} from '../utils/supportContent';
+    ArrowRight, BellRing, Building2, CalendarCheck, ChevronDown, Clock, CreditCard, Headset,
+    KeyRound, LayoutGrid, Mail, Send, Settings, ShieldCheck, Users, Wallet,
+} from 'lucide-react';
+import { Button, GradientWaves, InputField, SelectField, TextAreaField } from '../components';
+import { useDocumentTitle } from '../store/headerStore';
+import { REQUIRED_MESSAGE } from '../utils/forms';
 import '../styles/SupportPage.css';
+
+type SupportTopic = 'billing' | 'setup' | 'account' | 'bookings' | 'other';
+
+interface SupportContactForm {
+    name: string;
+    email: string;
+    companyName: string;
+    topic: SupportTopic | '';
+    message: string;
+}
+
+type SupportContactErrors = Partial<Record<keyof SupportContactForm, string>>;
+
+interface SupportCard {
+    icon: ComponentType<{ size?: number }>;
+    title: string;
+    description: string;
+}
+
+interface SupportFaqGroup {
+    topic: SupportTopic;
+    title: string;
+    items: { question: string; answer: string }[];
+}
+
+const SUPPORT_EMAIL = 'soporte@redepor.com';
+const SUPPORT_WHATSAPP = { number: '51925075598', display: '+51 925 075 598' };
+const SUPPORT_HOURS = 'Lunes a sábado, de 8:00 a. m. a 8:00 p. m. (hora de Perú)';
+const SUPPORT_WHATSAPP_URL = `https://wa.me/${SUPPORT_WHATSAPP.number}?text=${encodeURIComponent('Hola, necesito ayuda con Booking Sport.')}`;
+
+// Colores de las olas de fondo por tema: el horizonte coincide con --surface de cada modo.
+const SUPPORT_WAVE_COLORS = {
+    light: { horizonColor: '#ffffff', waveColor: '#2e7d5f', crestColor: '#86cfb0' },
+    dark: { horizonColor: '#181818', waveColor: '#1e735b', crestColor: '#45b491' },
+};
+
+const SUPPORT_TOPIC_LABELS: Record<SupportTopic, string> = {
+    billing: 'Pagos y facturación',
+    setup: 'Configuración de mi empresa',
+    account: 'Cuenta y acceso',
+    bookings: 'Reservas',
+    other: 'Otro tema',
+};
+
+const SUPPORT_FEATURES: SupportCard[] = [
+    { icon: CalendarCheck, title: 'Reservas en línea 24/7', description: 'Tus clientes ven la disponibilidad real de tus espacios y reservan a cualquier hora, sin llamadas ni mensajes.' },
+    { icon: Building2, title: 'Sucursales y espacios', description: 'Administra todas tus sedes con sus canchas, losas o salas desde un solo panel.' },
+    { icon: Clock, title: 'Horarios y tarifas', description: 'Define cuándo atiende cada espacio y cuánto cuesta cada turno.' },
+    { icon: CreditCard, title: 'Pagos con MercadoPago', description: 'Cobros en línea seguros: los datos de tarjeta se ingresan en MercadoPago y nunca pasan por Booking Sport.' },
+    { icon: Users, title: 'Tu equipo con permisos', description: 'Crea administradores y empleados con acceso solo a las sedes y funciones que necesitan.' },
+    { icon: BellRing, title: 'Avisos automáticos', description: 'Confirmaciones y avisos por correo para ti y tus clientes, sin trabajo manual.' },
+];
+
+const SUPPORT_STEPS: SupportCard[] = [
+    { icon: Wallet, title: 'Activa tu suscripción', description: 'Paga tu plan con el link que te enviamos por correo. Tu empresa se activa apenas se confirma el primer cobro.' },
+    { icon: Building2, title: 'Crea tu sucursal', description: 'Registra tu sede con su dirección y datos de contacto.' },
+    { icon: LayoutGrid, title: 'Agrega tus espacios', description: 'Canchas, losas o salas que tus clientes podrán reservar.' },
+    { icon: Clock, title: 'Configura horarios y precios', description: 'Indica los días y horas de atención de cada espacio y el precio de cada turno.' },
+    { icon: Users, title: 'Suma a tu equipo', description: 'Desde Usuarios, crea a tus administradores y empleados y asígnales sus sedes.' },
+    { icon: CalendarCheck, title: 'Recibe reservas', description: 'Tus clientes reservan en línea y tú lo ves todo en Reservas.' },
+];
+
+const SUPPORT_TOPICS: SupportCard[] = [
+    { icon: Wallet, title: SUPPORT_TOPIC_LABELS.billing, description: 'Activación, renovación, tarjeta, facturas y cancelación de tu plan.' },
+    { icon: Settings, title: SUPPORT_TOPIC_LABELS.setup, description: 'Sucursales, espacios, horarios, precios y límites de tu plan.' },
+    { icon: KeyRound, title: SUPPORT_TOPIC_LABELS.account, description: 'Inicio de sesión, contraseña, datos de perfil y usuarios de tu equipo.' },
+    { icon: CalendarCheck, title: SUPPORT_TOPIC_LABELS.bookings, description: 'Cómo reservan tus clientes y dónde ver y seguir cada reserva.' },
+];
+
+const SUPPORT_FAQS: SupportFaqGroup[] = [
+    {
+        topic: 'billing',
+        title: SUPPORT_TOPIC_LABELS.billing,
+        items: [
+            { question: '¿Cómo activo mi suscripción?', answer: 'Al registrar tu empresa te enviamos un link de pago de MercadoPago a tu correo. Al autorizarlo se hace el primer cobro y tu empresa queda activa automáticamente.' },
+            { question: 'Ya pagué y mi suscripción sigue pendiente, ¿qué hago?', answer: 'MercadoPago puede tardar unos minutos en confirmarnos el cobro. Recarga la página de Facturación en un momento. No vuelvas a pagar: ya tenemos tu autorización. Si pasa más de una hora, escríbenos con el correo de tu cuenta.' },
+            { question: 'Mi link de pago venció, ¿cómo pido otro?', answer: 'Entra a Facturación y usa "Adquirir plan" para elegir tu plan y recibir un link nuevo. Si tu link sigue vigente, usa "Reenviar link de pago".' },
+            { question: '¿Cómo se renueva mi plan?', answer: 'Se cobra automáticamente a tu tarjeta cada mes o cada año, según el período que elegiste. Cada cobro aparece en Facturación.' },
+            { question: '¿Cómo cambio la tarjeta de cobro?', answer: 'En Facturación, sección Medio de pago. El próximo cobro se hará con la tarjeta nueva.' },
+            { question: '¿Qué pasa si cancelo mi plan?', answer: 'Tu plan sigue vigente hasta el fin del período que ya pagaste y después no se te vuelve a cobrar. Puedes reactivarlo desde Facturación.' },
+        ],
+    },
+    {
+        topic: 'setup',
+        title: SUPPORT_TOPIC_LABELS.setup,
+        items: [
+            { question: '¿Por dónde empiezo?', answer: 'Sigue los primeros pasos de esta página: crea tu sucursal, agrega tus espacios, configura horarios y precios, y suma a tu equipo.' },
+            { question: '¿Puedo tener varias sucursales?', answer: 'Sí. La cantidad de sucursales y espacios depende de tu plan; revisa tus límites en la sección Uso.' },
+            { question: '¿Puedo cambiar de plan?', answer: 'Sí. Escríbenos y te ayudamos a elegir el plan que se ajusta al tamaño de tu negocio.' },
+        ],
+    },
+    {
+        topic: 'account',
+        title: SUPPORT_TOPIC_LABELS.account,
+        items: [
+            { question: 'Olvidé mi contraseña', answer: 'En la pantalla de inicio de sesión elige "¿Olvidaste tu contraseña?" y te enviaremos un enlace a tu correo para crear una nueva.' },
+            { question: 'No puedo ingresar a mi cuenta', answer: 'Revisa que estés usando el correo con el que te registraron. Si tu usuario fue desactivado, pídele al administrador de tu empresa que lo active; si eres el dueño, escríbenos.' },
+            { question: '¿Cómo agrego a alguien de mi equipo?', answer: 'En Usuarios, elige "Nuevo usuario", asígnale un rol (administrador o empleado) y las sedes a las que tendrá acceso.' },
+        ],
+    },
+    {
+        topic: 'bookings',
+        title: SUPPORT_TOPIC_LABELS.bookings,
+        items: [
+            { question: '¿Cómo reservan mis clientes?', answer: 'Desde la app de reservas de Booking Sport eligen tu sede, el espacio y un horario disponible.' },
+            { question: '¿Dónde veo las reservas de mi negocio?', answer: 'En la sección Reservas del panel, filtradas por sucursal y con el estado de cada una.' },
+        ],
+    },
+];
+
+const TOPIC_OPTIONS = Object.entries(SUPPORT_TOPIC_LABELS).map(([value, label]) => ({ value, label }));
+const EMPTY_FORM: SupportContactForm = { name: '', email: '', companyName: '', topic: '', message: '' };
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const validate = (form: SupportContactForm): SupportContactErrors => ({
+    ...(!form.name.trim() && { name: REQUIRED_MESSAGE }),
+    ...(!EMAIL_PATTERN.test(form.email.trim()) && { email: 'Ingresa un correo válido' }),
+    ...(!form.topic && { topic: 'Elige un tema' }),
+    ...(form.message.trim().length < 10 && { message: 'Cuéntanos un poco más (mínimo 10 caracteres)' }),
+});
+
+// Arma el correo con los datos del formulario y lo abre en la app de correo del usuario.
+const toMailtoUrl = (form: SupportContactForm): string => {
+    const topic = SUPPORT_TOPIC_LABELS[form.topic as SupportTopic];
+    const body = [
+        `Nombre: ${form.name.trim()}`,
+        `Correo: ${form.email.trim()}`,
+        `Empresa: ${form.companyName.trim() || '—'}`,
+        '',
+        form.message.trim(),
+    ].join('\n');
+    return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`[Soporte] ${topic}`)}&body=${encodeURIComponent(body)}`;
+};
 
 const WhatsAppIcon = ({ size = 24 }: { size?: number }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -15,10 +151,30 @@ const WhatsAppIcon = ({ size = 24 }: { size?: number }) => (
 
 // Centro de ayuda público: qué es Booking Sport, primeros pasos, preguntas frecuentes y contacto.
 const SupportPage = () => {
-    const { form, errors, setField, topicOptions, handleSubmit } = useSupportPage();
+    useDocumentTitle('Soporte');
+
+    const [form, setForm] = useState<SupportContactForm>(EMPTY_FORM);
+    const [errors, setErrors] = useState<SupportContactErrors>({});
+
+    const waveColors = SUPPORT_WAVE_COLORS[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'];
+
+    const setField = <K extends keyof SupportContactForm>(name: K, value: SupportContactForm[K]) => {
+        setForm((prev) => ({ ...prev, [name]: value }));
+        setErrors((prev) => ({ ...prev, [name]: undefined }));
+    };
+
+    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const validation = validate(form);
+        setErrors(validation);
+        if (Object.keys(validation).length > 0) return;
+        window.location.href = toMailtoUrl(form);
+    };
 
     return (
         <div className="support_page">
+            <GradientWaves className="support_waves" {...waveColors} speed={0.4} fogDepth={20} grainIntensity={0.03} />
+
             <header className="support_header">
                 <div className="support_container">
                     <a href="#inicio" className="support_brand">
@@ -76,7 +232,7 @@ const SupportPage = () => {
                     </div>
                 </section>
 
-                <section id="primeros-pasos" className="support_section muted">
+                <section id="primeros-pasos" className="support_section">
                     <div className="support_container">
                         <div className="support_section_heading">
                             <span className="support_eyebrow">Guía de configuración</span>
@@ -115,7 +271,7 @@ const SupportPage = () => {
                     </div>
                 </section>
 
-                <section id="preguntas" className="support_section muted">
+                <section id="preguntas" className="support_section">
                     <div className="support_container narrow">
                         <div className="support_section_heading">
                             <span className="support_eyebrow">Preguntas frecuentes</span>
@@ -153,7 +309,7 @@ const SupportPage = () => {
                             <InputField name="name" label="Nombre" placeholder="Tu nombre" value={form.name} onChange={(e) => setField('name', e.target.value)} error={errors.name} required />
                             <InputField type="email" name="email" label="Correo" placeholder="tu@correo.com" value={form.email} onChange={(e) => setField('email', e.target.value)} error={errors.email} required />
                             <InputField name="companyName" label="Empresa (opcional)" placeholder="Nombre de tu negocio" value={form.companyName} onChange={(e) => setField('companyName', e.target.value)} />
-                            <SelectField name="topic" label="Tema" placeholder="Elige un tema" value={form.topic} onChange={(e) => setField('topic', e.target.value as typeof form.topic)} options={topicOptions} error={errors.topic} required />
+                            <SelectField name="topic" label="Tema" placeholder="Elige un tema" value={form.topic} onChange={(e) => setField('topic', e.target.value as typeof form.topic)} options={TOPIC_OPTIONS} error={errors.topic} required />
                             <TextAreaField name="message" label="Mensaje" placeholder="Cuéntanos en qué te ayudamos" rows={5} value={form.message} onChange={(e) => setField('message', e.target.value)} error={errors.message} required />
                             <Button text="Enviar mensaje" type="submit" icon={Send} size="lg" />
                             <p className="support_contact_hint">Se abrirá tu aplicación de correo con el mensaje listo para enviar.</p>

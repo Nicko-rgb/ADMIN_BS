@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Building2, CalendarDays, ChevronDown, ChevronUp, MapPin, Search } from 'lucide-react';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { useSessionStore } from '../../../shared/store/sessionStore';
-import { useTenantTree } from '../../../shared/hooks/useTenantTree';
+import { useTenantTree } from '../../../shared/store/tenantStore';
 import toast from '../../../shared/utils/toast';
 import type { ContextCompany } from '../../../shared/interfaces/session.interface';
 import type { PaginationMeta } from '../../../shared/interfaces/pagination.interface';

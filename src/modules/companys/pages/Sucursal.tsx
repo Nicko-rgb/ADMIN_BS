@@ -23,6 +23,7 @@ import StatusSwitch from '../components/StatusSwitch';
 import SpaceForm from '../components/SpaceForm';
 import usePlanUsage from '../../saas/hooks/usePlanUsage';
 import useSucursal from '../hooks/useSucursal';
+import { useEntityNavigation } from '../../../shared/hooks/useEntityNavigation';
 import type { InfoChipProps } from '../interfaces/sucursal.interface';
 import '../styles/Sucursal.css';
 import { usePageHeader } from '../../../shared/store/headerStore';
@@ -83,14 +84,10 @@ const Sucursal = () => {
     // Limpia el timer al desmontar la página.
     useEffect(() => () => { if (closeTimer.current) window.clearTimeout(closeTimer.current); }, []);
 
-    usePageHeader({
-        showCard: false,
-        breadcrumbs: [
-            { label: 'Empresas', path: '/companys' },
-            ...(sucursal?.companyName ? [{ label: sucursal.companyName, path: `/company/${sucursal.companyPublicId}` }] : []),
-            { label: sucursal?.name || 'Cargando...' },
-        ],
-    });
+    const entity = { type: 'sucursal', publicId, tenantId: sucursal?.tenantId } as const;
+    const { navigation } = useEntityNavigation(entity);
+
+    usePageHeader({ showCard: false, entity, documentTitle: sucursal?.name });
 
     if (isLoading) {
         return <LoadingScreen message="Cargando sucursal..." />;
@@ -167,7 +164,7 @@ const Sucursal = () => {
                                         <Settings size={16} /> Configuración
                                     </button>
                                 )}
-                                {can('company.view') && (
+                                {navigation?.canOpenCompany && (
                                     <button type="button" role="menuitem" className="cover_menu_item" onClick={goBack}>
                                         <BriefcaseBusiness size={16} /> Mi Empresa
                                     </button>
@@ -191,7 +188,7 @@ const Sucursal = () => {
                                     type="button"
                                     role="menuitem"
                                     className="cover_menu_item"
-                                    onClick={() => navigate('/company/sucursal/promotions')}
+                                    onClick={() => navigate(`/company/sucursal/promotions?tenant=${sucursal.tenantId}&branch=${sucursal.publicId}`)}
                                 >
                                     <Megaphone size={16} /> Promociones
                                 </button>

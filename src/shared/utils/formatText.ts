@@ -25,3 +25,20 @@ export const resolveImageUrl = (url: string | null | undefined): string => {
     const apiRoot = (import.meta.env.VITE_API_URL as string | undefined ?? '').replace(/\/api(?:\/v2)?\/?$/, '');
     return `${apiRoot}${url}`;
 };
+
+// Comisión de un tipo de pago: `3.99% + S/ 1.00` (porcentaje guardado como fracción); null si no hay comisión.
+export const formatPaymentCommission = (
+    percentage: string | null,
+    fixed: string | null,
+    currencySymbol: string | null = null,
+): string | null => {
+    const percent = percentage && Number(percentage) > 0
+        ? `${(Number(percentage) * 100).toFixed(2)}%`
+        : null;
+
+    const fixedAmount = fixed && Number(fixed) > 0
+        ? `${currencySymbol ? `${currencySymbol} ` : ''}${Number(fixed).toFixed(2)}`
+        : null;
+
+    return [percent, fixedAmount].filter(Boolean).join(' + ') || null;
+};

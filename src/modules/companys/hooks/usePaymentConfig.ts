@@ -308,6 +308,7 @@ const usePaymentConfig = (enabled = true) => {
     return {
         manualAccounts, accountsStatus, accountsError, reloadManualAccounts,
         entityPublicId,
+        tenantId,
         company,
         branches: branchNodes,
         isCompanyLoading: isMissingCompany ? false : isCompanyLoading,

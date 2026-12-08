@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { handleApiError } from '../../../shared/utils/errorHandler';
-import { trimValues } from '../../../shared/utils/trimValues';
+import { trimValues } from '../../../shared/utils/forms';
 import toast from '../../../shared/utils/toast';
 import SucursalService from '../service/sucursalService';
 import { EMPTY_SUCURSAL_FORM, SUCURSAL_REQUIRED_FIELDS, sucursalExtraRules } from '../utils/tenantForm';
 import useTenantForm from './useTenantForm';
 import type { SucursalPayload } from '../interfaces/sucursal.interface';
+import { refreshTenantTrees } from '../../../shared/store/tenantStore';
 
 // Valor del input al payload — descarta lo que no sea un número real, como un `-` suelto.
 const toNumberOrNull = (value: string): number | null => (
@@ -102,6 +103,7 @@ export const useSucursalForm = ({ companyPublicId, sucursalPublicId, onClose, on
                 : await SucursalService.register(companyPublicId, payload);
 
             toast.success(result.message);
+            refreshTenantTrees();
             onSaved();
             onClose();
         } catch (err) {

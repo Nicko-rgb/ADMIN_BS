@@ -1,4 +1,4 @@
-import type { FormErrors } from '../../../shared/utils/formErrors';
+import type { FormErrors } from '../../../shared/utils/forms';
 
 // Configuración de una sucursal (toSucursalConfigDto) — perfil operativo + redes.
 // `minPrice` viaja como string (DECIMAL de la DB); el form lo edita como input numérico.

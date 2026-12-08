@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, LinkIcon, Lock, ShieldCheck } from 'lucide-react';
-import { Button, InputField, LoadingScreen } from '../../../shared/components';
+import { Button, GradientWaves, InputField, LoadingScreen } from '../../../shared/components';
 import toast from '../../../shared/utils/toast';
 import { handleApiError } from '../../../shared/utils/errorHandler';
-import { GradientWaves } from '../components/GradientWaves';
 import { AuthService } from '../service/authService';
 import '../styles/ResetPasswordPage.css';
 

@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { handleApiError } from '../../../shared/utils/errorHandler';
-import { hasErrors, requiredErrors, type FormErrors } from '../../../shared/utils/formErrors';
-import { trimValues } from '../../../shared/utils/trimValues';
+import { hasErrors, requiredErrors, type FormErrors, trimValues } from '../../../shared/utils/forms';
 import toast from '../../../shared/utils/toast';
 import PaymentConfigService from '../service/paymentConfigService';
 import type {

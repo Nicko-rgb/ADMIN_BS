@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { handleApiError, getApiErrorStatus } from '../../../shared/utils/errorHandler';
-import { hasErrors, isValidUrl, type FormErrors } from '../../../shared/utils/formErrors';
-import { trimValues } from '../../../shared/utils/trimValues';
+import { hasErrors, isValidUrl, type FormErrors, trimValues } from '../../../shared/utils/forms';
 import toast from '../../../shared/utils/toast';
 import SucursalConfigService from '../service/sucursalConfigService';
 import type { SucursalConfigFormValues, SucursalConfigPayload } from '../interfaces/sucursalConfig.interface';
