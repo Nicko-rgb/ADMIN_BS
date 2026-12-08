@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { ArrowRight, Lock, Mail, ShieldUser } from 'lucide-react';
 import { Button, InputField } from '../../../shared/components';
 import { useDocumentTitle } from '../../../shared/store/headerStore';
@@ -87,6 +88,12 @@ const LoginPage = () => {
                     <p>Gestiona empresas, sucursales, usuarios y planes desde un solo panel.</p>
                 </section>
             </div>
+
+            <nav className="login_links">
+                <Link to="/soporte">Soporte</Link>
+                <Link to="/politicas">Políticas</Link>
+                <Link to="/privacidad">Privacidad</Link>
+            </nav>
 
             <PasswordFoget isOpen={isOpen} onClose={handlePasswordFoget} />
         </div>

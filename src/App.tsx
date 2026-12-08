@@ -4,7 +4,7 @@ import './shared/styles/global.css';
 import './shared/styles/animations.css';
 import './shared/styles/Button.css'
 
-import { Suspense } from 'react';
+import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import AuthRoutes from './modules/auth/index.routes';
@@ -21,6 +21,8 @@ import PagePrueba from './shared/pages/Prueba';
 import ContextPrueba from './shared/pages/ContextPrueba';
 import { LoadingScreen } from './shared/components';
 
+const SupportPage = lazy(() => import('./shared/pages/SupportPage'));
+
 // Router raíz: monta el router de cada módulo bajo su propio <Routes> anidado.
 function App() {
     return (
@@ -31,6 +33,7 @@ function App() {
 
                     {/* Ruta aqui de todos los modulos */}
                     <Route path="auth/*" element={<AuthRoutes />} />
+                    <Route path="soporte" element={<SupportPage />} />
 
                     {/* Área autenticada: sin sesión, ProtectedRoute manda a login */}
                     <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>{usersRoutes}</Route>

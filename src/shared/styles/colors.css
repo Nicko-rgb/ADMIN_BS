@@ -94,6 +94,10 @@
   --chart-3: #00b894;
   --chart-4: #6a4ce2;
 
+  /* WhatsApp: color de marca del botón de contacto. */
+  --whatsapp: #25D366;
+  --whatsapp-dark: #1DA851;
+
   /* Elevación difusa: las cards se separan sin bordes o sombras pesados. */
   --shadow-xs:       0 0 4px rgb(0 0 0 / 0.05), 0 0 2px 0 rgb(0 0 0 / 0.05);
   --shadow:       0 0 4px 1px rgb(0 0 0 / 0.05), 0 0 2px 0 rgb(0 0 0 / 0.03);
@@ -197,6 +201,9 @@
   --chart-2: #e76624;
   --chart-3: #00a888;
   --chart-4: #9887ef;
+
+  --whatsapp: #25D366;
+  --whatsapp-dark: #1DA851;
 
   /* =========================================
      11. SHADOWS & OVERLAY
