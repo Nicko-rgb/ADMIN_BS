@@ -73,6 +73,7 @@ export const useAppLayout = () => {
     const navigate = useNavigate();
     const clearSession = useSessionStore((state) => state.clearSession);
     const [isCollapsed, setIsCollapsed] = useState(false);
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [isDark, setIsDark] = useState<boolean>(readPersistedTheme);
 
     // Sincroniza el tema con data-theme en <html> — colors.css ya define
@@ -91,21 +92,27 @@ export const useAppLayout = () => {
     };
 
     const logout = async () => {
+        if (isLoggingOut) return;
+        setIsLoggingOut(true);
+        toast.loading('Cerrando sesión...');
         try {
-            await AuthService.logout();
+            const { message } = await AuthService.logout();
+            toast.success(message);
             clearSession();
             navigate('/auth/login');
         } catch (error) {
             if (getApiErrorStatus(error) === 401) {
+                toast.success('Sesión cerrada');
                 clearSession();
                 navigate('/auth/login');
                 return;
             }
             toast.error(`No se pudo cerrar la sesión: ${handleApiError(error)}`);
+            setIsLoggingOut(false);
         }
     };
 
     const toggleSidebar = () => setIsCollapsed((prev) => !prev);
 
-    return { logout, isCollapsed, toggleSidebar, isDark, toggleTheme };
+    return { logout, isLoggingOut, isCollapsed, toggleSidebar, isDark, toggleTheme };
 };

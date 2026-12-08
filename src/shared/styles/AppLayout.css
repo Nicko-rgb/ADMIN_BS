@@ -85,6 +85,48 @@
                 padding: .7rem .6rem;
             }
 
+            /* Esqueleto del menú: barras con brillo que recorre de izquierda a derecha. */
+            .menu_skeleton {
+                display: flex;
+                flex-direction: column;
+                gap: .2rem;
+
+                .skeleton_bar {
+                    display: block;
+                    border-radius: 4px;
+                    background: linear-gradient(90deg, var(--gray-medium) 25%, var(--gray-light) 50%, var(--gray-medium) 75%);
+                    background-size: 200% 100%;
+                    animation: menu_skeleton_shimmer 1.4s ease-in-out infinite;
+
+                    &.title {
+                        width: 40%;
+                        height: .8rem;
+                        margin: .9rem 0 .7rem;
+                    }
+
+                    &.icon {
+                        flex-shrink: 0;
+                        width: 1.6rem;
+                        height: 1.6rem;
+                    }
+
+                    &.label {
+                        height: 1rem;
+                        width: 65%;
+                    }
+                }
+
+                .skeleton_item {
+                    display: flex;
+                    align-items: center;
+                    gap: .6rem;
+                    padding: .7rem .6rem;
+
+                    &:nth-child(odd) .label { width: 50%; }
+                    &:nth-child(3n) .label { width: 75%; }
+                }
+            }
+
             .menu_group {
                 display: flex;
                 flex-direction: column;
@@ -214,8 +256,17 @@
                 font-size: 1.2rem;
                 font-weight: 600;
 
-                &:hover {
+                &:hover:not(:disabled) {
                     transform: scale(1.01);
+                }
+
+                &:disabled {
+                    opacity: .8;
+                    cursor: progress;
+                }
+
+                .logout_spinner {
+                    animation: logout_spin .8s linear infinite;
                 }
             }
         }
@@ -290,5 +341,33 @@
         .dark_mode_row {
             justify-content: center;
         }
+
+        .menu_skeleton {
+            .skeleton_bar.title,
+            .skeleton_bar.label {
+                display: none;
+            }
+
+            .skeleton_item {
+                justify-content: center;
+                height: 30px;
+                padding: 0;
+            }
+        }
+    }
+}
+
+@keyframes logout_spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes menu_skeleton_shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app_layout .sidebar .menu_skeleton .skeleton_bar {
+        animation: none;
     }
 }
