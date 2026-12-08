@@ -25,6 +25,15 @@
 
         .report_filters {
             flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+            gap: 1.2rem;
+            padding: 1.4rem 1.6rem;
+            border-radius: var(--radius-lg);
+
+            .input_group {
+                margin: 0;
+            }
         }
     }
 
@@ -43,6 +52,38 @@
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(23rem, 1fr));
             gap: 1.2rem;
+
+            .report_kpi {
+                display: flex;
+                flex-direction: column;
+                gap: .4rem;
+                padding: 1.6rem 1.8rem;
+                border-radius: var(--radius-lg);
+
+                .kpi_label {
+                    font-size: 1.25rem;
+                    font-weight: 600;
+                    color: var(--text-soft);
+                }
+
+                .kpi_value {
+                    font-size: 2.4rem;
+                    font-weight: 700;
+                    line-height: 1.2;
+                    color: var(--text);
+                }
+
+                .kpi_hint {
+                    font-size: 1.2rem;
+                    color: var(--text-muted);
+                }
+
+                &.net {
+                    box-shadow: inset 3px 0 0 var(--primary), var(--shadow);
+
+                    .kpi_value { color: var(--primary); }
+                }
+            }
         }
 
         .report_panel {
@@ -51,6 +92,148 @@
             gap: 1.4rem;
             padding: 1.8rem;
             border-radius: var(--radius-lg);
+
+            .revenue_chart {
+                width: 100%;
+                font-size: 1.2rem;
+
+                .recharts-cartesian-grid line {
+                    stroke: var(--border);
+                }
+
+                .recharts-cartesian-axis-tick-value {
+                    fill: var(--text-muted);
+                }
+
+                .legend_text {
+                    color: var(--text-soft);
+                }
+
+                .revenue_tooltip {
+                    display: flex;
+                    flex-direction: column;
+                    gap: .4rem;
+                    min-width: 22rem;
+                    padding: 1.2rem 1.4rem;
+                    border: 1px solid var(--border);
+                    border-radius: var(--radius-md);
+                    background: var(--surface);
+                    box-shadow: var(--shadow-md);
+                    color: var(--text);
+
+                    strong {
+                        font-size: 1.3rem;
+                        margin-bottom: .2rem;
+                    }
+
+                    p {
+                        display: flex;
+                        align-items: center;
+                        gap: .6rem;
+                        margin: 0;
+                        color: var(--text-soft);
+
+                        span { flex: 1; }
+                        b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+                        &.net b { color: var(--primary); }
+                    }
+
+                    .swatch {
+                        width: .9rem;
+                        height: .9rem;
+                    }
+
+                    hr {
+                        margin: .4rem 0;
+                        border: none;
+                        border-top: 1px solid var(--border);
+                    }
+                }
+            }
+
+            .plan_distribution {
+                display: flex;
+                flex-direction: column;
+                gap: 1.4rem;
+                font-size: 1.3rem;
+
+                .recharts-cartesian-axis-tick-value {
+                    fill: var(--text-soft);
+                }
+
+                .recharts-label {
+                    fill: var(--text);
+                    font-weight: 600;
+                }
+
+                .empty {
+                    color: var(--text-muted);
+                }
+
+                .billing_split {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 1rem;
+                    margin: 0;
+
+                    div {
+                        padding: 1rem 1.2rem;
+                        border-radius: var(--radius-md);
+                        background: var(--surface-muted);
+                    }
+
+                    dt {
+                        font-size: 1.2rem;
+                        color: var(--text-muted);
+                    }
+
+                    dd {
+                        margin: 0;
+                        font-size: 1.8rem;
+                        font-weight: 700;
+                        color: var(--text);
+                    }
+                }
+            }
+
+            .subscription_states {
+                display: flex;
+                flex-direction: column;
+                margin: 0;
+                padding: 0;
+                list-style: none;
+
+                li {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    padding: 1rem 0;
+                    border-bottom: 1px solid var(--border);
+
+                    &:last-child { border-bottom: none; }
+
+                    strong {
+                        font-size: 1.6rem;
+                        color: var(--text);
+                        font-variant-numeric: tabular-nums;
+                    }
+                }
+
+                .state_badge {
+                    padding: .3rem 1rem;
+                    border-radius: 999px;
+                    font-size: 1.2rem;
+                    font-weight: 600;
+                    background: var(--gray-medium);
+                    color: var(--text-soft);
+
+                    &.success { background: var(--success-light); color: var(--success); }
+                    &.info { background: var(--info-light); color: var(--info); }
+                    &.warning { background: var(--warning-light); color: var(--warning); }
+                    &.danger { background: var(--danger-light); color: var(--danger); }
+                }
+            }
         }
 
         .report_columns {
