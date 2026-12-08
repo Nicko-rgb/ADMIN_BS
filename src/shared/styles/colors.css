@@ -88,6 +88,12 @@
   --disabled-text: #A5AFBD;
   --disabled-border: #E7ECF2;
 
+  /* Series de gráficos: orden fijo, validado para daltonismo sobre --surface. */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #6a4ce2;
+
   /* Elevación difusa: las cards se separan sin bordes o sombras pesados. */
   --shadow-xs:       0 0 4px rgb(0 0 0 / 0.05), 0 0 2px 0 rgb(0 0 0 / 0.05);
   --shadow:       0 0 4px 1px rgb(0 0 0 / 0.05), 0 0 2px 0 rgb(0 0 0 / 0.03);
@@ -186,6 +192,11 @@
   --disabled-bg: #242424;
   --disabled-text: #777777;
   --disabled-border: #333333;
+
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #9887ef;
 
   /* =========================================
      11. SHADOWS & OVERLAY

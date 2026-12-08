@@ -94,7 +94,7 @@
         margin-bottom: 1.6rem;
 
         .plan_card_limit_pill,
-        .plan_card_stripe_pill {
+        .plan_card_feature_pill {
             padding: .4rem .9rem;
             border-radius: 999px;
             font-size: 1.3rem;
@@ -106,7 +106,7 @@
             color: var(--success);
         }
 
-        .plan_card_stripe_pill {
+        .plan_card_feature_pill {
             background: var(--accent-light);
             color: var(--accent);
         }

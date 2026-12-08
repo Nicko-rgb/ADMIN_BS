@@ -71,8 +71,8 @@ const PlansPage = () => {
                                 <span className="plan_card_limit_pill">{formatPlanLimit(plan.maxUsers)} Usuarios</span>
                                 <span className="plan_card_limit_pill">{formatPlanLimit(plan.maxInvoicesMonthly)} Facturas/mes</span>
                                 <span className="plan_card_limit_pill">{NOTIFICATIONS_TIER_LABELS[plan.notificationsTier] ?? plan.notificationsTier}</span>
-                                {plan.hasAdvancedReports && <span className="plan_card_stripe_pill">Reportes avanzados</span>}
-                                {plan.allowsMultiCompany && <span className="plan_card_stripe_pill">Multi empresa</span>}
+                                {plan.hasAdvancedReports && <span className="plan_card_feature_pill">Reportes avanzados</span>}
+                                {plan.allowsMultiCompany && <span className="plan_card_feature_pill">Multi empresa</span>}
                             </div>
 
                             <ul className="plan_card_features">

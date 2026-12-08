@@ -137,7 +137,6 @@ export interface UpdatePlanPayload {
     max_subsidiaries?: number | null;
     max_spaces?: number | null;
     max_users?: number | null;
-    has_stripe_connect?: boolean;
     max_invoices_monthly?: number | null;
     notifications_tier?: PlanNotificationsTier;
     has_advanced_reports?: boolean;
