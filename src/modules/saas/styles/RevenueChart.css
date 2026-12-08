@@ -1,0 +1,58 @@
+.revenue_chart {
+    width: 100%;
+    font-size: 1.2rem;
+
+    .recharts-cartesian-grid line {
+        stroke: var(--border);
+    }
+
+    .recharts-cartesian-axis-tick-value {
+        fill: var(--text-muted);
+    }
+
+    .legend_text {
+        color: var(--text-soft);
+    }
+
+    .revenue_tooltip {
+        display: flex;
+        flex-direction: column;
+        gap: .4rem;
+        min-width: 22rem;
+        padding: 1.2rem 1.4rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        box-shadow: var(--shadow-md);
+        color: var(--text);
+
+        strong {
+            font-size: 1.3rem;
+            margin-bottom: .2rem;
+        }
+
+        p {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            margin: 0;
+            color: var(--text-soft);
+
+            span { flex: 1; }
+            b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+            &.net b { color: var(--primary); }
+        }
+
+        .swatch {
+            width: .9rem;
+            height: .9rem;
+        }
+
+        hr {
+            margin: .4rem 0;
+            border: none;
+            border-top: 1px solid var(--border);
+        }
+    }
+}

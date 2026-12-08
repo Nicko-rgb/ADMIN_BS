@@ -53,7 +53,7 @@ export const handleApiError = (err: unknown): string => {
         }
 
         if (err.request) {
-            return 'No se pudo conectar con el servidor. Inténtelo más tarde.';
+            return 'No se pudo conectar con el servidor, comprueba tu conexión o inténtelo más tarde.';
         }
 
         return err.message || 'Error inesperado.';

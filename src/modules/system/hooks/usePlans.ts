@@ -15,7 +15,6 @@ const toEditForm = (plan: Plan): Required<UpdatePlanPayload> => ({
     max_subsidiaries: plan.maxSubsidiaries,
     max_spaces: plan.maxSpaces,
     max_users: plan.maxUsers,
-    has_stripe_connect: plan.hasStripeConnect,
     max_invoices_monthly: plan.maxInvoicesMonthly,
     notifications_tier: plan.notificationsTier,
     has_advanced_reports: plan.hasAdvancedReports,

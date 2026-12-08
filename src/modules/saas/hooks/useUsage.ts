@@ -57,7 +57,6 @@ export const useUsage = () => {
     const features = plan ? [
         { label: 'Multiempresa', detail: 'Varias empresas bajo una suscripción', included: plan.allowsMultiCompany },
         { label: 'Reportes avanzados', detail: 'Análisis ampliado de tu operación', included: plan.hasAdvancedReports },
-        { label: 'Stripe Connect', detail: 'Integración de pagos incluida en el plan', included: plan.hasStripeConnect },
         { label: 'Notificaciones', detail: plan.notificationsTier === 'full' ? 'Todos los canales incluidos' : 'Correo electrónico', included: true },
     ] : [];
     const additionalFeatures = Array.isArray(plan?.features)

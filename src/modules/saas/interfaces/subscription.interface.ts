@@ -22,7 +22,6 @@ export interface SubscriptionPlan {
     notificationsTier: PlanNotificationsTier;
     allowsMultiCompany: boolean;
     hasAdvancedReports: boolean;
-    hasStripeConnect: boolean;
     features: string[] | null;
 }
 

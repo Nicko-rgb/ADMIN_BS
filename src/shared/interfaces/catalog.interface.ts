@@ -88,7 +88,6 @@ export interface Plan {
     maxSubsidiaries: number | null;
     maxSpaces: number | null;
     maxUsers: number | null;
-    hasStripeConnect: boolean;
     maxInvoicesMonthly: number | null;
     notificationsTier: PlanNotificationsTier;
     hasAdvancedReports: boolean;
