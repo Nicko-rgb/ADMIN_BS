@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import PaymentConfigService from '../service/paymentConfigService';
-import ContextService from '../../../shared/service/contextService';
-import { getApiErrorStatus, handleApiError } from '../../../shared/utils/errorHandler';
+import { handleApiError } from '../../../shared/utils/errorHandler';
+import { useTenantStore, useTenantTree } from '../../../shared/store/tenantStore';
 import { useCatalogActive } from '../../../shared/hooks/useCatalogActive';
 import type { PaymentType } from '../../../shared/interfaces/catalog.interface';
-import type { ContextCompany, ContextSucursal } from '../../../shared/interfaces/session.interface';
 import type {
     ManualPaymentAccount,
     PaymentConfigBranch,
@@ -18,7 +17,7 @@ import type {
 /**
  * Estado de Configuración de pagos:
  *   1. Empresa (por `?tenant=tenantId&company=publicId` o `&branch=publicId`).
- *   2. Sus sucursales — nodos del árbol.
+ *   2. Sus sucursales — nodos del árbol compartido de `tenantStore`.
  *   3. Tipos de pago del país de la sucursal seleccionada.
  *
  * El catálogo de tipos se cachea en memoria por `countryId`: dos sucursales
@@ -36,14 +35,8 @@ const usePaymentConfig = (enabled = true) => {
 
     const { countries, loadCountries } = useCatalogActive();
 
-    const [companyNode, setCompanyNode] = useState<ContextCompany | null>(null);
-    const [branches, setBranches] = useState<ContextSucursal[]>([]);
-    const [isCompanyLoading, setIsCompanyLoading] = useState(enabled);
-    const [errorStatus, setErrorStatus] = useState<PaymentConfigErrorStatus | null>(null);
-    const [errorMessage, setErrorMessage] = useState('');
-    const [branchesStatus, setBranchesStatus] = useState<PaymentConfigStatus>(enabled ? 'loading' : 'idle');
-    const [branchesError, setBranchesError] = useState('');
-    const [reloadToken, setReloadToken] = useState(0);
+    const { companies, isLoading: isTreeLoading, error: treeError } = useTenantTree(enabled ? tenantId : null);
+    const loadTree = useTenantStore((state) => state.loadTree);
 
     const [selectedBranchPublicId, setSelectedBranchPublicId] = useState<string | null>(null);
     const [paymentTypes, setPaymentTypes] = useState<PaymentType[]>([]);
@@ -93,80 +86,17 @@ const usePaymentConfig = (enabled = true) => {
         if (enabled) void loadCountries(true);
     }, [enabled, loadCountries]);
 
-    useEffect(() => {
-        if (!enabled || !tenantId || !entityPublicId) return;
-        let active = true;
+    // `entityPublicId` puede ser una empresa o una sucursal: si es sucursal, se resuelve la empresa que la contiene.
+    const companyNode = useMemo(
+        () => companies.find((item) => item.publicId === entityPublicId)
+            ?? companies.find((item) => item.sucursales.some((branch) => branch.publicId === entityPublicId))
+            ?? null,
+        [companies, entityPublicId],
+    );
 
-        const load = async () => {
-            setIsCompanyLoading(true);
-            setErrorStatus(null);
-            setErrorMessage('');
-            setCompanyNode(null);
-            setBranches([]);
-            setBranchesStatus('loading');
-            setBranchesError('');
-            setSelectedBranchPublicId(null);
-            setPaymentTypes([]);
-            setTypesStatus('idle');
-            setTypesError('');
-            setMpConnected(false);
-            setMpStatus('idle');
-            setMpError('');
-            typesCache.current.clear();
-            typesRequestId.current += 1;
-            mpRequestId.current += 1;
-
-            // El árbol es la única fuente: empresa + sucursales en un solo request.
-            // `access` lo calcula el backend; acá se descarta lo que no está en
-            // alcance (entidad sin acceso → forbidden, sucursales sin acceso → no se listan).
-            try {
-                const tree = await ContextService.getContext(tenantId);
-                if (!active) return;
-
-                // `entityPublicId` puede ser el public_id de una empresa o de una
-                // sucursal: si es sucursal, se resuelve la empresa que la contiene.
-                const node = tree.companies.find((company) => company.publicId === entityPublicId)
-                    ?? tree.companies.find((company) => company.sucursales.some((branch) => branch.publicId === entityPublicId));
-
-                if (!node) {
-                    setErrorStatus('not_found');
-                    setErrorMessage('La empresa que buscás no existe.');
-                    setBranchesStatus('idle');
-                    return;
-                }
-
-                // Entrando por sucursal, el acceso que importa es el de esa sucursal:
-                // un rol puede tener la empresa fuera de alcance y la sucursal accesible.
-                const scopedBranch = node.sucursales.find((branch) => branch.publicId === entityPublicId) ?? null;
-                const hasAccess = scopedBranch ? scopedBranch.access : node.access;
-
-                if (!hasAccess) {
-                    setErrorStatus('forbidden');
-                    setErrorMessage(scopedBranch ? 'No tenés acceso a esta sucursal.' : 'No tenés acceso a esta empresa.');
-                    setBranchesStatus('idle');
-                    return;
-                }
-
-                setCompanyNode(node);
-                setBranches(node.sucursales);
-                setBranchesStatus('ready');
-            } catch (err) {
-                if (!active) return;
-                const message = handleApiError(err);
-                const status = getApiErrorStatus(err);
-                setErrorStatus(status === 404 ? 'not_found' : status === 403 ? 'forbidden' : 'unknown');
-                setErrorMessage(message);
-                setBranchesStatus('error');
-                setBranchesError(message);
-            } finally {
-                if (active) setIsCompanyLoading(false);
-            }
-        };
-
-        void load();
-
-        return () => { active = false; };
-    }, [enabled, tenantId, entityPublicId, reloadToken]);
+    // Entrando por sucursal, el acceso que cuenta es el de esa sucursal.
+    const scopedBranch = companyNode?.sucursales.find((branch) => branch.publicId === entityPublicId) ?? null;
+    const hasAccess = scopedBranch ? scopedBranch.access : companyNode?.access ?? false;
 
     const loadTypes = useCallback(async (countryId: number, force = false) => {
         const cached = typesCache.current.get(countryId);
@@ -244,17 +174,17 @@ const usePaymentConfig = (enabled = true) => {
     );
 
     const company = useMemo<PaymentConfigCompany | null>(() => {
-        if (!companyNode) return null;
+        if (!companyNode || !hasAccess) return null;
         const country = companyNode.countryId != null ? countryById.get(companyNode.countryId) : undefined;
         return {
             publicId: companyNode.publicId,
             name: companyNode.name,
             country: country ? { name: country.country, flagUrl: country.flagUrl } : null,
         };
-    }, [companyNode, countryById]);
+    }, [companyNode, hasAccess, countryById]);
 
     // Solo sucursales en alcance: las que el backend marca `access: false` no se listan.
-    const branchNodes = useMemo<PaymentConfigBranch[]>(() => branches
+    const branchNodes = useMemo<PaymentConfigBranch[]>(() => (hasAccess ? companyNode?.sucursales ?? [] : [])
         .filter((branch) => branch.access)
         .map((branch) => {
             const country = branch.countryId != null ? countryById.get(branch.countryId) : undefined;
@@ -268,7 +198,7 @@ const usePaymentConfig = (enabled = true) => {
                 countryFlagUrl: country?.flagUrl ?? null,
                 supportsMercadoPago: country?.isoCountry === 'PE',
             };
-        }), [branches, countryById]);
+        }), [companyNode, hasAccess, countryById]);
 
     const selectedBranch = useMemo(
         () => branchNodes.find((branch) => branch.publicId === selectedBranchPublicId) ?? null,
@@ -288,11 +218,30 @@ const usePaymentConfig = (enabled = true) => {
         void load();
     }, [enabled, selectedBranchPublicId, selectedSupportsMercadoPago, loadMercadoPagoStatus]);
 
-    // Sin `?company=` no hay nada que pedir: se resuelve como recurso inexistente
-    // sin tocar estado desde el efecto.
     const isMissingCompany = enabled && !entityPublicId;
+    const isCompanyLoading = enabled && !isMissingCompany && isTreeLoading;
 
-    const retry = useCallback(() => setReloadToken((token) => token + 1), []);
+    const errorStatus: PaymentConfigErrorStatus | null = !enabled || isCompanyLoading ? null
+        : isMissingCompany ? 'not_found'
+            : treeError && !companies.length ? 'unknown'
+                : !companyNode ? 'not_found'
+                    : !hasAccess ? 'forbidden'
+                        : null;
+
+    const errorMessage = errorStatus === 'unknown' ? treeError
+        : errorStatus === 'forbidden' ? (scopedBranch ? 'No tenés acceso a esta sucursal.' : 'No tenés acceso a esta empresa.')
+            : errorStatus === 'not_found' ? (isMissingCompany ? 'No se indicó la empresa a configurar.' : 'La empresa que buscás no existe.')
+                : '';
+
+    const branchesStatus: PaymentConfigStatus = !enabled ? 'idle'
+        : isCompanyLoading ? 'loading'
+            : errorStatus === 'unknown' ? 'error'
+                : errorStatus ? 'idle'
+                    : 'ready';
+
+    const retry = useCallback(() => {
+        if (tenantId) void loadTree(tenantId, true);
+    }, [tenantId, loadTree]);
 
     const retryTypes = useCallback(() => {
         if (selectedBranch?.countryId == null) return;
@@ -311,11 +260,11 @@ const usePaymentConfig = (enabled = true) => {
         tenantId,
         company,
         branches: branchNodes,
-        isCompanyLoading: isMissingCompany ? false : isCompanyLoading,
-        errorStatus: isMissingCompany ? 'not_found' : errorStatus,
-        errorMessage: isMissingCompany ? 'No se indicó la empresa a configurar.' : errorMessage,
-        branchesStatus: isMissingCompany ? 'idle' : branchesStatus,
-        branchesError,
+        isCompanyLoading,
+        errorStatus,
+        errorMessage,
+        branchesStatus,
+        branchesError: treeError,
         selectedBranch,
         selectBranch,
         paymentTypes,

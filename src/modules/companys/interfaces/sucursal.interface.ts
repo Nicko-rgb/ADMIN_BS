@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react';
 import type { CountryDisplay } from '../../../shared/interfaces/catalog.interface';
+import type { ContextCurrency } from '../../../shared/interfaces/session.interface';
 import type { TenantFormErrors } from '../utils/tenantForm';
 
 /**
@@ -46,6 +45,7 @@ export interface SucursalDetail {
     website: string | null;
     status: EntityStatus;
     country: SucursalCountry | null;
+    currency: ContextCurrency | null;
     ubigeo: SucursalUbigeo | null;
     createdAt: string;
 }
@@ -82,13 +82,12 @@ export interface SucursalPayload {
     website?: string | null;
 }
 
-export interface InfoChipProps {
-    icon?: LucideIcon,
-    image?: string | null,
-    value?: string | number | null,
-    title?: string,
-    className?: string,
-    href?: string | null,
-    trailingIcon?: LucideIcon,
-    children?: ReactNode,
+export type SucursalModal = 'edit' | 'config' | 'banner' | 'space';
+
+export type SocialNetwork = 'facebook' | 'instagram' | 'tiktok' | 'youtube' | 'whatsapp';
+
+export interface SucursalSocialLink {
+    key: SocialNetwork;
+    label: string;
+    href: string;
 }

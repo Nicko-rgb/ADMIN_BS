@@ -102,6 +102,28 @@
         color: var(--text);
     }
     .bh_panel_description { margin-top: .3rem; font-size: 1.2rem; color: var(--text-muted); }
+    .bh_window {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin-top: .4rem;
+        font-size: 1.2rem;
+        color: var(--text-soft);
+        svg { color: var(--primary); }
+        strong { color: var(--text); font-weight: 600; }
+    }
+    .bh_notice {
+        display: flex;
+        align-items: flex-start;
+        gap: .8rem;
+        padding: 1rem 1.2rem;
+        border-radius: var(--radius-sm);
+        background: var(--warning-light);
+        color: var(--warning);
+        font-size: 1.3rem;
+        line-height: 1.5;
+        svg { flex-shrink: 0; margin-top: .2rem; }
+    }
     .bh_panel_actions {
         display: flex;
         align-items: center;

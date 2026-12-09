@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { dateKey, formatMonthYear } from '../../../shared/utils/formatDate';
 import { useCalendarStore } from '../store/calendarStore';
+import { useTenantStore, useTenantTree } from '../../../shared/store/tenantStore';
 import { useCalendarHoursStore } from '../store/calendarHoursStore';
 import { buildCalendarSchedule, CALENDAR_WEEKDAYS } from '../utils/businessHours';
 import { useBooking } from './useBooking';
 import { positionDayBookings, visibleBookingRange } from '../utils/calendarBookings';
 import { WEEKDAYS_SHORT, buildMonthCells, buildPeriodLabel, buildVisibleDays, buildWeekDays } from '../utils/calendar';
-import type { CompanyTreeBranch, CompanyTreeCompany, CompanyTreeSpace } from '../../companys/interfaces/company.interface';
+import type { CompanyTreeBranch, CompanyTreeSpace } from '../../companys/interfaces/company.interface';
 
-const EMPTY_COMPANIES: CompanyTreeCompany[] = [];
 const EMPTY_BRANCHES: CompanyTreeBranch[] = [];
 const EMPTY_SPACES: CompanyTreeSpace[] = [];
 
@@ -22,16 +22,12 @@ const useCalendar = () => {
     const { tenantId, sucursalPublicId } = useParams<{ tenantId: string; sucursalPublicId: string }>();
     const navigate = useNavigate();
 
-    const tree = useCalendarStore((state) => state.tree);
-    const treeStatus = useCalendarStore((state) => state.treeStatus);
-    const storeTreeError = useCalendarStore((state) => state.treeError);
-    const requestedTenant = useCalendarStore((state) => state.requestedTenant);
+    const { companies: currentCompanies, isLoading: isTreeLoading, error: storeTreeError } = useTenantTree(tenantId);
+    const loadTree = useTenantStore((state) => state.loadTree);
     const branchId = useCalendarStore((state) => state.branchId);
     const spaceId = useCalendarStore((state) => state.spaceId);
     const view = useCalendarStore((state) => state.view);
     const viewDate = useCalendarStore((state) => state.viewDate);
-    const loadTree = useCalendarStore((state) => state.loadTree);
-    const setTree = useCalendarStore((state) => state.setTree);
     const storeSelectBranch = useCalendarStore((state) => state.selectBranch);
     const selectSpace = useCalendarStore((state) => state.selectSpace);
     const setView = useCalendarStore((state) => state.setView);
@@ -41,19 +37,6 @@ const useCalendar = () => {
     const goPrevMonth = useCalendarStore((state) => state.goPrevMonth);
     const goNextMonth = useCalendarStore((state) => state.goNextMonth);
     const goToday = useCalendarStore((state) => state.goToday);
-
-    const syncTree = useCallback(() => {
-        if (!tenantId || !sucursalPublicId) {
-            setTree(null, 'Sucursal no encontrada.');
-            return;
-        }
-
-        void loadTree(tenantId);
-    }, [tenantId, sucursalPublicId, loadTree, setTree]);
-
-    useEffect(() => {
-        syncTree();
-    }, [syncTree]);
 
     // La URL es la fuente de verdad de la sucursal: al entrar por un enlace,
     // volver con atrás/adelante o cambiar de sucursal, el store se alinea.
@@ -67,13 +50,8 @@ const useCalendar = () => {
 
     const retry = useCallback(() => {
         if (!tenantId) return;
-        void loadTree(tenantId, { force: true });
+        void loadTree(tenantId, true);
     }, [tenantId, loadTree]);
-
-    // Mientras la respuesta de otro tenant está en vuelo no se muestra el árbol viejo.
-    const isStaleTree = !!tenantId && requestedTenant !== tenantId;
-    const currentCompanies = isStaleTree ? EMPTY_COMPANIES : (tree?.companies ?? EMPTY_COMPANIES);
-    const isTreeLoading = treeStatus === 'idle' || treeStatus === 'loading' || isStaleTree;
 
     // El árbol trae todas las empresas del tenant; la sucursal de la URL decide
     // con cuál se trabaja y las hermanas quedan fuera de la vista.
@@ -101,10 +79,11 @@ const useCalendar = () => {
         ? 'No tienes acceso a esta sucursal.'
         : null;
     // Hay sucursal en la URL pero ninguna empresa del árbol la contiene.
-    const branchNotFoundError = !isTreeLoading && !!sucursalPublicId && !urlBranch
+    const branchNotFoundError = !isTreeLoading && !storeTreeError && !!sucursalPublicId && !urlBranch
         ? 'La sucursal no pertenece a ninguna de tus empresas.'
         : null;
-    const treeError = accessError ?? branchNotFoundError ?? storeTreeError;
+    const missingRouteError = !tenantId || !sucursalPublicId ? 'Sucursal no encontrada.' : null;
+    const treeError = missingRouteError ?? accessError ?? branchNotFoundError ?? (storeTreeError || null);
 
     // La sucursal de la URL manda; si no hay sucursal en la URL se cae a la
     // selección guardada y, por último, a la primera accesible.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import { trimValues } from '../../../shared/utils/forms';
@@ -15,12 +15,15 @@ import { COMPANY_REQUIRED_FIELDS, EMPTY_COMPANY_FORM } from '../utils/tenantForm
 import useTenantForm from './useTenantForm';
 import type { CompanyDetail, CompanySubsidiary } from '../interfaces/company.interface';
 import { refreshTenantTrees } from '../../../shared/store/tenantStore';
+import { usePageTour } from '../../../shared/hooks/usePageTour';
+import { companyTours } from '../tours';
 
 export type CompanyErrorStatus = 'not_found' | 'forbidden' | 'unknown';
 
 // El detalle y las sucursales se consultan de manera independiente.
 export const useCompany = () => {
     const { publicId } = useParams<{ publicId: string }>();
+    const navigate = useNavigate();
     const can = usePermission();
 
     const [company, setCompany] = useState<CompanyDetail | null>(null);
@@ -153,8 +156,21 @@ export const useCompany = () => {
         }
     };
 
+    const tenantQuery = `tenant=${company?.tenantId}`;
+    const goToPayments = () => navigate(`/company/payments/config?${tenantQuery}&company=${company?.publicId}`);
+    const goToSubscription = () => navigate(`/suscriptions?${tenantQuery}`);
+    const goToUsers = () => navigate(`/users?${tenantQuery}`);
+    const goToSucursal = (sucursalPublicId: string) => navigate(`/company/sucursal/${sucursalPublicId}`);
+
+    const { startTour } = usePageTour('page_company', companyTours.page_company, !isLoading && company !== null);
+
     return {
         company,
+        startTour,
+        goToPayments,
+        goToSubscription,
+        goToUsers,
+        goToSucursal,
         subsidiaries,
         branchesStatus,
         canViewUsers: can('user.view'),
@@ -166,7 +182,7 @@ export const useCompany = () => {
         errorStatus,
         errorMessage,
         retry: reload,
-        planName: planUsage?.subscription.planName,
+        planUsage,
         companyUsage,
 
         isEditCompanyOpen,

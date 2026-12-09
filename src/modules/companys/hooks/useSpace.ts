@@ -1,44 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { handleApiError, getApiErrorStatus } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
 import SpaceService from '../service/spaceService';
 import BusinessHourService from '../service/bussinesHourService';
-import type { SpaceDetail, SpaceMediaFile, SpaceTab } from '../interfaces/space.interface';
-import type { BusinessHourData } from '../interfaces/bussinesHour.interfece';
+import type { SpaceDetail, SpaceMediaFile, SpaceModal, SpaceTab } from '../interfaces/space.interface';
+import type { BusinessHourData, DaySchedule, HourDay } from '../interfaces/bussinesHour.interfece';
 import type { EntityStatus } from '../interfaces/sucursal.interface';
 
 export type SpaceErrorStatus = 'not_found' | 'forbidden' | 'unknown';
 
-const DAY_LABELS = {
-    MONDAY: 'Lunes',
-    TUESDAY: 'Martes',
-    WEDNESDAY: 'Miércoles',
-    THURSDAY: 'Jueves',
-    FRIDAY: 'Viernes',
-    SATURDAY: 'Sábado',
-    SUNDAY: 'Domingo',
-} as const;
-
-const formatTime = (time: string) => time.slice(0, 5);
-
-/** Hash de la URL de cada tab — así la pestaña sobrevive a una recarga. */
-const TAB_HASHES: Record<SpaceTab, string> = {
-    gallery: 'gallery',
-    schedule: 'hours',
-};
-
-/** Hash de la URL → tab. `null` si no corresponde a ninguna pestaña. */
-const tabFromHash = (hash: string): SpaceTab | null => {
-    const value = hash.replace(/^#/, '');
-    if (value === TAB_HASHES.gallery) return 'gallery';
-    if (value === TAB_HASHES.schedule) return 'schedule';
-    return null;
-};
+const WEEK_DAYS: HourDay[] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
 export const useSpace = () => {
     const { spacePublicId } = useParams<{ spacePublicId: string }>();
-    const location = useLocation();
     const navigate = useNavigate();
 
     const [space, setSpace] = useState<SpaceDetail | null>(null);
@@ -46,150 +21,130 @@ export const useSpace = () => {
     const [businessHours, setBusinessHours] = useState<BusinessHourData[]>([]);
 
     const [isLoading, setIsLoading] = useState(true);
-    const [mLoading, setMLoading] = useState(false);
-    const [hLoading, setHLoading] = useState(false);
-
+    const [mLoading, setMLoading] = useState(true);
+    const [hLoading, setHLoading] = useState(true);
     const [errorStatus, setErrorStatus] = useState<SpaceErrorStatus | null>(null);
     const [errorMessage, setErrorMessage] = useState('');
-    const [reloadToken, setReloadToken] = useState(0);
 
-    // El hash de la URL es la fuente de verdad del tab: recargar o compartir el
-    // link mantiene abierta la misma pestaña.
-    const hashTab = tabFromHash(location.hash);
-    const activeTab: SpaceTab = hashTab ?? 'gallery';
-    const [isPanelModalOpen, setIsPanelModalOpen] = useState(false);
+    const [spaceToken, setSpaceToken] = useState(0);
+    const [mediaToken, setMediaToken] = useState(0);
+    const [hoursToken, setHoursToken] = useState(0);
+
+    const [activeTab, setActiveTab] = useState<SpaceTab>('schedule');
+    const [activeModal, setActiveModal] = useState<SpaceModal | null>(null);
+    const [mediaToView, setMediaToView] = useState<SpaceMediaFile | null>(null);
     const [mediaToDelete, setMediaToDelete] = useState<SpaceMediaFile | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
     const [isTogglingStatus, setIsTogglingStatus] = useState(false);
 
-    const [mediaLoaded, setMediaLoaded] = useState(false);
-    const [hoursLoaded, setHoursLoaded] = useState(false);
-
-    const reload = useCallback(() => {
-        setReloadToken((token) => token + 1);
-    }, []);
-
-    const fetchSpace = useCallback(async () => {
-        if (!spacePublicId) { setIsLoading(false); return; }
-
-        setIsLoading(true);
-        setErrorStatus(null);
-        setErrorMessage('');
-
-        try {
-            const data = await SpaceService.spaceById(spacePublicId);
-            setSpace(data.data);
-            toast.success(data.message)
-        } catch (err) {
-            const status = getApiErrorStatus(err);
-            setErrorStatus( status === 404 ? 'not_found' : status === 403 ? 'forbidden' : 'unknown', );
-            setErrorMessage(handleApiError(err));
-        } finally {
-            setIsLoading(false);
-        }
-    }, [spacePublicId]);
-
-    const reloadMedia = useCallback(async () => {
-        if (!spacePublicId) return;
-
-        setMLoading(true);
-
-        try {
-            const response = await SpaceService.getMedia(spacePublicId);
-            setMedia(response);
-            setMediaLoaded(true);
-        } catch (err) {
-            setMedia([]);
-            setMediaLoaded(false);
-            toast.error(handleApiError(err));
-        } finally {
-            setMLoading(false);
-        }
-    }, [spacePublicId]);
-
-    const reloadHours = useCallback(async () => {
-        if (!spacePublicId) return;
-
-        setHLoading(true);
-
-        try {
-            const hours = await BusinessHourService.list(spacePublicId);
-            setBusinessHours(hours);
-            setHoursLoaded(true);
-        } catch (err) {
-            setBusinessHours([]);
-            setHoursLoaded(false);
-            toast.error(handleApiError(err));
-        } finally {
-            setHLoading(false);
-        }
-    }, [spacePublicId]);
-
     useEffect(() => {
+        if (!spacePublicId) return;
+        let active = true;
+
+        const fetchSpace = async () => {
+            setIsLoading(true);
+            setErrorStatus(null);
+            try {
+                const { data } = await SpaceService.spaceById(spacePublicId);
+                if (active) setSpace(data);
+            } catch (err) {
+                if (!active) return;
+                const status = getApiErrorStatus(err);
+                setErrorStatus(status === 404 ? 'not_found' : status === 403 ? 'forbidden' : 'unknown');
+                setErrorMessage(handleApiError(err));
+            } finally {
+                if (active) setIsLoading(false);
+            }
+        };
+
         fetchSpace();
-    }, [fetchSpace, reloadToken]);
+        return () => { active = false; };
+    }, [spacePublicId, spaceToken]);
 
     useEffect(() => {
-        if (activeTab !== 'gallery' || mediaLoaded) return;
+        if (!spacePublicId) return;
+        let active = true;
+
+        const fetchMedia = async () => {
+            setMLoading(true);
+            try {
+                const data = await SpaceService.getMedia(spacePublicId);
+                if (active) setMedia(data);
+            } catch (err) {
+                if (active) toast.error(handleApiError(err));
+            } finally {
+                if (active) setMLoading(false);
+            }
+        };
+
+        fetchMedia();
+        return () => { active = false; };
+    }, [spacePublicId, mediaToken]);
+
+    useEffect(() => {
+        if (!spacePublicId) return;
+        let active = true;
+
+        const fetchHours = async () => {
+            setHLoading(true);
+            try {
+                const data = await BusinessHourService.list(spacePublicId);
+                if (active) setBusinessHours(data);
+            } catch (err) {
+                if (active) toast.error(handleApiError(err));
+            } finally {
+                if (active) setHLoading(false);
+            }
+        };
+
+        fetchHours();
+        return () => { active = false; };
+    }, [spacePublicId, hoursToken]);
+
+    const retry = () => setSpaceToken((token) => token + 1);
+    const reloadMedia = () => setMediaToken((token) => token + 1);
+    const reloadHours = () => setHoursToken((token) => token + 1);
+
+    const handleTabChange = (tab: string) => setActiveTab(tab as SpaceTab);
+    const openModal = (modal: SpaceModal) => setActiveModal(modal);
+    const closeModal = () => setActiveModal(null);
+
+    const viewMedia = (file: SpaceMediaFile) => setMediaToView(file);
+
+    // Cierra el visor o el registro de multimedia, el que esté abierto.
+    const closeMediaModal = () => {
+        setMediaToView(null);
+        closeModal();
+    };
+
+    const handleMediaChanged = () => {
         reloadMedia();
-    }, [activeTab, mediaLoaded, reloadMedia, reloadToken]);
+        closeMediaModal();
+    };
 
-    useEffect(() => {
-        if (activeTab !== 'schedule' || hoursLoaded) return;
-        reloadHours();
-    }, [activeTab, hoursLoaded, reloadHours, reloadToken]);
+    const askDeleteMedia = (file: SpaceMediaFile) => setMediaToDelete(file);
+    const cancelDeleteMedia = () => setMediaToDelete(null);
 
-    // Sin hash válido se escribe el tab por defecto, para que la URL siempre
-    // refleje la pestaña visible.
-    useEffect(() => {
-        if (hashTab) return;
-        navigate({ hash: TAB_HASHES.gallery }, { replace: true });
-    }, [hashTab, navigate]);
-
-    const handleTabChange = useCallback((tab: SpaceTab) => {
-        if (tab === activeTab) return;
-        // `replace` evita llenar el historial: el "Volver" sigue yendo a la
-        // página anterior en vez de deshacer cada cambio de pestaña.
-        navigate({ hash: TAB_HASHES[tab] }, { replace: true });
-    }, [activeTab, navigate]);
-
-    const openPanelModal = useCallback(() => {
-        setIsPanelModalOpen(true);
-    }, []);
-
-    const closePanelModal = useCallback(() => {
-        setIsPanelModalOpen(false);
-    }, []);
-
-    const handleDeleteMedia = useCallback(async () => {
+    const handleDeleteMedia = async () => {
         if (!mediaToDelete || !spacePublicId || isDeleting) return;
-
         setIsDeleting(true);
-
         try {
-            const response = await SpaceService
-                .removeMedia(spacePublicId)(mediaToDelete.publicId);
-
-            toast.success(response.message);
+            const { message } = await SpaceService.removeMedia(spacePublicId)(mediaToDelete.publicId);
+            toast.success(message);
             setMediaToDelete(null);
-            setMediaLoaded(false);
-            await reloadMedia();
+            reloadMedia();
         } catch (err) {
             toast.error(handleApiError(err));
         } finally {
             setIsDeleting(false);
         }
-    }, [mediaToDelete, spacePublicId, isDeleting, reloadMedia]);
+    };
 
-    const handleToggleStatus = useCallback(async (status: EntityStatus) => {
+    const handleToggleStatus = async (status: EntityStatus) => {
         if (!spacePublicId || isTogglingStatus) return;
-
         setIsTogglingStatus(true);
-
         try {
-            const { data, message } = await SpaceService
-                .toggleStatus(spacePublicId)(status);
-
+            const { data, message } = await SpaceService.toggleStatus(spacePublicId)(status);
             toast.success(message);
             setSpace(data);
         } catch (err) {
@@ -197,41 +152,34 @@ export const useSpace = () => {
         } finally {
             setIsTogglingStatus(false);
         }
-    }, [spacePublicId, isTogglingStatus]);
+    };
+
+    const goBack = () => navigate(-1);
+    const goToSucursal = () => navigate(`/company/sucursal/${space?.parent?.sucursalPublicId}`);
+
+    const weekSchedule: DaySchedule[] = WEEK_DAYS.map((day) => {
+        const hours = businessHours.filter((hour) => hour.dayOfWeek === day);
+        return { day, hours, isClosed: hours.length > 0 && hours.every((hour) => hour.isClosed) };
+    });
+
+    const openPrices = businessHours.filter((hour) => !hour.isClosed).map((hour) => Number(hour.price));
+
+    const bookingSummary = {
+        minPrice: openPrices.length > 0 ? Math.min(...openPrices) : null,
+        openDays: weekSchedule.filter(({ hours }) => hours.some((hour) => !hour.isClosed)).length,
+        today: weekSchedule[(new Date().getDay() + 6) % 7],
+    };
 
     return {
-        spacePublicId,
-        space,
-        media,
-        businessHours,
-
-        isLoading,
-        mLoading,
-        hLoading,
-
-        errorStatus,
-        errorMessage,
-        retry: reload,
-
-        reloadMedia,
-        reloadHours,
-
-        dayLabels: DAY_LABELS,
-        formatTime,
-
-        activeTab,
-        handleTabChange,
-        isPanelModalOpen,
-        openPanelModal,
-        closePanelModal,
-
-        mediaToDelete,
-        setMediaToDelete,
-        isDeleting,
-        handleDeleteMedia,
-
-        isTogglingStatus,
-        handleToggleStatus,
+        spacePublicId, space, media, isLoading, mLoading, hLoading, errorStatus, errorMessage, retry,
+        weekSchedule, bookingSummary, businessHours, reloadHours,
+        activeTab, handleTabChange, activeModal, openModal, closeModal,
+        mediaToView, viewMedia, closeMediaModal, handleMediaChanged,
+        uploadMedia: spacePublicId ? SpaceService.uploadMedia(spacePublicId) : undefined,
+        removeMedia: spacePublicId ? SpaceService.removeMedia(spacePublicId) : undefined,
+        mediaToDelete, askDeleteMedia, cancelDeleteMedia, isDeleting, handleDeleteMedia,
+        isTogglingStatus, handleToggleStatus,
+        goBack, goToSucursal
     };
 };
 

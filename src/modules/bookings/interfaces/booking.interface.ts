@@ -1,4 +1,4 @@
-import type { CompanyBranchTree, CompanyTreeCompany } from '../../companys/interfaces/company.interface';
+import type { CompanyTreeCompany } from '../../companys/interfaces/company.interface';
 import type { BusinessHourData, HourDay } from '../../companys/interfaces/bussinesHour.interfece';
 import type { BookingData } from './createBooking.interface';
 
@@ -33,16 +33,8 @@ export interface BookingCalendarMonthCell extends BookingCalendarDay {
 /* ── Estado de los stores ─────────────────────────────────────────────────── */
 
 export type CalendarLoadStatus = 'idle' | 'loading' | 'ready' | 'error';
-export type CalendarTreeStatus = CalendarLoadStatus;
 
 export interface CalendarStoreState {
-    /** Árbol del tenant (todas las empresas, hermanas incluidas) que contiene la sucursal activa. */
-    tree: CompanyBranchTree | null;
-    treeStatus: CalendarTreeStatus;
-    treeError: string | null;
-    /** Último tenant solicitado, para descartar respuestas viejas. */
-    requestedTenant: string | null;
-
     /** Selección explícita del usuario; null = usar la primera sucursal disponible. */
     branchId: string | null;
     spaceId: string | null;
@@ -50,8 +42,6 @@ export interface CalendarStoreState {
     view: BookingCalendarView;
     viewDate: Date;
 
-    loadTree: (tenantId: string, options?: { force?: boolean }) => Promise<void>;
-    setTree: (tree: CompanyBranchTree | null, error?: string | null) => void;
     selectBranch: (publicId: string) => void;
     selectSpace: (publicId: string) => void;
     setView: (view: BookingCalendarView) => void;

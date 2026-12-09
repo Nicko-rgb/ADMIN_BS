@@ -1,388 +1,526 @@
-/* Página de detalle de espacio deportivo — hero con info, galería multimedia y horarios.
-   Anidado bajo .page, contenido centrado con max-width 1280px. Escala: html está en 62.5% (1rem = 10px). */
-
 .space_page {
     display: flex;
     flex-direction: column;
     gap: 2rem;
-    padding-bottom: 3rem;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-bottom: 10rem;
 
-    main {
-        margin: 0 auto;
-        max-width: 1280px;
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        gap: 2rem;
+    .play_icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        padding: .8rem;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
     }
 
-    /* ── Portada / Imagen Principal ───────────────────────────────────────────── */
-    .space_hero {
-        position: relative;
-        border-radius: 1.2rem;
-        padding: 1.5rem;
-        overflow: hidden;
-        min-height: 260px;
+    /* ── Encabezado ───────────────────────────────────────── */
+    .space_header {
         display: flex;
-        justify-content: space-between;
-        align-items: end;
+        align-items: center;
+        gap: 1.4rem;
+        padding: 2rem 2.4rem;
 
         .btn_back {
-            position: absolute;
-            top: 15px;
-            z-index: 100;
-            width: 40px;
-            height: 33px;
-            border-radius: 5px;
+            width: 3.4rem;
+            height: 3.4rem;
+            flex-shrink: 0;
             border: none;
-        }
+            border-radius: var(--radius-md);
+            background: var(--secondary);
+            color: var(--secondary-text);
+            cursor: pointer;
 
-        .cover_placeholder {
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.14), transparent 45%),
-                repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 14px),
-                linear-gradient(120deg, var(--primary-dark) 0%, var(--primary) 100%);
-        }
-
-        .cover_overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.15) 32%, transparent 40%);
-        }
-
-        .cover_identity {
-            color: var(--text-white);
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            z-index: 10;
-
-            .cover_avatar {
-                width: 65px;
-                height: 65px;
-                border-radius: 1rem;
-                font-size: 2.8rem;
-                font-weight: 700;
-            }
-
-            .cover_text {
-                gap: 5px;
-                font-size: 2.6rem;
-                text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+            &:hover {
+                background: var(--secondary-dark);
             }
         }
 
-        .cover_actions {
-            display: flex;
-            gap: 1rem;
-            z-index: 10;
-        }
-    }
-
-    /* ── Tarjeta de información en chips ──────────────────────────────────────── */
-    .space_details_card {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-
-        .row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 2rem;
+        .avatar {
+            width: 5.6rem;
+            height: 5.6rem;
+            flex-shrink: 0;
+            border-radius: var(--radius-lg);
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 2.4rem;
+            font-weight: 700;
         }
 
-        .overview_group {
+        .identity {
+            flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            flex: 1;
-            text-wrap: nowrap;
+            gap: .2rem;
 
-            .group_label {
+            .kicker {
                 display: inline-flex;
                 align-items: center;
                 gap: .5rem;
-                font-size: 1.25rem;
-                font-weight: 700;
-                color: var(--text-muted);
-                text-transform: uppercase;
-                letter-spacing: .5px;
-
-                svg {
-                    color: var(--primary);
-                }
+                color: var(--primary);
+                font-size: 1.2rem;
+                font-weight: 600;
             }
 
-            .chips_row {
-                display: flex;
-                align-items: center;
-                flex-wrap: wrap;
-                gap: .7rem;
+            .name {
+                overflow: hidden;
+                color: var(--text);
+                font-size: clamp(2rem, 2.2vw, 2.6rem);
+                line-height: 1.2;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
 
-                .info_chip {
-                    display: inline-flex;
+        .status_switch {
+            flex-shrink: 0;
+            background: var(--secondary);
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+
+            /* Menú de acciones: se abre con hover o foco */
+            .context_menu {
+                position: relative;
+
+                .menu_trigger {
+                    width: 3.4rem;
+                    height: 3.4rem;
+                    display: flex;
                     align-items: center;
-                    gap: .6rem;
-                    padding: .5rem 1rem;
-                    border-radius: 20px;
-                    font-size: 1.35rem;
-                    font-weight: 600;
-                    background: var(--color-bg);
+                    justify-content: center;
+                    border: none;
+                    border-radius: var(--radius-md);
+                    background: var(--secondary);
+                    color: var(--secondary-text);
+                    cursor: pointer;
+                    transition: background .2s ease;
+
+                    &:hover,
+                    &:focus-visible {
+                        background: var(--secondary-dark);
+                    }
+                }
+
+                .menu_list {
+                    position: absolute;
+                    top: calc(100% + .6rem);
+                    right: 0;
+                    z-index: 120;
+                    min-width: 20rem;
+                    display: flex;
+                    flex-direction: column;
+                    padding: .5rem;
                     border: 1px solid var(--border);
-                    color: var(--text);
+                    border-radius: var(--radius-lg);
+                    background: var(--surface);
+                    box-shadow: var(--shadow-md);
+                    opacity: 0;
+                    visibility: hidden;
+                    transform: translateY(-.4rem);
+                    transition: opacity .18s ease, transform .18s ease, visibility .18s;
 
-                    svg {
-                        color: var(--primary);
-                        flex-shrink: 0;
+                    /* Puente sobre el hueco entre disparador y menú */
+                    &::before {
+                        content: '';
+                        position: absolute;
+                        top: -.6rem;
+                        left: 0;
+                        right: 0;
+                        height: .6rem;
                     }
 
-                    &.highlight {
-                        background: var(--primary-light);
-                        border-color: transparent;
-                        color: var(--primary);
-                    }
-
-                    &.muted {
-                        color: var(--text-muted);
+                    .menu_item {
+                        justify-content: start;
+                        gap: .8rem;
+                        width: 100%;
+                        padding: .8rem 1rem;
+                        border: none;
+                        border-radius: var(--radius-md);
+                        background: transparent;
+                        color: var(--text);
+                        font-size: 1.35rem;
+                        font-weight: 500;
 
                         svg {
-                            color: var(--text-muted);
+                            flex-shrink: 0;
+                            color: var(--primary);
                         }
+
+                        &:hover,
+                        &:focus-visible {
+                            background: var(--primary-light);
+                            color: var(--primary);
+                        }
+                    }
+                }
+
+                &:hover .menu_list,
+                &:focus-within .menu_list {
+                    opacity: 1;
+                    visibility: visible;
+                    transform: translateY(0);
+                }
+            }
+        }
+    }
+
+    /* ── Bloques ──────────────────────────────────────────── */
+    .space_header,
+    .space_features,
+    .space_tabs,
+    .space_booking {
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow);
+    }
+
+    .space_features,
+    .space_tabs,
+    .space_booking {
+        display: flex;
+        flex-direction: column;
+        gap: 1.8rem;
+        padding: 2rem;
+    }
+
+    .block_header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+
+        .block_icon {
+            width: 3.6rem;
+            height: 3.6rem;
+            flex-shrink: 0;
+            border-radius: var(--radius-md);
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .heading {
+            flex: 1;
+            min-width: 0;
+
+            h2 {
+                color: var(--text);
+                font-size: 1.6rem;
+                line-height: 1.2;
+            }
+
+            p {
+                color: var(--text-muted);
+                font-size: 1.2rem;
+            }
+        }
+    }
+
+    .label {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        font-weight: 500;
+    }
+
+    .slot {
+        display: inline-flex;
+        align-items: center;
+        gap: .8rem;
+        padding: .5rem 1rem;
+        border-radius: var(--radius-md);
+        background: var(--primary-light);
+        color: var(--primary);
+        font-family: var(--font-tertiary);
+        font-size: 1.3rem;
+        font-weight: 500;
+
+        strong {
+            color: var(--text);
+            font-family: inherit;
+            font-weight: 600;
+        }
+    }
+
+    .day_note {
+        color: var(--text-muted);
+        font-family: var(--font-tertiary);
+        font-size: 1.3rem;
+        font-style: italic;
+
+        &.closed {
+            color: var(--danger);
+            font-style: normal;
+            font-weight: 500;
+        }
+    }
+
+    /* ── Columnas ─────────────────────────────────────────── */
+    .space_body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 38rem);
+        align-items: start;
+        gap: 2rem;
+
+        .main_column,
+        .side_column {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            min-width: 0;
+        }
+
+        .side_column {
+            position: sticky;
+            top: 2rem;
+        }
+    }
+
+    .space_features {
+        .info_chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .8rem;
+
+            .info_chip {
+                display: inline-flex;
+                flex-direction: column;
+                gap: .3rem;
+                max-width: 100%;
+                padding: .8rem 1.2rem;
+                border-radius: var(--radius-md);
+                background: var(--secondary);
+                color: var(--secondary-text);
+
+                .chip_label {
+                    color: var(--text-muted);
+                    font-size: 1.2rem;
+                    font-weight: 500;
+                }
+
+                .chip_value {
+                    display: flex;
+                    align-items: center;
+                    gap: .6rem;
+                    min-width: 0;
+                    font-family: var(--font-tertiary);
+                    font-size: 1.3rem;
+                    font-weight: 500;
+
+                    svg {
+                        flex-shrink: 0;
+                        color: var(--primary);
+                    }
+
+                    span {
+                        min-width: 0;
+                        font-family: inherit;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
                     }
                 }
             }
         }
     }
 
-    /* ── Sección de Galería Multimedia o Horarios de Operación ────────────────────────────────────────────── */
-    .section_tab_view {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-
-        .tab_section_header {
+    .space_tabs {
+        .tabs_head {
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: space-between;
-            padding-bottom: .8rem;
+            gap: 1rem;
             border-bottom: 1px solid var(--border);
 
-            .title_group {
-                display: flex;
-                align-items: center;
-                gap: .8rem;
-                color: var(--primary);
-
-                h3 {
-                    margin: 0;
-                    font-size: 1.6rem;
-                    font-weight: 600;
-                    color: var(--text);
-                }
+            .tabs_bar {
+                border-bottom: none;
             }
 
-            .media_count {
-                font-size: 1.3rem;
-                color: var(--text-soft);
-                background: var(--color-bg);
-                padding: 0.3rem 0.8rem;
-                border-radius: 20px;
+            > button {
+                margin-bottom: .6rem;
             }
         }
 
-        /* ── Grilla de archivos de la galería ───────────────────────────────── */
+        .week_list {
+            display: flex;
+            flex-direction: column;
+            list-style: none;
+
+            li {
+                display: flex;
+                align-items: center;
+                gap: 1.6rem;
+                padding: 1rem 1.2rem;
+                border-bottom: 1px solid var(--border);
+
+                &:last-child {
+                    border-bottom: none;
+                }
+
+                &.today {
+                    border-radius: var(--radius-md);
+                    background: var(--primary-light);
+
+                    .day {
+                        color: var(--primary);
+                    }
+                }
+
+                .day {
+                    width: 9rem;
+                    flex-shrink: 0;
+                    color: var(--text);
+                    font-size: 1.4rem;
+                    font-weight: 600;
+                }
+
+                .slots {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: .6rem;
+                }
+            }
+        }
+
         .media_grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
             gap: 1.2rem;
 
             .media_item {
                 position: relative;
-                border: 1px solid var(--border);
-                border-radius: 12px;
                 overflow: hidden;
-                background: var(--color-bg);
+                border-radius: var(--radius-md);
+                background: var(--surface-muted);
 
-                /* Preview clickeable — abre el visor del archivo en modo lectura */
-                .media_item_preview {
-                    width: 100%;
-                    border: none;
+                .media_preview {
                     position: relative;
-
-                    .play_icon {
-                        position: absolute;
-                        border-radius: 50%;
-                        padding: 1rem;
-                        z-index: 10;
-                    }
+                    display: block;
+                    width: 100%;
+                    padding: 0;
+                    border: none;
+                    cursor: pointer;
 
                     img,
                     video {
+                        display: block;
                         width: 100%;
-                        aspect-ratio: 16 / 9;
+                        aspect-ratio: 4 / 3;
                         object-fit: cover;
-                        transition: var(--transition);
+                        transition: transform .3s ease;
+                    }
 
-                        &:hover {
-                            transform: scale(1.03);
-                        }
+                    &:hover img,
+                    &:hover video {
+                        transform: scale(1.03);
                     }
                 }
 
-                /* Botón de eliminar — aparece al hover sobre la imagen */
-                .media_item_delete {
+                /* Botón de eliminar: visible al pasar sobre la imagen */
+                .media_delete {
                     position: absolute;
                     top: .8rem;
                     right: .8rem;
-                    width: 32px;
-                    height: 32px;
+                    width: 3rem;
+                    height: 3rem;
+                    border: none;
                     border-radius: 50%;
-                    background: rgba(0, 0, 0, .6);
+                    background: var(--overlay);
                     color: var(--text-white);
                     backdrop-filter: blur(4px);
-                    border: none;
+                    cursor: pointer;
                     opacity: 0;
+                    transition: opacity .2s ease, background .2s ease;
 
                     &:hover {
                         background: var(--danger);
                     }
                 }
 
-                &:hover .media_item_delete {
+                &:hover .media_delete,
+                .media_delete:focus-visible {
                     opacity: 1;
                 }
 
                 figcaption {
                     padding: .8rem 1rem;
-                    font-size: 1.2rem;
-                    color: var(--text-soft);
-                    border-top: 1px solid var(--border);
-                    white-space: nowrap;
                     overflow: hidden;
-                    text-overflow: ellipsis;
-                }
-            }
-        }
-
-        /* ── Listado de horarios ───────────────────────────────────────────── */
-        .schedule_box {
-            width: 100%;
-            overflow-x: auto;
-            border: 1px solid var(--border);
-
-            .schedule_table {
-                width: 100%;
-                border-collapse: collapse;
-                text-align: left;
-
-                th {
-                    padding: 10px;
-                    background: var(--color-bg);
-                    color: var(--primary);
-                    font-size: 12px;
-                    font-weight: 600;
-                    text-transform: uppercase;
-                    letter-spacing: 0.04em;
-                    white-space: nowrap;
-                }
-
-                td {
-                    padding: 10px;
-                    border-top: 1px solid var(--border);
-                    font-size: 1.4rem;
-                }
-
-                .schedule_day {
-                    width: 30%;
-                    color: var(--text);
-                    border-right: var(--border) solid 1px;
-                    font-weight: 600;
-                    vertical-align: middle;
-                    white-space: nowrap;
-                }
-
-                .schedule_time {
                     color: var(--text-soft);
-                    font-variant-numeric: tabular-nums;
-                    white-space: nowrap;
-                    font-weight: 500;
-                }
-
-                .schedule_price {
-                    display: inline-flex;
-                    align-items: center;
-                    padding: 5px 9px;
-                    border-radius: 6px;
-                    background: var(--success-light);
-                    color: var(--success);
-                    font-size: 13px;
-                    font-weight: 600;
-                    white-space: nowrap;
-                }
-
-                .schedule_status {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 6px;
-                    padding: 5px 9px;
-                    border-radius: 20px;
+                    font-family: var(--font-tertiary);
                     font-size: 1.2rem;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+            }
+        }
+    }
+
+    .space_booking {
+        .booking_stats {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+
+            .stat {
+                display: flex;
+                flex-direction: column;
+                gap: .4rem;
+                min-width: 0;
+                padding: 1.2rem 1.4rem;
+                border-radius: var(--radius-md);
+                background: var(--color-bg);
+
+                strong {
+                    overflow: hidden;
+                    color: var(--text);
+                    font-family: var(--font-tertiary);
+                    font-size: 1.6rem;
                     font-weight: 600;
-
-                    &::before {
-                        content: '';
-                        width: 8px;
-                        height: 8px;
-                        flex-shrink: 0;
-                        border-radius: 50%;
-                    }
-
-                    &.open {
-                        color: var(--success);
-                        background: var(--success-light);
-
-                        &::before {
-                            background: var(--success);
-                        }
-                    }
-
-                    &.closed {
-                        color: var(--text-soft);
-                        background: var(--gray-medium);
-
-                        &::before {
-                            background: #94a3b8;
-                        }
-                    }
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
                 }
             }
         }
 
+        .today {
+            display: flex;
+            flex-direction: column;
+            gap: .8rem;
+            padding-top: 1.6rem;
+            border-top: 1px solid var(--border);
+
+            .slots {
+                display: flex;
+                flex-wrap: wrap;
+                gap: .6rem;
+            }
+        }
+    }
+
+    @media (max-width: 960px) {
+        .space_body {
+            grid-template-columns: minmax(0, 1fr);
+
+            .side_column {
+                position: static;
+            }
+        }
     }
 
     @media (max-width: 640px) {
-        .space_hero {
-            .cover {
-                .cover_content {
-                    flex-direction: column;
-                    align-items: flex-start;
-                }
+        .space_header {
+            flex-wrap: wrap;
 
-                .cover_avatar {
-                    width: 5.6rem;
-                    height: 5.6rem;
-                }
-
-                .cover_text {
-                    font-size: 2.2rem;
-                }
+            .actions {
+                width: 100%;
             }
-        }
-
-        .gallery_grid {
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
         }
     }
 }

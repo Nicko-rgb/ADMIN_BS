@@ -1,13 +1,12 @@
 import {
-    Crown, Settings, Pencil, Store, Plus, Users, MapPin, Globe, Gift,
-    Phone, FileText, Mail, Calendar, Building2, UserCircle, CardSim, RefreshCw,
+    Crown, Settings, Pencil, Store, Plus, Users, MapPin, Globe, Gift, Phone, FileText, Mail, CalendarDays,
+    Building2, UserCircle, CardSim, RefreshCw, Smartphone, EllipsisVertical, CreditCard, Bell, ChartColumn, CircleHelp,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { Button, LoadingScreen, NotFoundScreen, ForbiddenScreen, EmptyScreen } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { PlanUsageBar } from '../../saas/components/PlanUsageBar';
 import { formatPhone } from '../../../shared/utils/formatText';
-import { formatDateText } from '../../../shared/utils/formatDate';
+import { formatDate } from '../../../shared/utils/formatDate';
 import { DOCUMENT_TYPE_LABELS } from '../../../shared/utils/userConstants';
 import CompanyEdit from '../components/CompanyEdit';
 import SucursalForm from '../components/SucursalForm';
@@ -22,14 +21,13 @@ const SUCURSAL_STATUS_CLASSNAMES = { ACTIVE: 'active', INACTIVE: 'inactive', MAI
 
 const Company = () => {
     const {
-        company, subsidiaries, branchesStatus, canViewUsers, canViewSubscription, canSyncPayment, isSyncingPayment, syncPayment, isLoading, errorStatus, errorMessage, retry, planName, companyUsage,
-        isEditCompanyOpen, openEditCompany, closeEditCompany, isSavingCompany,
-        handleSubmitCompanyEdit, companyEditProps,
-        openRegisterSucursal,
-        isRegisterSucursalOpen, closeRegisterSucursal,
+        company, subsidiaries, branchesStatus, planUsage, companyUsage, startTour,
+        isLoading, errorStatus, errorMessage, retry,
+        canViewUsers, canViewSubscription, canSyncPayment, isSyncingPayment, syncPayment,
+        goToPayments, goToSubscription, goToUsers, goToSucursal,
+        isEditCompanyOpen, openEditCompany, closeEditCompany, isSavingCompany, handleSubmitCompanyEdit, companyEditProps,
+        isRegisterSucursalOpen, openRegisterSucursal, closeRegisterSucursal,
     } = useCompany();
-
-    const navigate = useNavigate();
 
     usePageHeader({
         showCard: false,
@@ -58,167 +56,228 @@ const Company = () => {
     }
 
     const { owner } = company;
+    const ownerName = owner ? `${owner.firstName ?? ''} ${owner.lastName ?? ''}`.trim() || '—' : null;
     const isPrimary = companyUsage?.isPrimary ?? false;
+    const subscription = planUsage?.subscription;
+    const planFeatures = planUsage?.features;
 
     return (
         <div className="company_page">
-            {/* ── Hero / Banner unificado ──────────────────────────── */}
-            <div className="banner">
-                <div className="kicker"><Building2 size={15} /> PERFIL DE EMPRESA</div>
-                <div className="hero_main">
-                    <div className="avatar center">{company.name.charAt(0).toUpperCase()}</div>
-                    <div className="hero_content">
-                        <h1 className="name_company">{company.name}</h1>
-                        <div className="badges">
-                            <span className={`status_badge ${ENABLED_CLASSNAMES[company.isEnabled!]}`}>
-                                {ENABLED_LABELS[company.isEnabled!]}
-                            </span>
-                            <span className="plan"><Gift size={15} />Plan {planName ?? '-'}</span>
-                            <span className={`${isPrimary ? 'primary' : 'secondary'}`}>{isPrimary ? 'Empresa Primaria' : 'Empresa Sucundaria'} </span>
+            <section className="company_hero card">
+                <div className="avatar center">{company.name.charAt(0).toUpperCase()}</div>
+                <div className="identity">
+                    <span className="kicker"><Building2 size={14} /> Perfil de empresa</span>
+                    <h1 className="name">{company.name}</h1>
+                    <div className="badges">
+                        {company.isEnabled && (
+                            <span className={`status_badge ${ENABLED_CLASSNAMES[company.isEnabled]}`}>{ENABLED_LABELS[company.isEnabled]}</span>
+                        )}
+                        <span className="badge plan"><Gift size={14} /> Plan {subscription?.planName ?? '—'}</span>
+                        <span className={`badge ${isPrimary ? 'primary' : 'secondary'}`}>{isPrimary ? 'Empresa primaria' : 'Empresa secundaria'}</span>
+                    </div>
+                </div>
+                <div className="actions">
+                    <button type="button" className="tour_trigger" data-tour="company-tour" aria-label="Ver guía de la página" title="Ver guía de la página" onClick={startTour}>
+                        <CircleHelp size={18} />
+                    </button>
+                    <Button text="Editar" icon={Pencil} onClick={openEditCompany} data-tour="company-edit" />
+                    <div className="context_menu" data-tour="company-menu">
+                        <button type="button" className="menu_trigger" aria-haspopup="menu" aria-label="Más acciones" title="Más acciones">
+                            <EllipsisVertical size={18} />
+                        </button>
+                        <div className="menu_list" role="menu" aria-label="Acciones de la empresa">
+                            <button type="button" role="menuitem" className="menu_item" onClick={goToPayments}>
+                                <CreditCard size={16} /> Configurar pagos
+                            </button>
+                            {canSyncPayment && (
+                                <button type="button" role="menuitem" className="menu_item" onClick={syncPayment} disabled={isSyncingPayment}>
+                                    <RefreshCw size={16} /> {isSyncingPayment ? 'Sincronizando...' : 'Sincronizar pago'}
+                                </button>
+                            )}
+                            {canViewUsers && (
+                                <button type="button" role="menuitem" className="menu_item" onClick={goToUsers}>
+                                    <Users size={16} /> Usuarios
+                                </button>
+                            )}
                         </div>
                     </div>
-                    <div className="actions">
-                        <Button
-                            text="Editar"
-                            icon={Pencil}
-                            onClick={openEditCompany}
-                        />
-                        <Button
-                            text="Configurar Pagos"
-                            icon={Settings}
-                            color="secondary"
-                            onClick={() => navigate(`/company/payments/config?tenant=${company.tenantId}&company=${company.publicId}`)}
-                        />
-                        {canSyncPayment && (
-                            <Button
-                                text="Sincronizar pago"
-                                icon={RefreshCw}
-                                color="secondary"
-                                loading={isSyncingPayment}
-                                onClick={syncPayment}
-                            />
+                </div>
+            </section>
+
+            <div className="company_body">
+                <div className="main_column">
+                    <section className="company_info card" data-tour="company-info">
+                        <header className="block_header">
+                            <span className="block_icon center"><Building2 size={18} /></span>
+                            <div className="heading">
+                                <h2>Información</h2>
+                                <p>Datos fiscales y de contacto de la empresa.</p>
+                            </div>
+                        </header>
+                        <div className="info_chips">
+                            <span className="info_chip">
+                                <span className="chip_label">RUC / Documento</span>
+                                <span className="chip_value"><CardSim size={16} /><span>{company.document}</span></span>
+                            </span>
+                            <span className="info_chip">
+                                <span className="chip_label">Dirección</span>
+                                <span className="chip_value"><MapPin size={16} /><span>{company.address || '—'}</span></span>
+                            </span>
+                            <span className="info_chip">
+                                <span className="chip_label">Ubicación</span>
+                                <span className="chip_value">
+                                    {company.country?.flagUrl && <img src={company.country.flagUrl} alt="" />}
+                                    <span>{[company.country?.name, company.ubigeo?.formatted].filter(Boolean).join(' · ')}</span>
+                                </span>
+                            </span>
+                            <span className="info_chip">
+                                <span className="chip_label">Celular</span>
+                                <span className="chip_value"><Smartphone size={16} /><span>{formatPhone(company.country?.phoneCode, company.phoneCell)}</span></span>
+                            </span>
+                            {company.phone && (
+                                <span className="info_chip">
+                                    <span className="chip_label">Teléfono fijo</span>
+                                    <span className="chip_value"><Phone size={16} /><span>{company.phone}</span></span>
+                                </span>
+                            )}
+                            <span className="info_chip">
+                                <span className="chip_label">Registrada</span>
+                                <span className="chip_value"><CalendarDays size={16} /><span>{formatDate(company.createdAt)}</span></span>
+                            </span>
+                        </div>
+                    </section>
+
+                    <section className="company_branches card" data-tour="company-branches">
+                        <header className="block_header">
+                            <span className="block_icon center"><Store size={18} /></span>
+                            <div className="heading">
+                                <h2>Sucursales</h2>
+                                <p>Sedes de la empresa y sus ubicaciones.</p>
+                            </div>
+                            <div className="controls">
+                                <PlanUsageBar value={companyUsage?.subsidiaries} label="Sucursales" />
+                                <Button text="Sucursal" icon={Plus} onClick={openRegisterSucursal} data-tour="company-branch-add" />
+                            </div>
+                        </header>
+                        {branchesStatus === 'loading' ? (
+                            <LoadingScreen message="Sucursales..." size="sm" />
+                        ) : subsidiaries.length > 0 ? (
+                            <div className="branches_grid">
+                                {subsidiaries.map((subsidiary) => (
+                                    <article className="branch_card card" key={subsidiary.publicId}>
+                                        <div className="card_head">
+                                            <div className="avatar center">{subsidiary.name.charAt(0).toUpperCase()}</div>
+                                            <h3 className="name" title={subsidiary.name}>{subsidiary.name}</h3>
+                                            {subsidiary.status && (
+                                                <span className={`status_badge ${SUCURSAL_STATUS_CLASSNAMES[subsidiary.status]}`}>{SUCURSAL_STATUS_LABELS[subsidiary.status]}</span>
+                                            )}
+                                        </div>
+                                        <div className="card_info">
+                                            <p title={subsidiary.address}><MapPin size={16} /><span>{subsidiary.address}</span></p>
+                                            <p title={subsidiary.ubigeo ?? undefined}><Globe size={16} /><span>{subsidiary.ubigeo ?? '—'}</span></p>
+                                        </div>
+                                        <Button text="Administrar" icon={Settings} color="secondary" size="lg" onClick={() => goToSucursal(subsidiary.publicId)} />
+                                    </article>
+                                ))}
+                            </div>
+                        ) : (
+                            <EmptyScreen message="Aún no tienes sucursales registradas" icon={Store} size="sm" />
+                        )}
+                    </section>
+                </div>
+
+                <aside className="side_column">
+                    <section className="company_owner card">
+                        <header className="block_header">
+                            <span className="block_icon center"><UserCircle size={18} /></span>
+                            <div className="heading">
+                                <h2>Dueño</h2>
+                                <p>Titular de la empresa.</p>
+                            </div>
+                        </header>
+                        {owner ? (
+                            <>
+                                <div className="owner_identity">
+                                    <div className="avatar center">{ownerName?.charAt(0).toUpperCase()}</div>
+                                    <strong title={ownerName ?? undefined}>{ownerName}</strong>
+                                </div>
+                                <div className="info_chips stacked">
+                                    <span className="info_chip">
+                                        <span className="chip_label">Documento</span>
+                                        <span className="chip_value">
+                                            <FileText size={16} />
+                                            <span>{owner.documentType ? `${DOCUMENT_TYPE_LABELS[owner.documentType]} ` : ''}{owner.documentNumber ?? '—'}</span>
+                                        </span>
+                                    </span>
+                                    <span className="info_chip">
+                                        <span className="chip_label">Teléfono</span>
+                                        <span className="chip_value"><Smartphone size={16} /><span>{formatPhone(owner.country?.phoneCode, owner.phone)}</span></span>
+                                    </span>
+                                    <span className="info_chip">
+                                        <span className="chip_label">Correo</span>
+                                        <span className="chip_value"><Mail size={16} /><span>{owner.email ?? '—'}</span></span>
+                                    </span>
+                                    <span className="info_chip">
+                                        <span className="chip_label">País</span>
+                                        <span className="chip_value">
+                                            {owner.country?.flagUrl && <img src={owner.country.flagUrl} alt="" />}
+                                            <span>{owner.country?.name ?? '—'}</span>
+                                        </span>
+                                    </span>
+                                </div>
+                            </>
+                        ) : (
+                            <p className="empty_hint">Sin dueño asignado.</p>
+                        )}
+                    </section>
+
+                    <section className="company_plan card" data-tour="company-plan">
+                        <header className="block_header">
+                            <span className="block_icon center"><Gift size={18} /></span>
+                            <div className="heading">
+                                <h2>Plan</h2>
+                                <p>Suscripción y consumo.</p>
+                            </div>
+                        </header>
+                        <div className="plan_stats">
+                            <div className="stat">
+                                <span className="label">Plan actual</span>
+                                <strong>{subscription?.planName ?? '—'}</strong>
+                            </div>
+                            <div className="stat">
+                                <span className="label">Vigencia</span>
+                                <strong className={subscription?.isEffective ? 'effective' : 'expired'}>
+                                    {subscription ? (subscription.isEffective ? 'Vigente' : 'No vigente') : '—'}
+                                </strong>
+                            </div>
+                        </div>
+                        <div className="plan_usage">
+                            <PlanUsageBar value={planUsage?.companies} label="Empresas" />
+                            <PlanUsageBar value={companyUsage?.subsidiaries} label="Sucursales" />
+                            <PlanUsageBar value={companyUsage?.users} label="Usuarios" />
+                        </div>
+                        {planFeatures && (
+                            <ul className="plan_features">
+                                <li>
+                                    <Bell size={16} />
+                                    <span>Notificaciones</span>
+                                    <strong>{planFeatures.notificationsTier === 'full' ? 'Todos los canales' : 'Solo email'}</strong>
+                                </li>
+                                <li>
+                                    <ChartColumn size={16} />
+                                    <span>Reportes avanzados</span>
+                                    <strong className={planFeatures.advancedReports ? 'included' : 'excluded'}>
+                                        {planFeatures.advancedReports ? 'Incluido' : 'No incluido'}
+                                    </strong>
+                                </li>
+                            </ul>
                         )}
                         {canViewSubscription && (
-                            <Button
-                                text="Ver suscripción"
-                                icon={Crown}
-                                color="secondary"
-                                onClick={() => navigate(`/suscriptions?tenant=${company.tenantId}`)}
-                            />
+                            <Button text="Ver suscripción" icon={Crown} color="secondary" onClick={goToSubscription} />
                         )}
-                        {canViewUsers && (
-                            <Button
-                                text="Usuarios"
-                                icon={Users}
-                                color="secondary"
-                                onClick={() => navigate(`/users?tenant=${company.tenantId}`)}
-                            />
-                        )}
-                    </div>
-                </div>
-
-                {/* Metadatos de la empresa */}
-                <div className="hero_meta">
-                    <div className="meta_item card" title="Fecha de registro">
-                        <h4><CardSim size={18} />RUC/DOCUMENTO</h4>
-                        <span>{company.document}</span>
-                    </div>
-                    <div className="meta_item card" title="Dirección">
-                        <h4><MapPin size={18} />Dirección</h4>
-                        <span>{company.address || '—'}</span>
-                    </div>
-
-                    <div className="meta_item card" title={company.ubigeo?.formatted}>
-                        <h4><Globe size={18} />Ubicación</h4>
-                        <span>
-                            <img src={company.country?.flagUrl} alt={company.country?.name} />
-                            <span>{company.country?.name} · {company.ubigeo?.formatted}</span>
-                        </span>
-                    </div>
-
-                    <div className="meta_item card" title="Teléfonos">
-                        <h4><Phone size={18} />teléfonos</h4>
-                        <span>{formatPhone(company.country?.phoneCode, company.phoneCell)} - Fijo: {company.phone}</span>
-                    </div>
-
-                    <div className="meta_item card" title="Fecha de registro">
-                        <h4><Calendar size={18} />Registro</h4>
-                        <span>{formatDateText(company.createdAt)}</span>
-                    </div>
-                </div>
-
-                {/* Sección compacta del dueño en chips */}
-                <div className="hero_owner">
-                    <h3 className="owner_label"><UserCircle size={16} />DUEÑO:</h3>
-                    {owner ? (
-                        <div className="owner_chips">
-                            <span className="owner_chip name_chip">
-                                <strong>{`${owner.firstName ?? ''} ${owner.lastName ?? ''}`.trim() || '—'}</strong>
-                            </span>
-                            <span className="owner_chip" title="Documento de identidad">
-                                <FileText size={14} />
-                                <span>{owner.documentType ? `${DOCUMENT_TYPE_LABELS[owner.documentType]} ` : ''}{owner.documentNumber}</span>
-                            </span>
-                            <span className="owner_chip" title="Teléfono">
-                                <Phone size={14} />
-                                <span>{formatPhone(owner.country?.phoneCode, owner.phone)}</span>
-                            </span>
-                            <span className="owner_chip" title="Correo">
-                                <Mail size={14} />
-                                <span>{owner.email}</span>
-                            </span>
-                            <span className="owner_chip" title="País del dueño">
-                                <img src={owner.country?.flagUrl} alt={owner.country?.name} className="owner_country" />
-                                <span>{owner.country?.name}</span>
-                            </span>
-                        </div>
-                    ) : (
-                        <span className="owner_empty">Sin dueño asignado</span>
-                    )}
-                </div>
+                    </section>
+                </aside>
             </div>
-
-            {/* ── Sección de Sucursales ────────────────────────────── */}
-            <section className="section_company">
-                <header className="header">
-                    <span className="icon center"><Store size={19} /></span>
-                    <div className="heading"><h2>Sucursales</h2><p>Gestiona las sedes y sus ubicaciones.</p></div>
-                    <div className="controls">
-                        <PlanUsageBar value={companyUsage?.subsidiaries} label="Sucursales" />
-                        <Button text="Sucursal" icon={Plus} onClick={openRegisterSucursal} />
-                    </div>
-                </header>
-                {branchesStatus === 'loading' ?
-                    <LoadingScreen message='Sucursales...' size='sm' />
-                    : subsidiaries.length > 0 ? (
-                        <div className="subsidiaries_grid">
-                            {subsidiaries.map((subsidiary) => (
-                                <article className="subsidiary_card card" key={subsidiary.publicId}>
-                                    <div className="header">
-                                        <div className="avatar center">{subsidiary.name.charAt(0).toUpperCase()}</div>
-                                        <h3 className="name">{subsidiary.name}</h3>
-                                    </div>
-                                    <div><span className={`status_badge ${SUCURSAL_STATUS_CLASSNAMES[subsidiary.status!]}`}>{SUCURSAL_STATUS_LABELS[subsidiary.status!]}</span></div>
-                                    <div className="info">
-                                        <p><MapPin size={18} /><span>{subsidiary.address}</span></p>
-                                        <p><Globe size={18} /><span>{subsidiary.ubigeo}</span></p>
-                                    </div>
-                                    <div className="card_actions">
-                                        <Button
-                                            text="Administrar"
-                                            icon={Settings}
-                                            color="secondary"
-                                            size='lg'
-                                            onClick={() => navigate(`/company/sucursal/${subsidiary.publicId}`)}
-                                        />
-                                    </div>
-                                </article>
-                            ))}
-                        </div>
-                    ) : (
-                        <EmptyScreen message='Aún no tienes sucursales registradas' icon={Store} size='sm' />
-                    )}
-            </section>
 
             <CompanyEdit
                 isOpen={isEditCompanyOpen}
@@ -228,7 +287,7 @@ const Company = () => {
                 fields={companyEditProps}
             />
 
-            { isRegisterSucursalOpen && (
+            {isRegisterSucursalOpen && (
                 <SucursalForm
                     companyPublicId={company.publicId}
                     sucursalPublicId={null}

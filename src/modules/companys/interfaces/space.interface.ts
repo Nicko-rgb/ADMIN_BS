@@ -1,8 +1,7 @@
 // Formulario de alta/edición de espacio deportivo — espeja space.schema.ts del backend
 // (mismos nombres snake_case que espera el endpoint).
-import type { LucideIcon } from 'lucide-react';
 import type { EntityStatus } from './sucursal.interface';
-import type { ReactNode } from 'react';
+import type { ContextCurrency } from '../../../shared/interfaces/session.interface';
 
 export interface SpaceFormValues {
     name: string;
@@ -35,6 +34,12 @@ export interface SpaceListItem {
     publicId: string;
     name: string;
     sport: string | null;
+    categoryName: string | null;
+    surfaceName: string | null;
+    capacity: number | null;
+    dimensions: string | null;
+    minimumBookingMinutes: number;
+    maximumBookingMinutes: number;
     status: EntityStatus;
 }
 
@@ -48,6 +53,12 @@ export interface SpaceDetail {
         companyName: string | null;
         companyPublicId: string | null;
     } | null;
+    /** Apertura y cierre de la sucursal ('HH:mm'); null sin configuración. */
+    configSucursal: {
+        openTime: string | null;
+        closeTime: string | null;
+    } | null;
+    currency: ContextCurrency | null;
     name: string;
     sport: string | null;
     sportTypeId: number;
@@ -76,16 +87,6 @@ export interface SpaceMediaFile {
     medibleType: string;
 }
 
-export type SpaceTab = 'gallery' | 'schedule';
+export type SpaceModal = 'edit' | 'upload' | 'hours';
 
-export interface InfoChipProps {
-    icon?: LucideIcon,
-    value?: string | number | null,
-    className?: string,
-}
-
-export interface GroupChipsProps {
-    title: string,
-    icon: LucideIcon,
-    children: ReactNode
-}
+export type SpaceTab = 'schedule' | 'gallery';
