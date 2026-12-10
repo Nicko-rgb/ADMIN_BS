@@ -21,13 +21,8 @@ interface SucursalConfigFormProps {
 const OPERATIVO_FIELDS: (keyof SucursalConfigFormValues)[] = ['opening_time', 'closing_time', 'min_price', 'features'];
 
 /**
- * Modal de configuración operativa de la sucursal — registro si todavía no tiene,
- * edición si ya existe (misma llamada PUT upsert). Horarios obligatorios, resto
- * opcional; `features` como texto separado por comas, igual que se guarda en DB.
- * Se monta únicamente mientras está abierto (ver Sucursal.tsx).
- *
- * El estado de la sucursal NO se edita acá: se cambia con el StatusSwitch de la
- * página (PATCH /sucursals/:publicId/status).
+ * Modal de configuración de la sucursal (PUT upsert): registro si no tiene, edición si ya existe.
+ * Todo opcional; apertura y cierre van juntos. El tab activo llega por props desde el hash.
  */
 export const SucursalConfigForm = ({ onClose, sucursalPublicId, onSaved, activeTab, onTabChange }: SucursalConfigFormProps) => {
     const {
@@ -57,10 +52,10 @@ export const SucursalConfigForm = ({ onClose, sucursalPublicId, onSaved, activeT
 
                     {activeTab === 'operativo' && (
                         <div className="anim_content_in">
-                            <FormSection title="Horarios" icon={Clock}>
+                            <FormSection title="Horarios (necesarios para publicar)" icon={Clock}>
                                 <FormRow>
-                                    <InputField name="opening_time" label="Apertura" type="time" value={form.opening_time} onChange={(e) => setField('opening_time')(e.target.value)} required error={errors.opening_time} />
-                                    <InputField name="closing_time" label="Cierre (00:00 = fin del día)" type="time" value={form.closing_time} onChange={(e) => setField('closing_time')(e.target.value)} required error={errors.closing_time} />
+                                    <InputField name="opening_time" label="Apertura" type="time" value={form.opening_time} onChange={(e) => setField('opening_time')(e.target.value)} error={errors.opening_time} />
+                                    <InputField name="closing_time" label="Cierre (00:00 = fin del día)" type="time" value={form.closing_time} onChange={(e) => setField('closing_time')(e.target.value)} error={errors.closing_time} />
                                 </FormRow>
                             </FormSection>
 

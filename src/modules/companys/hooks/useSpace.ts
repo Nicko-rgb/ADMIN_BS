@@ -173,7 +173,7 @@ export const useSpace = () => {
         today: weekSchedule[(new Date().getDay() + 6) % 7],
     };
 
-    usePageTour('page_space', spaceTours.page_space, !isLoading && space !== null);
+    usePageTour('page_space', spaceTours.page_space, !isLoading && space !== null && !activeModal);
 
     return {
         spacePublicId, space, media, isLoading, mLoading, hLoading, errorStatus, errorMessage, retry,

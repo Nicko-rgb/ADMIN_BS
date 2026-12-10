@@ -176,7 +176,7 @@ export const useSucursal = () => {
     const coordinates = sucursal?.latitude && sucursal?.longitude ? `${sucursal.latitude}, ${sucursal.longitude}` : null;
     const mapsUrl = coordinates ? `https://www.google.com/maps?q=${sucursal?.latitude},${sucursal?.longitude}` : null;
 
-    usePageTour('page_sucursal', sucursalTours.page_sucursal, !isLoading && sucursal !== null);
+    usePageTour('page_sucursal', sucursalTours.page_sucursal, !isLoading && sucursal !== null && !activeModal);
 
     return {
         publicId, entity, sucursal, config, banner, spaces, isLoading, errorStatus, errorMessage,

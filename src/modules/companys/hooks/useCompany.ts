@@ -164,7 +164,7 @@ export const useCompany = () => {
     const goToUsers = () => navigate(`/users?${tenantQuery}`);
     const goToSucursal = (sucursalPublicId: string) => navigate(`/company/sucursal/${sucursalPublicId}`);
 
-    usePageTour('page_company', companyTours.page_company, !isLoading && company !== null && branchesStatus !== 'loading');
+    usePageTour('page_company', companyTours.page_company, !isLoading && company !== null && branchesStatus !== 'loading' && !activeModal && !isEditCompanyOpen);
 
     return {
         company,
