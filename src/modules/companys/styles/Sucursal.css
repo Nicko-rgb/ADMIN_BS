@@ -30,11 +30,74 @@
         }
 
         /* Menú de acciones: se abre con hover o foco */
-        .cover_menu {
+        .cover_tools {
             position: absolute;
             top: 15px;
             right: 15px;
             z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+        }
+
+        .publish_status {
+            display: inline-flex;
+            align-items: center;
+            gap: .7rem;
+            height: 32px;
+            padding: 0 1rem 0 1.2rem;
+            border: none;
+            border-radius: 5px;
+            color: var(--text-white);
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+
+            &.published {
+                background-color: var(--success);
+
+                &:hover {
+                    background-color: var(--success-dark);
+                }
+            }
+
+            &.unpublished {
+                background-color: var(--danger);
+
+                &:hover {
+                    background-color: var(--danger-dark);
+                }
+
+                .status_dot::after {
+                    content: '';
+                    position: absolute;
+                    inset: 0;
+                    border: 2px solid var(--text-white);
+                    border-radius: inherit;
+                    animation: ping-ring 1.6s cubic-bezier(0, 0, .2, 1) infinite;
+                }
+            }
+
+            .status_dot {
+                position: relative;
+                width: .8rem;
+                height: .8rem;
+                border-radius: 50%;
+                background-color: var(--text-white);
+            }
+
+            .status_chevron {
+                transition: transform .2s ease;
+            }
+
+            &.is_open .status_chevron {
+                transform: rotate(180deg);
+            }
+        }
+
+        .cover_menu {
+            position: relative;
 
             .cover_menu_trigger {
                 width: 32px;

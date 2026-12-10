@@ -26,7 +26,7 @@ export const useTenantStore = create<TenantState>((set, get) => ({
         const current = pending.get(tenantId);
         if (current) return current;
 
-        const request = ContextService.getContext(tenantId)
+        const request = ContextService.getContextTenant(tenantId)
             .then((tree) => set((state) => ({ trees: { ...state.trees, [tenantId]: { tree, error: '' } } })))
             .catch((err: unknown) => {
                 const error = handleApiError(err);

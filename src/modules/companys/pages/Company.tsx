@@ -1,6 +1,6 @@
 import {
     Crown, Settings, Pencil, Store, Plus, Users, MapPin, Globe, Gift, Phone, FileText, Mail, CalendarDays,
-    Building2, UserCircle, CardSim, RefreshCw, Smartphone, EllipsisVertical, CreditCard, Bell, ChartColumn, CircleHelp,
+    Building2, UserCircle, CardSim, RefreshCw, Smartphone, EllipsisVertical, CreditCard, Bell, ChartColumn,
 } from 'lucide-react';
 import { Button, LoadingScreen, NotFoundScreen, ForbiddenScreen, EmptyScreen } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
@@ -21,7 +21,7 @@ const SUCURSAL_STATUS_CLASSNAMES = { ACTIVE: 'active', INACTIVE: 'inactive', MAI
 
 const Company = () => {
     const {
-        company, subsidiaries, branchesStatus, planUsage, companyUsage, startTour,
+        company, subsidiaries, branchesStatus, planUsage, companyUsage,
         isLoading, errorStatus, errorMessage, retry,
         canViewUsers, canViewSubscription, canSyncPayment, isSyncingPayment, syncPayment,
         goToPayments, goToSubscription, goToUsers, goToSucursal,
@@ -77,9 +77,6 @@ const Company = () => {
                     </div>
                 </div>
                 <div className="actions">
-                    <button type="button" className="tour_trigger" data-tour="company-tour" aria-label="Ver guía de la página" title="Ver guía de la página" onClick={startTour}>
-                        <CircleHelp size={18} />
-                    </button>
                     <Button text="Editar" icon={Pencil} onClick={openEditCompany} data-tour="company-edit" />
                     <div className="context_menu" data-tour="company-menu">
                         <button type="button" className="menu_trigger" aria-haspopup="menu" aria-label="Más acciones" title="Más acciones">
@@ -147,7 +144,7 @@ const Company = () => {
                         </div>
                     </section>
 
-                    <section className="company_branches card" data-tour="company-branches">
+                    <section className="company_branches card">
                         <header className="block_header">
                             <span className="block_icon center"><Store size={18} /></span>
                             <div className="heading">
@@ -163,8 +160,8 @@ const Company = () => {
                             <LoadingScreen message="Sucursales..." size="sm" />
                         ) : subsidiaries.length > 0 ? (
                             <div className="branches_grid">
-                                {subsidiaries.map((subsidiary) => (
-                                    <article className="branch_card card" key={subsidiary.publicId}>
+                                {subsidiaries.map((subsidiary, index) => (
+                                    <article className="branch_card card" key={subsidiary.publicId} data-tour={index === 0 ? 'company-branch-card' : undefined}>
                                         <div className="card_head">
                                             <div className="avatar center">{subsidiary.name.charAt(0).toUpperCase()}</div>
                                             <h3 className="name" title={subsidiary.name}>{subsidiary.name}</h3>
@@ -286,6 +283,7 @@ const Company = () => {
                 isSaving={isSavingCompany}
                 fields={companyEditProps}
             />
+
 
             {isRegisterSucursalOpen && (
                 <SucursalForm

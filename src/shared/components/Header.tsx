@@ -1,9 +1,7 @@
-import { Bell, BookOpen, ChevronDown, ChevronRight, House, Store, User } from 'lucide-react';
+import { Bell, ChevronDown, ChevronRight, CircleHelp, House, Store, User } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { useHeaderStore } from '../store/headerStore';
-import { useSessionStore } from '../store/sessionStore';
-import { useEntityNavigation } from '../hooks/useEntityNavigation';
+import { useHeader } from '../hooks/useHeader';
 import { useSelectField } from '../hooks/useSelectField';
 import type { HeaderSwitcherProps } from '../interfaces/header.interface';
 
@@ -53,9 +51,9 @@ const HeaderSwitcher = ({ value, options, onChange }: HeaderSwitcherProps) => {
 };
 
 const Header = () => {
-    const config = useHeaderStore((state) => state.config);
-    const user = useSessionStore((state) => state.user);
-    const { navigation, switchSucursal } = useEntityNavigation(config.entity);
+    const {
+        config, user, navigation, switchSucursal, tour, replayTour,
+    } = useHeader();
 
     if (config.visible === false) return null;
 
@@ -91,13 +89,23 @@ const Header = () => {
                     <div className='btn_icons'>
                         {!config.showCard && switcher}
                         {!config.showCard && config.extra}
-                        <button
+                        {tour.activeKey && (
+                            <button
+                                className="icon_button"
+                                data-tooltip="Guía de la página"
+                                data-tour="page-tour"
+                                onClick={replayTour}
+                            >
+                                <CircleHelp size={17} strokeWidth={1.9} />
+                            </button>
+                        )}
+                        {/* <button
                             className="icon_button context_app"
                             data-tooltip="Documentación y pruebas"
                             onClick={() => window.location.href = '/context-app'}
                         >
                             <BookOpen size={17} strokeWidth={1.9} />
-                        </button>
+                        </button> */}
 
                         {config.showNotification && (
                             <button

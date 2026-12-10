@@ -50,3 +50,6 @@ export interface SucursalConfigPayload {
     min_price?: number | null;
     features?: string | null;
 }
+
+// Tabs del modal de configuración; viven en el hash (`#sucursal-config-redes`).
+export type SucursalConfigTab = 'operativo' | 'redes';

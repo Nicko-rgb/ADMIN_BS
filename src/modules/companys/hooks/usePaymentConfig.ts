@@ -229,8 +229,8 @@ const usePaymentConfig = (enabled = true) => {
                         : null;
 
     const errorMessage = errorStatus === 'unknown' ? treeError
-        : errorStatus === 'forbidden' ? (scopedBranch ? 'No tenés acceso a esta sucursal.' : 'No tenés acceso a esta empresa.')
-            : errorStatus === 'not_found' ? (isMissingCompany ? 'No se indicó la empresa a configurar.' : 'La empresa que buscás no existe.')
+        : errorStatus === 'forbidden' ? (scopedBranch ? 'No tienes acceso a esta sucursal.' : 'No tienes acceso a esta empresa.')
+            : errorStatus === 'not_found' ? (isMissingCompany ? 'No se indicó la empresa a configurar.' : 'La empresa que buscas no existe.')
                 : '';
 
     const branchesStatus: PaymentConfigStatus = !enabled ? 'idle'

@@ -50,3 +50,32 @@ export interface HeaderConfig {
     showNotification?: boolean;
     onNotificationClick?: () => void;
 }
+
+export type PageTourSide = 'top' | 'right' | 'bottom' | 'left';
+
+export interface PageTourStep {
+    /** Valor del atributo `data-tour` del elemento a resaltar; sin `target` el paso se muestra centrado. */
+    target?: string;
+    title: string;
+    description: string;
+    side?: PageTourSide;
+}
+
+// Pasos del tour por `page_key` de cada página de un módulo.
+export type PageTourMap = Record<string, PageTourStep[]>;
+
+// Estado del tour de una página para el usuario logueado.
+export interface PageTourStatus {
+    pageKey: string;
+    completed: boolean;
+}
+
+export interface HeaderTourState {
+    /** `page_key` del tour de la página montada; el header muestra su botón mientras exista. */
+    activeKey: string | null;
+    /** Estado por `page_key` según el backend; sin entrada todavía no se consultó. */
+    completed: Record<string, boolean>;
+    /** `page_key` que el usuario pidió repetir desde el header. */
+    replayKey: string | null;
+}
+

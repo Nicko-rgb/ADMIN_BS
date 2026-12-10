@@ -20,6 +20,8 @@ interface StatusSwitchProps {
     onChange: (status: EntityStatus) => void;
     /** Bloquea la interacción. */
     disabled?: boolean;
+    /** Valor de `data-tour` para señalarlo en el tour de la página. */
+    tourTarget?: string;
 }
 
 /**
@@ -30,7 +32,7 @@ interface StatusSwitchProps {
  * Se usa igual en sucursal y espacio: el valor es el status crudo del backend
  * (`ACTIVE` | `MAINTENANCE` | `INACTIVE`).
  */
-export const StatusSwitch = ({ value, onChange, disabled = false }: StatusSwitchProps) => {
+export const StatusSwitch = ({ value, onChange, disabled = false, tourTarget }: StatusSwitchProps) => {
     const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
     const selectedIndex = Math.max(0, OPTIONS.findIndex((option) => option.value === value));
 
@@ -58,7 +60,7 @@ export const StatusSwitch = ({ value, onChange, disabled = false }: StatusSwitch
     };
 
     return (
-        <div className="status_switch" role='radiogroup'>
+        <div className="status_switch" role='radiogroup' data-tour={tourTarget}>
             {/* Control deslizante — se posiciona con el índice del estado. */}
             <span className={`status_switch_thumb is_${value.toLowerCase()}`} style={{ transform: `translateX(${selectedIndex * 100}%)` }} />
 

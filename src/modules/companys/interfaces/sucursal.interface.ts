@@ -1,6 +1,7 @@
 import type { CountryDisplay } from '../../../shared/interfaces/catalog.interface';
 import type { ContextCurrency } from '../../../shared/interfaces/session.interface';
 import type { TenantFormErrors } from '../utils/tenantForm';
+import type { SucursalConfigTab } from './sucursalConfig.interface';
 
 /**
  * Estado de las entidades operativas — sucursal y espacio deportivo comparten el
@@ -82,7 +83,7 @@ export interface SucursalPayload {
     website?: string | null;
 }
 
-export type SucursalModal = 'edit' | 'config' | 'banner' | 'space';
+export type SucursalModal = 'sucursal-edit' | `sucursal-config-${SucursalConfigTab}` | 'sucursal-banner' | 'space-register';
 
 export type SocialNetwork = 'facebook' | 'instagram' | 'tiktok' | 'youtube' | 'whatsapp';
 
@@ -90,4 +91,14 @@ export interface SucursalSocialLink {
     key: SocialNetwork;
     label: string;
     href: string;
+}
+
+// Respuesta de GET /sucursals/:publicId/setup-guide: qué tiene cargado la sucursal.
+export interface SucursalSetupGuide {
+    operation: boolean;
+    socials: boolean;
+    space: boolean;
+    businessHour: boolean;
+    paymentManual: boolean;
+    paymentMercadoPago: boolean;
 }

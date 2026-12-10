@@ -2,11 +2,16 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { handleApiError, getApiErrorStatus } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
+import { useHashModal } from './useHashModal';
 import SpaceService from '../service/spaceService';
 import BusinessHourService from '../service/bussinesHourService';
 import type { SpaceDetail, SpaceMediaFile, SpaceModal, SpaceTab } from '../interfaces/space.interface';
 import type { BusinessHourData, DaySchedule, HourDay } from '../interfaces/bussinesHour.interfece';
 import type { EntityStatus } from '../interfaces/sucursal.interface';
+import { usePageTour } from '../../../shared/hooks/usePageTour';
+import { spaceTours } from '../tours';
+
+const SPACE_MODALS: SpaceModal[] = ['space-edit', 'space-media', 'space-hours'];
 
 export type SpaceErrorStatus = 'not_found' | 'forbidden' | 'unknown';
 
@@ -31,7 +36,7 @@ export const useSpace = () => {
     const [hoursToken, setHoursToken] = useState(0);
 
     const [activeTab, setActiveTab] = useState<SpaceTab>('schedule');
-    const [activeModal, setActiveModal] = useState<SpaceModal | null>(null);
+    const { activeModal, openModal, closeModal } = useHashModal(SPACE_MODALS);
     const [mediaToView, setMediaToView] = useState<SpaceMediaFile | null>(null);
     const [mediaToDelete, setMediaToDelete] = useState<SpaceMediaFile | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -106,8 +111,6 @@ export const useSpace = () => {
     const reloadHours = () => setHoursToken((token) => token + 1);
 
     const handleTabChange = (tab: string) => setActiveTab(tab as SpaceTab);
-    const openModal = (modal: SpaceModal) => setActiveModal(modal);
-    const closeModal = () => setActiveModal(null);
 
     const viewMedia = (file: SpaceMediaFile) => setMediaToView(file);
 
@@ -169,6 +172,8 @@ export const useSpace = () => {
         openDays: weekSchedule.filter(({ hours }) => hours.some((hour) => !hour.isClosed)).length,
         today: weekSchedule[(new Date().getDay() + 6) % 7],
     };
+
+    usePageTour('page_space', spaceTours.page_space, !isLoading && space !== null);
 
     return {
         spacePublicId, space, media, isLoading, mLoading, hLoading, errorStatus, errorMessage, retry,

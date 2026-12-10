@@ -73,18 +73,18 @@ const Space = () => {
                     {space.parent && <span className="kicker"><Store size={13} /> {space.parent.sucursalName}</span>}
                     <h1 className="name">{space.name}</h1>
                 </div>
-                <StatusSwitch value={space.status} onChange={handleToggleStatus} disabled={isTogglingStatus} />
+                <StatusSwitch value={space.status} onChange={handleToggleStatus} disabled={isTogglingStatus} tourTarget="space-status" />
                 <div className="actions">
-                    <Button text="Editar" icon={Pencil} onClick={() => openModal('edit')} />
-                    <div className="context_menu">
+                    <Button text="Editar" icon={Pencil} onClick={() => openModal('space-edit')} data-tour="space-edit" />
+                    <div className="context_menu" data-tour="space-menu">
                         <button type="button" className="menu_trigger" aria-haspopup="menu" aria-label="Más acciones" title="Más acciones">
                             <EllipsisVertical size={18} />
                         </button>
                         <div className="menu_list" role="menu" aria-label="Acciones del espacio">
-                            <button type="button" role="menuitem" className="menu_item" onClick={() => openModal('upload')}>
+                            <button type="button" role="menuitem" className="menu_item" onClick={() => openModal('space-media')}>
                                 <ImagePlus size={16} /> Añadir multimedia
                             </button>
-                            <button type="button" role="menuitem" className="menu_item" onClick={() => openModal('hours')}>
+                            <button type="button" role="menuitem" className="menu_item" onClick={() => openModal('space-hours')}>
                                 <Clock size={16} /> Configurar horarios
                             </button>
                             {space.parent && (
@@ -150,11 +150,12 @@ const Space = () => {
                                 ]}
                                 activeKey={activeTab}
                                 onChange={handleTabChange}
+                                tourTarget="space-tabs"
                             />
                             {activeTab === 'schedule' ? (
-                                <Button text="Configurar" icon={Settings} color="secondary" size="sm" onClick={() => openModal('hours')} />
+                                <Button text="Configurar" icon={Settings} color="secondary" size="sm" onClick={() => openModal('space-hours')} data-tour="space-hours-config" />
                             ) : (
-                                <Button text="Añadir" icon={ImagePlus} color="secondary" size="sm" onClick={() => openModal('upload')} />
+                                <Button text="Añadir" icon={ImagePlus} color="secondary" size="sm" onClick={() => openModal('space-media')} />
                             )}
                         </div>
 
@@ -259,7 +260,7 @@ const Space = () => {
             </div>
 
             <MedibleImage
-                isOpen={mediaToView !== null || activeModal === 'upload'}
+                isOpen={mediaToView !== null || activeModal === 'space-media'}
                 onClose={closeMediaModal}
                 title="Galería del espacio"
                 icon={Image}
@@ -282,7 +283,7 @@ const Space = () => {
                 secondaryAction={{ label: 'Cancelar', onClick: cancelDeleteMedia }}
             />
 
-            {activeModal === 'edit' && (
+            {activeModal === 'space-edit' && (
                 <SpaceForm
                     mode="edit"
                     sucursalPublicId={spacePublicId}
@@ -294,7 +295,7 @@ const Space = () => {
             )}
 
             <BusinessHour
-                isOpen={activeModal === 'hours'}
+                isOpen={activeModal === 'space-hours'}
                 onClose={closeModal}
                 spacePublicId={spacePublicId}
                 businessHours={businessHours}
@@ -302,6 +303,7 @@ const Space = () => {
                 openTime={space.configSucursal?.openTime ?? null}
                 closeTime={space.configSucursal?.closeTime ?? null}
             />
+
         </div>
     );
 };

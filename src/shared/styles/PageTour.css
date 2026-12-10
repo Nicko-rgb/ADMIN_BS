@@ -1,3 +1,7 @@
+.driver-overlay {
+    backdrop-filter: blur(1px);
+}
+
 .driver-popover.page_tour {
     min-width: 28rem;
     max-width: 34rem;

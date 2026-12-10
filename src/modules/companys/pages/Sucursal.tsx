@@ -1,7 +1,7 @@
 import {
     Store, Pencil, Settings, Phone, MapPin, Globe, CalendarDays, BriefcaseBusiness, Clock, Dumbbell, Plus,
     Image, ArrowLeft, ExternalLink, Users, Camera, Music2, CirclePlay, MessageCircle, Smartphone,
-    EllipsisVertical, CreditCard, Megaphone, Navigation, Wallet, Check, Share2, Sparkles, Layers, Ruler, Timer,
+    EllipsisVertical, CreditCard, Megaphone, Navigation, Wallet, Check, Share2, Sparkles, Layers, Ruler, Timer, ChevronDown,
 } from 'lucide-react';
 import { MedibleImage } from '../../../shared/components/MedibleImage';
 import { LoadingScreen, NotFoundScreen, ForbiddenScreen, Button, EmptyScreen } from '../../../shared/components';
@@ -13,6 +13,7 @@ import SucursalForm from '../components/SucursalForm';
 import SucursalConfigForm from '../components/SucursalConfigForm';
 import StatusSwitch from '../components/StatusSwitch';
 import SpaceForm from '../components/SpaceForm';
+import SetupGuide from '../components/SetupGuide';
 import useSucursal from '../hooks/useSucursal';
 import '../styles/Sucursal.css';
 
@@ -33,7 +34,8 @@ const Sucursal = () => {
         isTogglingStatus, handleToggleStatus,
         schedule, features, socials, coordinates, mapsUrl, branchUsage,
         canEdit, canConfig, canManagePayments, canOpenCompany,
-        activeModal, openModal, closeModal, handleBannerChanged, handleSpaceSaved, uploadBanner, removeBanner,
+        activeModal, openModal, closeModal, configTab, openConfig, handleBannerChanged, handleSpaceSaved, uploadBanner, removeBanner,
+        setupGuide, isPublished, showGuide, toggleGuide, closeGuide,
         goBack, goToCompany, goToPayments, goToPromotions, goToSpace,
     } = useSucursal();
 
@@ -63,29 +65,43 @@ const Sucursal = () => {
         <div className="sucursal_page">
             <section className="sucursal_hero">
                 <button className="btn_back" onClick={goBack} aria-label="Volver"><ArrowLeft /></button>
-                <div className="cover_menu">
-                    <button type="button" className="cover_menu_trigger bg_blur" aria-haspopup="menu" aria-label="Acciones de la sucursal" title="Acciones">
-                        <EllipsisVertical size={18} />
-                    </button>
-                    <div className="cover_menu_list" role="menu" aria-label="Acciones de la sucursal">
-                        {canEdit && (
-                            <button type="button" role="menuitem" className="cover_menu_item" onClick={() => openModal('banner')}>
-                                <Image size={16} /> Portada
-                            </button>
-                        )}
-                        {canOpenCompany && (
-                            <button type="button" role="menuitem" className="cover_menu_item" onClick={goToCompany}>
-                                <BriefcaseBusiness size={16} /> Mi Empresa
-                            </button>
-                        )}
-                        {canManagePayments && (
-                            <button type="button" role="menuitem" className="cover_menu_item" onClick={goToPayments}>
-                                <CreditCard size={16} /> Cuenta de Pagos
-                            </button>
-                        )}
-                        <button type="button" role="menuitem" className="cover_menu_item" onClick={goToPromotions}>
-                            <Megaphone size={16} /> Promociones
+                <div className="cover_tools">
+                    {setupGuide && (
+                        <button
+                            type="button"
+                            className={`publish_status ${isPublished ? 'published' : 'unpublished'} ${showGuide ? 'is_open' : ''}`}
+                            aria-expanded={showGuide}
+                            onClick={toggleGuide}
+                        >
+                            <span className="status_dot" aria-hidden="true" />
+                            {isPublished ? 'Publicada' : 'No publicada'}
+                            <ChevronDown size={15} className="status_chevron" />
                         </button>
+                    )}
+                    <div className="cover_menu" data-tour="sucursal-menu">
+                        <button type="button" className="cover_menu_trigger bg_blur" aria-haspopup="menu" aria-label="Acciones de la sucursal" title="Acciones">
+                            <EllipsisVertical size={18} />
+                        </button>
+                        <div className="cover_menu_list" role="menu" aria-label="Acciones de la sucursal">
+                            {canEdit && (
+                                <button type="button" role="menuitem" className="cover_menu_item" onClick={() => openModal('sucursal-banner')}>
+                                    <Image size={16} /> Portada
+                                </button>
+                            )}
+                            {canOpenCompany && (
+                                <button type="button" role="menuitem" className="cover_menu_item" onClick={goToCompany}>
+                                    <BriefcaseBusiness size={16} /> Mi Empresa
+                                </button>
+                            )}
+                            {canManagePayments && (
+                                <button type="button" role="menuitem" className="cover_menu_item" onClick={goToPayments}>
+                                    <CreditCard size={16} /> Cuenta de Pagos
+                                </button>
+                            )}
+                            <button type="button" role="menuitem" className="cover_menu_item" onClick={goToPromotions}>
+                                <Megaphone size={16} /> Promociones
+                            </button>
+                        </div>
                     </div>
                 </div>
                 {banner ? (
@@ -98,7 +114,7 @@ const Sucursal = () => {
                     <div className="cover_avatar center bg_blur"><Store size={30} /></div>
                     <div>
                         <h1 className="cover_text">{sucursal.name}</h1>
-                        <StatusSwitch value={sucursal.status} onChange={handleToggleStatus} disabled={isTogglingStatus} />
+                        <StatusSwitch value={sucursal.status} onChange={handleToggleStatus} disabled={isTogglingStatus} tourTarget="sucursal-status" />
                     </div>
                 </div>
             </section>
@@ -112,7 +128,7 @@ const Sucursal = () => {
                                 <h2>Información</h2>
                                 <p>Datos de la sucursal en el portal de reservas.</p>
                             </div>
-                            {canEdit && <Button text="Editar" icon={Pencil} color="secondary" size="sm" onClick={() => openModal('edit')} />}
+                            {canEdit && <Button text="Editar" icon={Pencil} color="secondary" size="sm" onClick={() => openModal('sucursal-edit')} data-tour="sucursal-edit" />}
                         </header>
 
                         <p className={`description ${sucursal.description ? '' : 'empty'}`}>
@@ -169,13 +185,13 @@ const Sucursal = () => {
                             </div>
                             <div className="controls">
                                 <PlanUsageBar value={branchUsage?.spaces} label="Espacios" />
-                                <Button text="Espacio" icon={Plus} onClick={() => openModal('space')} />
+                                <Button text="Espacio" icon={Plus} onClick={() => openModal('space-register')} data-tour="sucursal-space-add" />
                             </div>
                         </header>
                         {spaces.length > 0 ? (
                             <div className="spaces_grid">
-                                {spaces.map((space) => (
-                                    <article className="space_card card" key={space.publicId}>
+                                {spaces.map((space, index) => (
+                                    <article className="space_card card" key={space.publicId} data-tour={index === 0 ? 'sucursal-space-card' : undefined}>
                                         <div className="card_head">
                                             <div className="avatar center">{space.name.charAt(0).toUpperCase()}</div>
                                             <div className="title">
@@ -207,17 +223,17 @@ const Sucursal = () => {
                             <h2>Configuración</h2>
                             <p>Horario, precios y redes.</p>
                         </div>
-                        {canConfig && <Button text="Editar" icon={Pencil} color="secondary" size="sm" onClick={() => openModal('config')} />}
+                        {canConfig && <Button text="Editar" icon={Pencil} color="secondary" size="sm" onClick={() => openConfig()} data-tour="sucursal-config-edit" />}
                     </header>
 
                     {config ? (
                         <>
                             <div className="config_stats">
-                                <div className="stat">
+                                <div className="stat" data-tour="sucursal-schedule">
                                     <span className="label"><Clock size={14} /> Horario</span>
                                     <strong>{schedule ?? '—'}</strong>
                                 </div>
-                                <div className="stat">
+                                <div className="stat" data-tour="sucursal-price">
                                     <span className="label"><Wallet size={14} /> Precio desde</span>
                                     <strong>{config.minPrice ? `${sucursal.currency?.symbol ?? ''} ${config.minPrice}`.trim() : '—'}</strong>
                                 </div>
@@ -236,7 +252,7 @@ const Sucursal = () => {
                                 )}
                             </div>
 
-                            <div className="config_group">
+                            <div className="config_group" data-tour="sucursal-socials">
                                 <span className="label"><Share2 size={14} /> Redes sociales</span>
                                 {socials.length > 0 ? (
                                     <div className="info_chips">
@@ -260,7 +276,7 @@ const Sucursal = () => {
                 </aside>
             </div>
 
-            {activeModal === 'edit' && sucursal.companyPublicId && (
+            {activeModal === 'sucursal-edit' && sucursal.companyPublicId && (
                 <SucursalForm
                     onClose={closeModal}
                     companyPublicId={sucursal.companyPublicId}
@@ -269,12 +285,18 @@ const Sucursal = () => {
                 />
             )}
 
-            {activeModal === 'config' && publicId && (
-                <SucursalConfigForm onClose={closeModal} sucursalPublicId={publicId} onSaved={retry} />
+            {configTab && publicId && (
+                <SucursalConfigForm
+                    onClose={closeModal}
+                    sucursalPublicId={publicId}
+                    onSaved={retry}
+                    activeTab={configTab}
+                    onTabChange={openConfig}
+                />
             )}
 
             <MedibleImage
-                isOpen={activeModal === 'banner' && !!publicId}
+                isOpen={activeModal === 'sucursal-banner' && !!publicId}
                 onClose={closeModal}
                 title="Portada de la sucursal"
                 icon={Image}
@@ -286,8 +308,12 @@ const Sucursal = () => {
                 size="md"
             />
 
-            {activeModal === 'space' && publicId && (
+            {activeModal === 'space-register' && publicId && (
                 <SpaceForm mode="create" sucursalPublicId={publicId} onClose={closeModal} onSaved={handleSpaceSaved} />
+            )}
+
+            {setupGuide && showGuide && (
+                <SetupGuide guide={setupGuide} sucursal={sucursal} spaces={spaces} isPublished={isPublished} onClose={closeGuide} />
             )}
         </div>
     );

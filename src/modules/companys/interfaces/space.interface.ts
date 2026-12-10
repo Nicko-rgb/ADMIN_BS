@@ -87,6 +87,6 @@ export interface SpaceMediaFile {
     medibleType: string;
 }
 
-export type SpaceModal = 'edit' | 'upload' | 'hours';
+export type SpaceModal = 'space-edit' | 'space-media' | 'space-hours';
 
 export type SpaceTab = 'schedule' | 'gallery';

@@ -1,7 +1,8 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSessionStore } from '../store/sessionStore';
-import { usePermission } from './usePermission';
+import { useHeaderStore } from '../store/headerStore';
 import { useTenantTree } from '../store/tenantStore';
+import { usePermission } from './usePermission';
 import type { ContextCompany } from '../interfaces/session.interface';
 import type { EntityNavigation, HeaderBreadcrumb, HeaderEntity } from '../interfaces/header.interface';
 
@@ -75,4 +76,19 @@ export const useEntityNavigation = (entity: HeaderEntity | undefined) => {
     return { navigation, switchSucursal };
 };
 
-export default useEntityNavigation;
+// Todo lo que pinta el header: configuración de la página, navegación por entidad y botón del tour.
+export const useHeader = () => {
+    const config = useHeaderStore((state) => state.config);
+    const tour = useHeaderStore((state) => state.tour);
+    const restartTour = useHeaderStore((state) => state.restartTour);
+    const user = useSessionStore((state) => state.user);
+    const { navigation, switchSucursal } = useEntityNavigation(config.entity);
+
+    const replayTour = () => {
+        if (tour.activeKey) restartTour(tour.activeKey);
+    };
+
+    return { config, user, navigation, switchSucursal, tour, replayTour };
+};
+
+export default useHeader;

@@ -17,6 +17,9 @@ import type { CompanyDetail, CompanySubsidiary } from '../interfaces/company.int
 import { refreshTenantTrees } from '../../../shared/store/tenantStore';
 import { usePageTour } from '../../../shared/hooks/usePageTour';
 import { companyTours } from '../tours';
+import { useHashModal } from './useHashModal';
+
+const COMPANY_MODALS = ['sucursal-register'] as const;
 
 export type CompanyErrorStatus = 'not_found' | 'forbidden' | 'unknown';
 
@@ -81,7 +84,8 @@ export const useCompany = () => {
     // Edición de empresa ────────────────────────────────────────────────────────────────────
     const { preload, isValid: isCompanyEditValid, errors: companyEditErrors, ...companyEditFields } = useTenantForm(EMPTY_COMPANY_FORM, COMPANY_REQUIRED_FIELDS);
     const [isEditCompanyOpen, setIsEditCompanyOpen] = useState(false);
-    const [isRegisterSucursalOpen, setIsRegisterSucursalOpen] = useState(false);
+    const { activeModal, openModal, closeModal: closeRegisterSucursal } = useHashModal(COMPANY_MODALS);
+    const isRegisterSucursalOpen = activeModal === 'sucursal-register' && hasPlanRoom(companyUsage?.subsidiaries);
     const [isSavingCompany, setIsSavingCompany] = useState(false);
 
     // Los errores por campo recién se pintan cuando se intenta guardar con el form incompleto.
@@ -136,10 +140,8 @@ export const useCompany = () => {
         if (!hasPlanRoom(companyUsage?.subsidiaries)) {
             return toast.warning('Alcanzaste el límite de tu plan para registrar sucursales, actualiza de plan.', { duration: 5000 });
         }
-        setIsRegisterSucursalOpen(true);
+        openModal('sucursal-register');
     };
-
-    const closeRegisterSucursal = () => setIsRegisterSucursalOpen(false);
 
     // Relee de MercadoPago el pago de una empresa que quedó pendiente.
     const syncPayment = async () => {
@@ -162,11 +164,10 @@ export const useCompany = () => {
     const goToUsers = () => navigate(`/users?${tenantQuery}`);
     const goToSucursal = (sucursalPublicId: string) => navigate(`/company/sucursal/${sucursalPublicId}`);
 
-    const { startTour } = usePageTour('page_company', companyTours.page_company, !isLoading && company !== null);
+    usePageTour('page_company', companyTours.page_company, !isLoading && company !== null && branchesStatus !== 'loading');
 
     return {
         company,
-        startTour,
         goToPayments,
         goToSubscription,
         goToUsers,
