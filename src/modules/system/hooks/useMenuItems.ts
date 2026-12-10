@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import MenuService from '../service/menuService';
 import PermissionService from '../service/permissionService';
 import { handleApiError } from '../../../shared/utils/errorHandler';
-import { trimValues } from '../../../shared/utils/trimValues';
+import { trimValues } from '../../../shared/utils/forms';
 import { normalizeStr } from '../../../shared/utils/formatText';
 import toast from '../../../shared/utils/toast';
 import type { RoleAdmin } from '../../../shared/interfaces/catalog.interface';

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import UbigeoService from '../service/ubigeoService';
 import { handleApiError } from '../../../shared/utils/errorHandler';
-import { trimValues } from '../../../shared/utils/trimValues';
+import { trimValues } from '../../../shared/utils/forms';
 import toast from '../../../shared/utils/toast';
 import { useCatalogActive } from '../../../shared/hooks/useCatalogActive';
 import { useUbigeoCascade } from '../../../shared/hooks/useUbigeoCascade';

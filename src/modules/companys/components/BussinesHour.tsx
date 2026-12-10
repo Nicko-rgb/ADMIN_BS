@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { Clock, Copy, Plus, Trash2, Check, X } from 'lucide-react';
+import { Clock, Copy, Plus, Trash2, Check, X, Store, TriangleAlert } from 'lucide-react';
 import { Modal, Button, InputField, FormActions, ToggleField, CheckboxField } from '../../../shared/components';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
@@ -81,14 +81,6 @@ const toDrafts = (hours: BusinessHourData[]): HourDraft[] =>
 const toMinutes = (time: string): number => {
     const [hour, minute] = time.split(':').map(Number);
     return hour * 60 + minute;
-};
-
-/** Suma una hora a una apertura, sin pasarse de '24:00'. */
-const addHour = (time: string): string => {
-    const total = Math.min(toMinutes(time) + 60, 24 * 60);
-    const hour = String(Math.floor(total / 60)).padStart(2, '0');
-    const minute = String(total % 60).padStart(2, '0');
-    return `${hour}:${minute}`;
 };
 
 /** Normaliza las horas escritas a mano y unifica el cierre de medianoche. */
@@ -227,8 +219,10 @@ const TimeField = ({ name, value, error, ariaLabel, maxHour, onChange, onCommit 
  * payload) e `is_closed` viaja por bloque, así que los toggles se persisten con
  * el mismo guardado.
  */
-export const BussinesHour = ({ isOpen, onClose, spacePublicId, businessHours, onSaved }: BussinesHourProps) => {
+export const BussinesHour = ({ isOpen, onClose, spacePublicId, businessHours, onSaved, openTime, closeTime }: BussinesHourProps) => {
     const formId = useId();
+    const windowEnd = closeTime === '00:00' ? END_OF_DAY : closeTime;
+    const hasWindow = Boolean(openTime && windowEnd);
     const [blocks, setBlocks] = useState<HourDraft[]>([]);
     const [selectedDay, setSelectedDay] = useState<HourDay>('MONDAY');
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -266,16 +260,20 @@ export const BussinesHour = ({ isOpen, onClose, spacePublicId, businessHours, on
         setErrors((prev) => Object.fromEntries(Object.entries(prev).filter(([field]) => !field.startsWith(`${key}-`))));
     };
 
+    /** El primer bloque cubre la apertura y el cierre de la sucursal; los siguientes van del fin del anterior al cierre. */
     const addBlock = () => {
+        if (!openTime || !windowEnd) return;
         const last = dayBlocks[dayBlocks.length - 1];
-        // El bloque nuevo arranca donde termina el anterior (o a las 08:00 si ese
-        // ya cerró el día a las 24:00) y hereda su precio como sugerencia.
-        const startTime = last && last.endTime !== END_OF_DAY ? last.endTime : '08:00';
+        const startTime = last ? last.endTime : openTime;
+        if (END_PATTERN.test(startTime) && toMinutes(startTime) >= toMinutes(windowEnd)) {
+            toast.warning(`El día ya cubre hasta el cierre de la sucursal (${windowEnd})`);
+            return;
+        }
         const block: HourDraft = {
             key: newDraftKey(),
             day: selectedDay,
             startTime,
-            endTime: addHour(startTime),
+            endTime: windowEnd,
             price: last?.price ?? '',
             isClosed: false,
         };
@@ -314,6 +312,14 @@ export const BussinesHour = ({ isOpen, onClose, spacePublicId, businessHours, on
                 && toMinutes(block.endTime) <= toMinutes(block.startTime)
             ) {
                 next[`${block.key}-end`] = 'Debe ser mayor al inicio';
+            }
+
+            // Rango de la sucursal, mismo criterio que el backend.
+            if (openTime && START_PATTERN.test(block.startTime) && toMinutes(block.startTime) < toMinutes(openTime)) {
+                next[`${block.key}-start`] = `Desde ${openTime}`;
+            }
+            if (windowEnd && END_PATTERN.test(block.endTime) && toMinutes(block.endTime) > toMinutes(windowEnd)) {
+                next[`${block.key}-end`] = `Hasta ${windowEnd}`;
             }
 
             const dayList = blocksByDay.get(block.day) ?? [];
@@ -382,7 +388,7 @@ export const BussinesHour = ({ isOpen, onClose, spacePublicId, businessHours, on
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (isSaving) return;
+        if (isSaving || !hasWindow) return;
 
         // Normaliza lo escrito ('8', '800', '00:00') antes de validar y enviar.
         const hours = normalizeDraftTimes(blocks);
@@ -458,6 +464,9 @@ export const BussinesHour = ({ isOpen, onClose, spacePublicId, businessHours, on
                             <div className="bh_panel_heading">
                                 <h3 className="bh_panel_title">{DAYS.find((day) => day.value === selectedDay)?.label}</h3>
                                 <p className="bh_panel_description">{dayBlocks.length === 0 ? 'Dale un horario a este día' : `${dayBlocks.length} bloque${dayBlocks.length === 1 ? '' : 's'} de atención`}</p>
+                                {hasWindow && (
+                                    <p className="bh_window"><Store size={13} /> Sucursal abierta de <strong>{openTime}</strong> a <strong>{windowEnd}</strong></p>
+                                )}
                             </div>
                             <div className="bh_panel_actions">
                                 {/* Toggle del DÍA completo: abre o cierra todos sus bloques. */}
@@ -468,7 +477,7 @@ export const BussinesHour = ({ isOpen, onClose, spacePublicId, businessHours, on
                                     disabled={dayBlocks.length === 0}
                                     onChange={(e) => toggleDay(e.target.checked)}
                                 />
-                                <Button text="Agregar bloque" icon={Plus} iconPosition="left" color="accent" size="sm" type="button" onClick={addBlock} />
+                                <Button text="Agregar bloque" icon={Plus} iconPosition="left" color="accent" size="sm" type="button" onClick={addBlock} disabled={!hasWindow} />
                                 <div
                                     ref={copyAnchorRef}
                                     className="bh_copy_anchor"
@@ -528,6 +537,13 @@ export const BussinesHour = ({ isOpen, onClose, spacePublicId, businessHours, on
                                 </div>
                             </div>
                         </header>
+
+                        {!hasWindow && (
+                            <p className="bh_notice" role="alert">
+                                <TriangleAlert size={16} />
+                                La sucursal no tiene horario de apertura y cierre. Configúralo en la sucursal antes de registrar horarios.
+                            </p>
+                        )}
 
                         <div className="bh_blocks">
                             {dayBlocks.length > 0 ? (
@@ -601,7 +617,7 @@ export const BussinesHour = ({ isOpen, onClose, spacePublicId, businessHours, on
                                     <span className="bh_empty_icon" aria-hidden="true"><Clock size={26} /></span>
                                     <h4>Un día por organizar</h4>
                                     <p>Agrega tu primer bloque para definir el horario y su precio.</p>
-                                    <Button text="Crear primer bloque" icon={Plus} iconPosition="left" color="accent" size="sm" onClick={addBlock} />
+                                    <Button text="Crear primer bloque" icon={Plus} iconPosition="left" color="accent" size="sm" onClick={addBlock} disabled={!hasWindow} />
                                 </div>
                             )}
                         </div>
@@ -611,7 +627,7 @@ export const BussinesHour = ({ isOpen, onClose, spacePublicId, businessHours, on
             <FormActions className="bh_footer">
                 <p className="bh_footer_note">Los cambios se aplican al guardar.</p>
                 <Button text="Cancelar" size='lg' color="secondary" type="button" onClick={onClose} disabled={isSaving} />
-                <Button text="Guardar horarios" size='lg' icon={Check} iconPosition="left" type="submit" form={formId} loading={isSaving} />
+                <Button text="Guardar horarios" size='lg' icon={Check} iconPosition="left" type="submit" form={formId} loading={isSaving} disabled={!hasWindow} />
             </FormActions>
         </Modal>
     );

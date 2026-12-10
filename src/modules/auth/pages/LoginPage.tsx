@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Lock, Mail, ShieldUser } from 'lucide-react';
-import { Button, InputField } from '../../../shared/components';
+import { Button, GradientWaves, InputField } from '../../../shared/components';
 import { useDocumentTitle } from '../../../shared/store/headerStore';
-import { GradientWaves } from '../components/GradientWaves';
 import { useLogin } from '../hooks/useLogin';
 import PasswordFoget from '../components/PasswordFoget';
 import '../styles/LoginPage.css';

@@ -117,11 +117,6 @@
                     background: var(--gray-light);
                 }
 
-                &:focus-visible {
-                    outline: 2px solid var(--focus-border);
-                    outline-offset: 2px;
-                }
-
                 &::after,
                 &::before {
                     position: absolute;
@@ -225,12 +220,68 @@
         }
     }
 
+    /* Select de sucursal compacto: va arriba junto a los íconos o a la derecha del título */
+    .header_switcher {
+        > button {
+            gap: .5rem;
+            width: 160px;
+            height: 32px;
+            padding: 0 .75rem;
+            border: 0;
+            border-radius: 10px;
+            background: var(--gray-light);
+            color: var(--text-soft);
+
+            &:hover {
+                color: var(--text);
+                background: var(--gray-medium);
+            }
+
+            svg {
+                flex-shrink: 0;
+            }
+
+            span {
+                flex: 1;
+                min-width: 0;
+                text-align: left;
+                overflow: hidden;
+                color: var(--text);
+                font-size: 1.2rem;
+                font-weight: 600;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .header_switcher_arrow {
+                color: var(--text-muted);
+                transition: transform .3s ease;
+            }
+        }
+
+        &.is_open > button {
+            background: var(--gray-medium);
+
+            .header_switcher_arrow {
+                color: var(--primary);
+                transform: rotate(180deg);
+            }
+        }
+    }
+
     /* ===== CONTENIDO PRINCIPAL ===== */
     .header_main {
         display: flex;
         justify-content: space-between;
-        align-items: center;
+        align-items: flex-end;
         gap: 1.6rem;
+
+        .header_main_actions {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            flex-shrink: 0;
+        }
 
         .page_header_identity {
             display: flex;
@@ -272,4 +323,21 @@
     }
 
     /* ===== EXTRAS ===== */
+}
+
+/* Menú del select de sucursal: vive en un portal en body, fuera del header */
+.custom_dropdown_menu.header_switcher_menu {
+    min-width: 160px;
+    max-width: 160px;
+
+    .custom_dropdown_item {
+        font-size: 1.2rem;
+
+        span {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
 }

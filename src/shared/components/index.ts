@@ -12,6 +12,7 @@ export { LoadingScreen, NotFoundScreen, ForbiddenScreen, EmptyScreen } from './S
 export { MedibleImage } from './MedibleImage';
 export { PlanPicker } from './PlanPicker';
 export { PersonFormFields } from './PersonFormFields';
+export { GradientWaves } from './GradientWaves';
 export {
     InputField,
     SelectField,

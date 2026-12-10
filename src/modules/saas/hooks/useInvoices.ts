@@ -3,7 +3,7 @@ import PlanUsageService from '../service/planUsageService';
 import SubscriptionService from '../service/subscriptionService';
 import { describeRenewal } from '../utils/renewalMessage';
 import { resolveSubscriptionState } from '../utils/subscriptionStatus';
-import { useTenantParam } from '../../../shared/hooks/useTenantParam';
+import { useTenantParam } from '../../../shared/store/tenantStore';
 import { usePermission } from '../../../shared/hooks/usePermission';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';

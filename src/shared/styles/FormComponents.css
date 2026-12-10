@@ -39,7 +39,7 @@
 
         h3 {
             font-size: 1.5rem;
-            font-weight: 600;
+            font-weight: 700;
         }
     }
 
@@ -60,7 +60,7 @@
     width: 100%;
 
     .label {
-        font-size: 1.5rem;
+        font-size: 1.5rem !important;
         font-weight: 500;
         color: var(--text-muted);
         font-family: var(--font-secondary);
@@ -101,8 +101,8 @@
         .form_textarea {
             width: 100%;
             padding: .7rem 1rem;
-            font-size: 1.45rem;
-            font-weight: 500;
+            font-size: 1.45rem !important;
+            font-weight: 550;
             font-family: var(--font-primary);
             color: var(--text);
             background-color: var(--input-bg);
@@ -298,11 +298,6 @@
                 &::after {
                     transform: rotate(45deg) scale(1);
                 }
-            }
-
-            &:focus-visible {
-                outline: 2px solid var(--focus-ring);
-                outline-offset: 2px;
             }
 
             &:disabled {

@@ -26,7 +26,7 @@
   ========================================= */
   --color-bg: #f8fafd;
   --surface: #FFFFFF;
-  --surface-muted: #F1F4F8;
+  --surface-muted: #F5F7FA;
   --input-bg: #FFFFFF;
   --gray-light: #F6F8FB;
   --gray-medium: #eaeff5;
@@ -45,9 +45,9 @@
   /* =========================================
      5. SECONDARY — Botones neutros
   ========================================= */
-  --secondary: #F1F4F8;
-  --secondary-dark: #D7DEE8;
-  --secondary-light: #E1E7EF;
+  --secondary: #EAEEF3;
+  --secondary-dark: #DFE5EC;
+  --secondary-light: #D9E0E9;
   --secondary-text: #405065;
 
   /* =========================================
@@ -108,8 +108,9 @@
   --radius-md:    7px;
   --radius-lg:    12px;
 
-  --font-primary:   'Poppins', sans-serif;
-  --font-secondary: 'Outfit', sans-serif;
+  --font-primary:   'Poppins', system-ui;
+  --font-secondary: 'Outfit', system-ui;
+  --font-tertiary: 'Inter', system-ui;
   --transition: all .3s linear;
 }
 
@@ -134,7 +135,7 @@
   ========================================= */
   --color-bg: #0F0F0F;
   --surface: #181818;
-  --surface-muted: #222222;
+  --surface-muted: #0F0F0F;
   --input-bg: #202020;
 
   --gray-light: #242424;
@@ -155,7 +156,7 @@
      5. SECONDARY — Botones neutros
   ========================================= */
   --secondary: #292929;
-  --secondary-dark: #383838;
+  --secondary-dark: #2d2d2d;
   --secondary-light: #222222;
   --secondary-text: #E5E5E5;
 

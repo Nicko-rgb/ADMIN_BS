@@ -6,7 +6,7 @@ import { resolveSubscriptionState } from '../../saas/utils/subscriptionStatus';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
 import { useSessionStore } from '../../../shared/store/sessionStore';
-import { useTenantTree } from '../../../shared/hooks/useTenantTree';
+import { useTenantTree } from '../../../shared/store/tenantStore';
 import { usePermission } from '../../../shared/hooks/usePermission';
 import { formatDate, formatDateText } from '../../../shared/utils/formatDate';
 import { DOCUMENT_TYPE_LABELS, resolveRoleLabel } from '../../../shared/utils/userConstants';

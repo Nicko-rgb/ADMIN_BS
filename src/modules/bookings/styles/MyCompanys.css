@@ -277,12 +277,6 @@
     cursor: default;
 }
 
-.booking_companies_page button:focus-visible,
-.booking_companies_page a:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-}
-
 @media (max-width: 480px) {
     .booking_companies_card_header {
         flex-wrap: wrap;

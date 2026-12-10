@@ -1,11 +1,10 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { Bell, CalendarCheck, ChevronDown, LoaderCircle, LogOut, PanelLeftClose, PanelLeftOpen, ShieldUser, UserCircle } from 'lucide-react';
 import { DynamicIcon } from 'lucide-react/dynamic';
-import { useMenu } from '../hooks/useMenu';
+import { useMenu, resolveLucideIconName } from '../hooks/useMenu';
 import { useSessionStore } from '../store/sessionStore';
 import { useAppLayout } from '../hooks/useAppLayout';
 import type { MenuIconProps } from '../interfaces/menu.interface';
-import { resolveLucideIconName } from '../utils/menuTree';
 import { Header } from './Header';
 import '../styles/AppLayout.css';
 

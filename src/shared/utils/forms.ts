@@ -1,3 +1,5 @@
+// Funciones para formularios: validación de campos y limpieza del payload antes de enviarlo.
+
 // Mapa de errores por campo de un formulario — un campo sin entrada está correcto.
 export type FormErrors<T> = Partial<Record<keyof T, string>>;
 
@@ -31,3 +33,13 @@ export const requiredErrors = <T extends object>(values: T, fields: (keyof T)[])
 };
 
 export const hasErrors = (errors: object): boolean => Object.keys(errors).length > 0;
+
+// Recorta espacios al inicio y final de cada valor string del payload (ej. submit por Enter, sin onBlur).
+export const trimValues = <T extends object>(data: T): T => {
+    const result = { ...data };
+    (Object.keys(result) as (keyof T)[]).forEach((key) => {
+        const value = result[key];
+        if (typeof value === 'string') result[key] = value.trim() as T[keyof T];
+    });
+    return result;
+};

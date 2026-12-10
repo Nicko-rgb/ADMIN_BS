@@ -41,11 +41,6 @@
         --event-text: var(--bk-peach-text);
     }
 
-    &:focus-visible {
-        outline: 2px solid var(--bk-accent);
-        outline-offset: 1px;
-    }
-
     > span,
     > strong {
         display: block;

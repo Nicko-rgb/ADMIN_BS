@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useCatalogActive } from '../../../shared/hooks/useCatalogActive';
 import { useUbigeoCascade } from '../../../shared/hooks/useUbigeoCascade';
-import { hasErrors, type FormErrors } from '../../../shared/utils/formErrors';
+import { hasErrors, type FormErrors } from '../../../shared/utils/forms';
 import { validateTenantForm, type UbigeoForm } from '../utils/tenantForm';
 
 /**

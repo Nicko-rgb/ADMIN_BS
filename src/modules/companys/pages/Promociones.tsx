@@ -13,7 +13,7 @@ import {
 } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { useSessionStore } from '../../../shared/store/sessionStore';
-import { useTenantTree } from '../../../shared/hooks/useTenantTree';
+import { useTenantTree } from '../../../shared/store/tenantStore';
 import { formatDateText } from '../../../shared/utils/formatDate';
 import toast from '../../../shared/utils/toast';
 import '../styles/Promociones.css';
@@ -621,10 +621,10 @@ const PromotionForm = ({ promotion, onClose, onSave }: PromotionFormProps) => {
 const Promociones = () => {
     const [params] = useSearchParams();
     const branchPublicId = params.get('branch');
-    const tenantId = useSessionStore((state) => state.user?.tenantId);
+    const sessionTenantId = useSessionStore((state) => state.user?.tenantId);
+    const tenantId = params.get('tenant') ?? sessionTenantId;
     const { companies } = useTenantTree(tenantId);
-    const company = companies.find((item) => item.sucursales.some((branch) => branch.publicId === branchPublicId));
-    const branch = company?.sucursales.find((item) => item.publicId === branchPublicId);
+    const branch = companies.flatMap((item) => item.sucursales).find((item) => item.publicId === branchPublicId);
 
     const [promotions, setPromotions] = useState<Promotion[]>(INITIAL_PROMOTIONS);
     const [query, setQuery] = useState('');
@@ -638,12 +638,7 @@ const Promociones = () => {
         subtitle: branch ? `Descuentos y beneficios de ${branch.name}` : 'Descuentos y beneficios para tus reservas',
         icon: Megaphone,
         documentTitle: 'Promociones',
-        breadcrumbs: [
-            { label: 'Empresas', path: '/companys' },
-            ...(company ? [{ label: company.name, path: `/company/${company.publicId}` }] : []),
-            ...(branch ? [{ label: branch.name, path: `/company/sucursal/${branch.publicId}` }] : []),
-            { label: 'Promociones' },
-        ],
+        entity: { type: 'sucursal', publicId: branchPublicId, tenantId, current: 'Promociones' },
     });
 
     const stats = useMemo(() => {

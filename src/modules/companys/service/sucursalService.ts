@@ -1,5 +1,5 @@
 import { apiService } from '../../../shared/utils/apiService';
-import type { SucursalDetail, SucursalPayload, EntityStatus } from '../interfaces/sucursal.interface';
+import type { SucursalDetail, SucursalPayload, EntityStatus, SucursalSetupGuide } from '../interfaces/sucursal.interface';
 import type { CompanySubsidiary } from '../interfaces/company.interface';
 
 export interface BannerFile {
@@ -40,6 +40,12 @@ class SucursalService {
     }
 
     // Banner/portada — GET trae la actual o null, POST la reemplaza, DELETE la quita.
+    // Pasos para publicar la sucursal en el portal de reservas, calculados en el momento.
+    static async getSetupGuide(publicId: string): Promise<SucursalSetupGuide> {
+        const res = await apiService.get(`/sucursals/${publicId}/setup-guide`);
+        return res.data.data;
+    }
+
     static async getBanner(sucursalPublicId: string): Promise<BannerFile | null> {
         const res = await apiService.get(`/sucursals/${sucursalPublicId}/banner`);
         const data = res.data.data;

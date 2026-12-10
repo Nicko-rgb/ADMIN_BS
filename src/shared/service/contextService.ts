@@ -1,13 +1,22 @@
 import { apiService } from '../utils/apiService';
 import type { CompanyContextData } from '../interfaces/session.interface';
+import type { PageTourStatus } from '../interfaces/header.interface';
 
-/**
- * Árbol del tenant: empresa → sucursales → espacios, moneda, ventana operativa y
- * `access` por nodo. Cada página lo pide con el `tenantId` de la entidad que muestra.
- */
+// Recursos globales del panel: árbol del tenant y tours de página del usuario.
 class ContextService {
-    static async getContext(tenantId: string): Promise<CompanyContextData> {
+    // Árbol del tenant: empresa → sucursales → espacios, con moneda, horario y `access` por nodo.
+    static async getContextTenant(tenantId: string): Promise<CompanyContextData> {
         const res = await apiService.get(`/companys/public/tree-tenant/${encodeURIComponent(tenantId)}`);
+        return res.data.data;
+    }
+
+    static async getPageTour(pageKey: string): Promise<PageTourStatus> {
+        const res = await apiService.get('/users/me/page-tour', { params: { pageKey } });
+        return res.data.data;
+    }
+
+    static async completePageTour(pageKey: string): Promise<PageTourStatus> {
+        const res = await apiService.put('/users/me/page-tour', { pageKey });
         return res.data.data;
     }
 }

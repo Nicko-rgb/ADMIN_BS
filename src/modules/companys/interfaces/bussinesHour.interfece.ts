@@ -8,6 +8,9 @@ export interface BussinesHourProps {
     businessHours: BusinessHourData[];
     /** Se dispara al guardar, para que la página refresque su copia. */
     onSaved?: () => void;
+    /** Apertura y cierre de la sucursal ('HH:mm'); los bloques deben caber en ese rango. */
+    openTime: string | null;
+    closeTime: string | null;
 }
 
 /** Horario de operación de un espacio — espeja toHourDto del backend. */
@@ -28,6 +31,13 @@ export interface BusinessHourData {
  * del backend (day_of_week). Derivado y no re-declarado: una sola lista de días.
  */
 export type HourDay = BusinessHourData['dayOfWeek'];
+
+// Bloques de un día de la semana; `isClosed` cuando todos sus bloques están cerrados.
+export interface DaySchedule {
+    day: HourDay;
+    hours: BusinessHourData[];
+    isClosed: boolean;
+}
 
 /**
  * Un bloque del guardado de la semana — espeja SCHEDULE_BLOCK de

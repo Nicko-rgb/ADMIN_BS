@@ -1,0 +1,196 @@
+.setup_guide {
+    position: fixed;
+    right: 2.4rem;
+    bottom: 2.4rem;
+    z-index: 90;
+    width: 34rem;
+    max-width: calc(100vw - 4.8rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    padding: 1.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-md);
+
+    .guide_header {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+
+        .heading {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: .2rem;
+
+            h2 {
+                color: var(--text);
+                font-size: 1.5rem;
+                font-weight: 600;
+            }
+
+            .count {
+                color: var(--text-muted);
+                font-family: var(--font-tertiary);
+                font-size: 1.2rem;
+            }
+        }
+
+        .tools {
+            display: flex;
+            gap: .2rem;
+
+            .icon_btn {
+                width: 2.8rem;
+                height: 2.8rem;
+                border: none;
+                border-radius: var(--radius-md);
+                background: transparent;
+                color: var(--text-muted);
+                cursor: pointer;
+
+                &:hover,
+                &:focus-visible {
+                    background-color: var(--secondary);
+                    color: var(--secondary-text);
+                }
+            }
+        }
+    }
+
+    &.minimized {
+        gap: .8rem;
+    }
+
+    .guide_progress {
+        width: 100%;
+        height: .6rem;
+        border: none;
+        border-radius: 999px;
+        overflow: hidden;
+        appearance: none;
+        background-color: var(--secondary);
+
+        &::-webkit-progress-bar {
+            background-color: var(--secondary);
+        }
+
+        &::-webkit-progress-value {
+            border-radius: 999px;
+            background-color: var(--primary);
+        }
+
+        &::-moz-progress-bar {
+            border-radius: 999px;
+            background-color: var(--primary);
+        }
+    }
+
+    .guide_steps {
+        display: flex;
+        flex-direction: column;
+        gap: .2rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        .guide_step {
+            border-radius: var(--radius-md);
+
+            .step_row {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                padding: .9rem 1rem;
+                border: none;
+                border-radius: var(--radius-md);
+                background: transparent;
+                text-align: left;
+                cursor: pointer;
+
+                &:hover:not(:disabled) {
+                    background-color: var(--surface-muted);
+                }
+
+                .step_mark {
+                    width: 1.8rem;
+                    height: 1.8rem;
+                    flex-shrink: 0;
+                    border: 1.5px solid var(--gray-dark);
+                    border-radius: 50%;
+                    color: var(--text-white);
+                }
+
+                .step_title {
+                    flex: 1;
+                    min-width: 0;
+                    color: var(--text);
+                    font-size: 1.35rem;
+                    font-weight: 500;
+                }
+
+                .step_tag {
+                    flex-shrink: 0;
+                    padding: .2rem .8rem;
+                    border-radius: 999px;
+                    background-color: var(--secondary);
+                    color: var(--text-muted);
+                    font-size: 1.1rem;
+                    font-weight: 500;
+                }
+
+                .step_chevron {
+                    flex-shrink: 0;
+                    color: var(--text-muted);
+                }
+            }
+
+            &.done .step_row {
+                .step_mark {
+                    border-color: var(--primary);
+                    background-color: var(--primary);
+                }
+
+                .step_title {
+                    color: var(--text-muted);
+                    text-decoration: line-through;
+                }
+            }
+
+            &.optional .step_row .step_mark {
+                border-style: dashed;
+            }
+
+            &.pending.expanded .step_row .step_mark {
+                border-color: var(--primary);
+            }
+
+            &.expanded {
+                background-color: var(--surface-muted);
+
+                .step_row .step_chevron {
+                    transform: rotate(180deg);
+                }
+
+                .step_body {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 1rem;
+                    padding: 0 1rem 1.2rem 3.8rem;
+
+                    p {
+                        color: var(--text-soft);
+                        font-family: var(--font-tertiary);
+                        font-size: 1.3rem;
+                        line-height: 1.5;
+                    }
+                }
+            }
+        }
+    }
+}

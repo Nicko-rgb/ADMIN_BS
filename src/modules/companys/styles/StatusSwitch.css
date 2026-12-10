@@ -1,10 +1,4 @@
-/**
- * Interruptor de estado de 3 posiciones (ACTIVO · MANTENIMIENTO · INACTIVO).
- *
- * El control deslizante es un pill neutro que se desplaza sobre la pista; al
- *_parar_ toma el fondo suave (soft) del estado y la etiqueta el color de texto
- * (text) del mismo — el par semántico del sistema, nunca un relleno saturado.
- */
+/* Interruptor de estado de 3 posiciones: el thumb toma el color sólido del estado y su etiqueta va en blanco */
 .status_switch {
     position: relative;
     display: grid;
@@ -32,15 +26,15 @@
             background-color .25s ease;
 
         &.is_active {
-            background: var(--primary-light);
+            background: var(--success);
         }
 
         &.is_maintenance {
-            background: var(--warning-light);
+            background: var(--warning);
         }
 
         &.is_inactive {
-            background: var(--danger-light);
+            background: var(--danger);
         }
     }
 
@@ -66,25 +60,12 @@
             cursor: not-allowed;
         }
 
-        &:hover:not(.is_active) {
+        &:hover:not(.is_selected) {
             background-color: var(--gray-medium);
         }
 
-        /* La etiqueta activa toma el color de texto de su par semántico. */
         &.is_selected {
-            color: var(--text);
-        }
-
-        &.is_selected.is_active {
-            color: var(--success);
-        }
-
-        &.is_selected.is_maintenance {
-            color: var(--warning);
-        }
-
-        &.is_selected.is_inactive {
-            color: var(--danger-dark);
+            color: var(--text-white);
         }
     }
 }

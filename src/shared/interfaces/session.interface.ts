@@ -55,6 +55,11 @@ export interface CompanyContextData {
     loadedAt: string;
 }
 
+export interface TenantTreeEntry {
+    tree: CompanyContextData | null;
+    error: string;
+}
+
 export interface SessionData {
     token: string | null;
     user: SessionUser | null;

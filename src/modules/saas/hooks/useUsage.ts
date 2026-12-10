@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Gauge } from 'lucide-react';
-import { useTenantParam } from '../../../shared/hooks/useTenantParam';
+import { useTenantParam } from '../../../shared/store/tenantStore';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';

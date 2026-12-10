@@ -119,15 +119,11 @@
         color: var(--text);
         text-align: left;
         cursor: pointer;
+        outline-offset: -2px;
         transition: var(--transition);
 
         &:hover {
             background: var(--surface-muted);
-        }
-
-        &:focus-visible {
-            outline: 2px solid var(--focus-ring);
-            outline-offset: -2px;
         }
 
         .node_icon {

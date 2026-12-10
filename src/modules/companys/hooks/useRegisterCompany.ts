@@ -6,12 +6,12 @@ import { handleApiError } from '../../../shared/utils/errorHandler';
 import CompanyService from '../service/companyService';
 import { COMPANY_REQUIRED_FIELDS, EMPTY_COMPANY_FORM } from '../utils/tenantForm';
 import useTenantForm from './useTenantForm';
-import { hasErrors } from '../../../shared/utils/formErrors';
+import { hasErrors } from '../../../shared/utils/forms';
 import { EMPTY_PERSON_FORM, toPersonPayload, validatePersonForm } from '../../../shared/utils/personForm';
 import type { PlanStepForm } from '../interfaces/companyRegistration.interface';
 import type { PersonForm } from '../../../shared/interfaces/personForm.interface';
 import { useSessionStore } from '../../../shared/store/sessionStore';
-import { useTenantTree } from '../../../shared/hooks/useTenantTree';
+import { refreshTenantTrees, useTenantTree } from '../../../shared/store/tenantStore';
 
 const EMPTY_PLAN_FORM: PlanStepForm = {
     plan_public_id: '',
@@ -38,7 +38,7 @@ export const useRegisterCompany = () => {
         loadCountries();
     }, [loadPlans, loadCountries, isPrimaryRegistration]);
 
-    const [step, setStep] = useState<1 | 2 | 3>(3);
+    const [step, setStep] = useState<1 | 2 | 3>(1);
 
     const {
         form: companyForm, setField: setCompanyField, errors: companyErrors, isValid: isCompanyStepValid,
@@ -104,6 +104,7 @@ export const useRegisterCompany = () => {
                 ...(isPrimaryRegistration ? { owner: toPersonPayload(ownerForm), plan: planForm } : { source_company_public_id: sourceCompanyPublicId }),
             });
             toast.success(result.message);
+            refreshTenantTrees();
             navigate('/companys');
         } catch (err) {
             toast.error(handleApiError(err));

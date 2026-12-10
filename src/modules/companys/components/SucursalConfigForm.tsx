@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Settings, Share2, Clock, UploadCloud, X } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
@@ -6,7 +5,7 @@ import { Button } from '../../../shared/components/Button';
 import { Tabs } from '../../../shared/components/Tabs';
 import { InputField, TextAreaField, FormSection, FormRow, FormActions } from '../../../shared/components';
 import useSucursalConfig from '../hooks/useSucursalConfig';
-import type { SucursalConfigFormValues } from '../interfaces/sucursalConfig.interface';
+import type { SucursalConfigFormValues, SucursalConfigTab } from '../interfaces/sucursalConfig.interface';
 
 interface SucursalConfigFormProps {
     onClose: () => void;
@@ -14,9 +13,9 @@ interface SucursalConfigFormProps {
     sucursalPublicId: string;
     // Se llama tras guardar — la página recarga para reflejar los cambios.
     onSaved?: () => void;
+    activeTab: SucursalConfigTab;
+    onTabChange: (tab: SucursalConfigTab) => void;
 }
-
-type ConfigTab = 'operativo' | 'redes';
 
 // Campos de cada tab — para llevar al usuario al tab con errores al fallar el submit.
 const OPERATIVO_FIELDS: (keyof SucursalConfigFormValues)[] = ['opening_time', 'closing_time', 'min_price', 'features'];
@@ -30,18 +29,16 @@ const OPERATIVO_FIELDS: (keyof SucursalConfigFormValues)[] = ['opening_time', 'c
  * El estado de la sucursal NO se edita acá: se cambia con el StatusSwitch de la
  * página (PATCH /sucursals/:publicId/status).
  */
-export const SucursalConfigForm = ({ onClose, sucursalPublicId, onSaved }: SucursalConfigFormProps) => {
+export const SucursalConfigForm = ({ onClose, sucursalPublicId, onSaved, activeTab, onTabChange }: SucursalConfigFormProps) => {
     const {
         form, setField, errors, allErrors,
         isLoadingDetail, isSubmitting, isEditMode, handleSubmit,
     } = useSucursalConfig({ sucursalPublicId, onClose, onSaved });
 
-    const [activeTab, setActiveTab] = useState<ConfigTab>('operativo');
-
     // Al fallar el submit lleva al tab que concentra los errores.
     const handleTabSubmit = (e: FormEvent<HTMLFormElement>) => {
-        if (OPERATIVO_FIELDS.some((field) => allErrors[field])) setActiveTab('operativo');
-        else if (Object.keys(allErrors).length > 0) setActiveTab('redes');
+        if (OPERATIVO_FIELDS.some((field) => allErrors[field])) onTabChange('operativo');
+        else if (Object.keys(allErrors).length > 0) onTabChange('redes');
         handleSubmit(e);
     };
 
@@ -55,7 +52,7 @@ export const SucursalConfigForm = ({ onClose, sucursalPublicId, onSaved }: Sucur
                             { key: 'redes', label: 'Redes sociales', icon: Share2 },
                         ]}
                         activeKey={activeTab}
-                        onChange={(key) => setActiveTab(key as ConfigTab)}
+                        onChange={(key) => onTabChange(key as SucursalConfigTab)}
                     />
 
                     {activeTab === 'operativo' && (

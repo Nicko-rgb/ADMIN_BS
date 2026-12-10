@@ -1,4 +1,4 @@
-import type { FormErrors } from '../../../shared/utils/formErrors';
+import type { FormErrors } from '../../../shared/utils/forms';
 import type { CreateBookingForm, CreateBookingPayload } from '../interfaces/createBooking.interface';
 // Con extensión: los tests (tests/*.test.mjs) cargan este archivo directo con Node.
 import { formatCents, parseAmountCents } from './bookingPaymentForm.ts';

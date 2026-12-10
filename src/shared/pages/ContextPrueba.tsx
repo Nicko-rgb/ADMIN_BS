@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Copy, Check, Layers } from "lucide-react"
 
 import { useSessionStore } from "../store/sessionStore"
-import { useTenantTree } from "../hooks/useTenantTree"
+import { useTenantTree } from '../store/tenantStore';
 
 const pageStyle: CSSProperties = {
     padding: 24,

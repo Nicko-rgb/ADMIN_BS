@@ -1,524 +1,561 @@
-/* Página de detalle de sucursal — portada con placeholder (la foto real llegará con
-   el modelo de media) y acciones superpuestas. Anidado bajo . page,
-   contenido centrado con max-width 1000px. Escala: html está en 62.5% (1rem = 10px). */
-
 .sucursal_page {
     display: flex;
     flex-direction: column;
     gap: 2rem;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-bottom: 10rem;
 
-    /* ── Hero de Pagina Principal ─────────────────────────────────────────────────────────── */
+    /* ── Hero ─────────────────────────────────────────────── */
     .sucursal_hero {
-        margin: 0 auto;
-        max-width: 1280px;
-        width: 100%;
+        position: relative;
         display: flex;
-        flex-direction: column;
-        gap: 2rem;
+        align-items: end;
+        min-height: 260px;
+        padding: 1.5rem;
+        border-radius: var(--radius-lg);
 
-        /* ── Portada ─────────────────────────────────────────────────────────── */
-        .cover {
-            position: relative;
-            border-radius: 1.2rem;
-            padding: 1.5rem;
-            /* El menú contextual se despliega fuera de la portada; el
-               recorte redondeado lo hacen las capas de fondo. */
-            overflow: visible;
-            min-height: 260px;
-            display: flex;
-            justify-content: space-between;
-            align-items: end;
-
-            .btn_back {
-                position: absolute;
-                top: 15px;
-                left: 15px;
-                z-index: 100;
-                width: 40px;
-                height: 33px;
-                border-radius: 5px;
-                background: rgba(255, 255, 255, 0.15);
-                color: var(--text-white);
-                backdrop-filter: blur(5px);
-            }
-
-            .config_top {
-                position: absolute;
-                top: 15px;
-                right: 15px;
-                z-index: 100;
-
-                /* Menú contextual de acciones — se abre solo con CSS
-                   (hover del puntero o foco dentro), sin estado en React. */
-                .cover_menu {
-                    position: relative;
-
-                    .cover_menu_trigger {
-                        width: 32px;
-                        height: 32px;
-                        border-radius: 5px;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        cursor: pointer;
-                        transition: background 0.2s ease;
-
-                        &:hover,
-                        &:focus-visible {
-                            background: rgba(255, 255, 255, 0.28);
-                        }
-                    }
-
-                    .cover_menu_list {
-                        position: absolute;
-                        top: calc(100% + 0.6rem);
-                        right: 0;
-                        z-index: 120;
-                        min-width: 18rem;
-                        display: flex;
-                        flex-direction: column;
-                        padding: 0.5rem;
-                        border-radius: var(--radius-lg);
-                        background: var(--surface);
-                        border: 1px solid var(--border);
-                        box-shadow: var(--shadow-md);
-                        opacity: 0;
-                        visibility: hidden;
-                        transform: translateY(-0.4rem);
-                        transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
-
-                        /* Puente invisible sobre el hueco: el hover no se corta
-                           al bajar del disparador al menú. */
-                        &::before {
-                            content: '';
-                            position: absolute;
-                            top: -0.6rem;
-                            left: 0;
-                            right: 0;
-                            height: 0.6rem;
-                        }
-
-                        .cover_menu_item {
-                            justify-content: start;
-                            gap: 0.8rem;
-                            width: 100%;
-                            padding: 0.8rem 1rem;
-                            border: none;
-                            border-radius: var(--radius-md);
-                            background: transparent;
-                            color: var(--text);
-                            font-size: 1.35rem;
-                            font-weight: 500;
-
-                            svg {
-                                color: var(--primary);
-                                flex-shrink: 0;
-                            }
-
-                            &:hover,
-                            &:focus-visible {
-                                background: var(--primary-light);
-                                color: var(--primary);
-                                outline: none;
-                            }
-                        }
-                    }
-
-                    &:hover .cover_menu_list,
-                    &:focus-within .cover_menu_list {
-                        opacity: 1;
-                        visibility: visible;
-                        transform: translateY(0);
-                    }
-                }
-            }
-
-            .cover_placeholder {
-                position: absolute;
-                inset: 0;
-                border-radius: inherit;
-                background:
-                    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.14), transparent 45%),
-                    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 14px),
-                    linear-gradient(120deg, var(--primary-dark) 0%, var(--primary) 100%);
-            }
-
-            .cover_image {
-                position: absolute;
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                border-radius: inherit;
-                object-fit: cover;
-            }
-
-            .cover_overlay {
-                position: absolute;
-                inset: 0;
-                border-radius: inherit;
-                background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.15) 32%, transparent 40%);
-            }
-
-            .cover_identity {
-                display: flex;
-                position: relative;
-                width: 100%;
-                gap: 1rem;
-                color: var(--text-white);
-
-                .cover_avatar {
-                    width: 6.4rem;
-                    height: 6.4rem;
-                    border-radius: 1rem;
-                    flex-shrink: 0;
-                }
-
-                .cover_text {
-                    min-width: 0;
-                    display: flex;
-                    gap: 5px;
-                    font-size: 2.6rem;
-                    line-height: 1.2;
-                    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
-                }
-            }
-
-            .cover_actions {
-                display: flex;
-                gap: 1rem;
-                z-index: 10;
-
-                .cover_socials {
-                    flex-basis: 100%;
-                    display: flex;
-                    align-items: center;
-                    gap: 0.8rem;
-
-                    /* Contenedor del abanico — el hover abre las redes. */
-                    .cover_socials_fan {
-                        position: relative;
-                        z-index: 5;
-                        width: 35px;
-                        height: 35px;
-
-                        /* Disparador: un solo botón que abre/cierra el abanico. */
-                        .cover_socials_trigger {
-                            position: relative;
-                            z-index: 2;
-                            width: 35px;
-                            height: 35px;
-                            border-radius: 50%;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            background: rgba(255, 255, 255, 0.15);
-                            border: 1px solid rgba(255, 255, 255, 0.35);
-                            color: var(--text-white);
-                            cursor: pointer;
-                            transition: background 0.2s ease, transform 0.2s ease;
-
-                            &:hover {
-                                background: rgba(255, 255, 255, 0.28);
-                                transform: translateY(-2px);
-                            }
-                        }
-
-                        /* Cada red se ubica en un ángulo del abanico (--fan-angle). */
-                        .cover_social_link {
-                            position: absolute;
-                            left: 1.75rem;
-                            top: 50%;
-                            z-index: 1;
-                            width: 32px;
-                            height: 32px;
-                            border-radius: 50%;
-                            background: rgba(255, 255, 255, 0.15);
-                            border: 1px solid rgba(255, 255, 255, 0.35);
-                            color: var(--text-white);
-                            text-decoration: none;
-                            opacity: 0;
-                            pointer-events: none;
-                            transform:
-                                translate(-50%, -50%) translateY(-0.6rem) rotate(var(--fan-angle)) translateX(1rem) rotate(calc(var(--fan-angle) * -1)) scale(0.4);
-                            transition:
-                                transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-                                opacity 0.25s ease,
-                                background 0.2s ease;
-
-                            &:hover {
-                                background: rgba(255, 255, 255, 0.28);
-                            }
-                        }
-
-                        /* Abierto por el estado (hover/foco/clic en React) — el
-                           hover puro cerraba el abanico al cruzar el hueco. */
-                        &.is_open .cover_social_link {
-                            opacity: 1;
-                            pointer-events: auto;
-                            transform:
-                                translate(-50%, -50%) translateY(-0.6rem) rotate(var(--fan-angle)) translateX(5rem) rotate(calc(var(--fan-angle) * -1)) scale(1);
-                            transition-delay: var(--fan-delay);
-                        }
-                    }
-
-                    .cover_socials_empty {
-                        font-size: 1.3rem;
-                        color: rgba(255, 255, 255, 0.6);
-                    }
-                }
-            }
+        .btn_back {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 100;
+            width: 40px;
+            height: 33px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--text-white);
+            backdrop-filter: blur(5px);
         }
 
-        /* ── Tarjeta de detalles en chips ────────────────────────────────────── */
-        .sucursal_details_card {
-            display: flex;
-            flex-direction: column;
-            gap: 1.6rem;
-            padding: 1.8rem 2rem;
-
-            .sucursal_description_box {
-                display: flex;
-                align-items: flex-start;
-                gap: 1rem;
-                padding: 1.2rem 1.4rem;
-                border-radius: 10px;
-                background: var(--color-bg);
-                border: 1px solid var(--border);
-
-                svg {
-                    color: var(--primary);
-                    flex-shrink: 0;
-                    margin-top: 2px;
-                }
-
-                p {
-                    margin: 0;
-                    font-size: 1.4rem;
-                    line-height: 1.5;
-                    color: var(--text-soft);
-                }
-            }
-
-            .overview_groups {
-                display: flex;
-                flex-direction: column;
-                gap: 1.4rem;
-
-                .overview_group {
-                    display: flex;
-                    flex-direction: column;
-                    gap: .8rem;
-
-                    .group_label {
-                        display: inline-flex;
-                        align-items: center;
-                        gap: .5rem;
-                        font-size: 1.25rem;
-                        font-weight: 700;
-                        color: var(--text-muted);
-                        text-transform: uppercase;
-                        letter-spacing: .5px;
-
-                        svg {
-                            color: var(--primary);
-                        }
-                    }
-
-                    .chips_row {
-                        display: flex;
-                        align-items: center;
-                        flex-wrap: wrap;
-                        gap: .7rem;
-
-                        .info_chip {
-                            display: inline-flex;
-                            align-items: center;
-                            gap: .6rem;
-                            padding: .5rem 1rem;
-                            border-radius: 20px;
-                            font-size: 1.35rem;
-                            font-weight: 500;
-                            background: var(--color-bg);
-                            border: 1px solid var(--border);
-                            color: var(--text);
-                            transition: all .2s ease;
-
-                            svg {
-                                color: var(--primary);
-                                flex-shrink: 0;
-                            }
-
-                            &.clickable {
-                                text-decoration: none;
-                                cursor: pointer;
-
-                                &:hover {
-                                    border-color: var(--primary);
-                                    background: var(--primary-light);
-                                    color: var(--primary);
-                                }
-                            }
-
-                            &.highlight {
-                                background: var(--primary-light);
-                                border-color: transparent;
-                                color: var(--primary);
-                                font-weight: 600;
-                            }
-
-                            &.highlight_green {
-                                background: var(--success-light);
-                                border-color: transparent;
-                                color: var(--primary);
-                                font-weight: 600;
-                            }
-
-                            &.feature_chip {
-                                background: var(--accent);
-                                border-color: transparent;
-                                color: var(--text-soft);
-                            }
-
-                            &.muted {
-                                color: var(--text-muted);
-
-                                svg {
-                                    color: var(--text-muted);
-                                }
-                            }
-
-                            .chip_flag {
-                                width: 18px;
-                                height: 13px;
-                                border-radius: 2px;
-                                object-fit: cover;
-                                flex-shrink: 0;
-                            }
-                        }
-
-                        .config_empty_hint {
-                            font-size: 1.3rem;
-                            font-style: italic;
-                            color: var(--text-muted);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    .list_spaces {
-        .title_card {
+        /* Menú de acciones: se abre con hover o foco */
+        .cover_tools {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 100;
             display: flex;
             align-items: center;
             gap: .8rem;
-            padding-bottom: .8rem;
-            border-bottom: 1px solid var(--border);
-            color: var(--primary);
+        }
 
-            h3 {
-                font-size: 1.6rem;
-                font-weight: 600;
-                color: var(--text);
-                flex: 1;
+        .publish_status {
+            display: inline-flex;
+            align-items: center;
+            gap: .7rem;
+            height: 32px;
+            padding: 0 1rem 0 1.2rem;
+            border: none;
+            border-radius: 5px;
+            color: var(--text-white);
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+
+            &.published {
+                background-color: var(--success);
+
+                &:hover {
+                    background-color: var(--success-dark);
+                }
+            }
+
+            &.unpublished {
+                background-color: var(--danger);
+
+                &:hover {
+                    background-color: var(--danger-dark);
+                }
+
+                .status_dot::after {
+                    content: '';
+                    position: absolute;
+                    inset: 0;
+                    border: 2px solid var(--text-white);
+                    border-radius: inherit;
+                    animation: ping-ring 1.6s cubic-bezier(0, 0, .2, 1) infinite;
+                }
+            }
+
+            .status_dot {
+                position: relative;
+                width: .8rem;
+                height: .8rem;
+                border-radius: 50%;
+                background-color: var(--text-white);
+            }
+
+            .status_chevron {
+                transition: transform .2s ease;
+            }
+
+            &.is_open .status_chevron {
+                transform: rotate(180deg);
+            }
+        }
+
+        .cover_menu {
+            position: relative;
+
+            .cover_menu_trigger {
+                width: 32px;
+                height: 32px;
+                border-radius: 5px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: background 0.2s ease;
+
+                &:hover,
+                &:focus-visible {
+                    background: rgba(255, 255, 255, 0.28);
+                }
+            }
+
+            .cover_menu_list {
+                position: absolute;
+                top: calc(100% + 0.6rem);
+                right: 0;
+                z-index: 120;
+                min-width: 18rem;
+                display: flex;
+                flex-direction: column;
+                padding: 0.5rem;
+                border-radius: var(--radius-lg);
+                background: var(--surface);
+                border: 1px solid var(--border);
+                box-shadow: var(--shadow-md);
+                opacity: 0;
+                visibility: hidden;
+                transform: translateY(-0.4rem);
+                transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+
+                /* Puente sobre el hueco entre disparador y menú */
+                &::before {
+                    content: '';
+                    position: absolute;
+                    top: -0.6rem;
+                    left: 0;
+                    right: 0;
+                    height: 0.6rem;
+                }
+
+                .cover_menu_item {
+                    justify-content: start;
+                    gap: 0.8rem;
+                    width: 100%;
+                    padding: 0.8rem 1rem;
+                    border: none;
+                    border-radius: var(--radius-md);
+                    background: transparent;
+                    color: var(--text);
+                    font-size: 1.35rem;
+                    font-weight: 500;
+
+                    svg {
+                        color: var(--primary);
+                        flex-shrink: 0;
+                    }
+
+                    &:hover,
+                    &:focus-visible {
+                        background: var(--primary-light);
+                        color: var(--primary);
+                    }
+                }
+            }
+
+            &:hover .cover_menu_list,
+            &:focus-within .cover_menu_list {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+            }
+        }
+
+        .cover_placeholder {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background:
+                radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.14), transparent 45%),
+                repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 14px),
+                linear-gradient(120deg, var(--primary-dark) 0%, var(--primary) 100%);
+        }
+
+        .cover_image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            object-fit: cover;
+        }
+
+        .cover_overlay {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.15) 32%, transparent 40%);
+        }
+
+        .cover_identity {
+            position: relative;
+            display: flex;
+            gap: 1rem;
+            color: var(--text-white);
+
+            .cover_avatar {
+                width: 6.4rem;
+                height: 6.4rem;
+                border-radius: 1rem;
+                flex-shrink: 0;
+            }
+
+            .cover_text {
+                min-width: 0;
+                font-size: 2.6rem;
+                line-height: 1.2;
+                text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
             }
         }
     }
 
-    /* ── Seccion de Espacios Deportivos ─────────────────────────────────────────────────────────── */
-    .list_spaces {
-        margin: 0 auto;
-        max-width: 1280px;
-        width: 100%;
+    /* ── Encabezado común de cada bloque ──────────────────── */
+    .block_header {
         display: flex;
-        flex-direction: column;
-        gap: 1.6rem;
+        align-items: center;
+        gap: 1rem;
 
-        .title_card {
-            display: flex;
-            align-items: center;
-            gap: 0.8rem;
-            padding-bottom: 0.8rem;
-            border-bottom: 1px solid var(--border);
+        .block_icon {
+            width: 3.6rem;
+            height: 3.6rem;
+            flex-shrink: 0;
+            border-radius: var(--radius-md);
+            background: var(--primary-light);
             color: var(--primary);
+        }
 
-            h3 {
-                margin: 0;
+        .heading {
+            flex: 1;
+            min-width: 0;
+
+            h2 {
+                color: var(--text);
                 font-size: 1.6rem;
-                flex: 1;
+                line-height: 1.2;
+            }
+
+            p {
+                color: var(--text-muted);
+                font-size: 1.2rem;
             }
         }
 
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+    }
+
+    .info_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .8rem;
+
+        .info_chip {
+            display: inline-flex;
+            flex-direction: column;
+            gap: .3rem;
+            max-width: 100%;
+            padding: .8rem 1.2rem;
+            border-radius: var(--radius-md);
+            background: var(--secondary);
+            color: var(--secondary-text);
+            text-decoration: none;
+            transition: background .2s ease, color .2s ease;
+
+            .chip_label {
+                color: var(--text-muted);
+                font-size: 1.2rem;
+                font-weight: 500;
+            }
+
+            .chip_value {
+                display: flex;
+                align-items: center;
+                gap: .6rem;
+                min-width: 0;
+                font-family: var(--font-tertiary);
+                font-size: 1.3rem;
+                font-weight: 500;
+
+                svg {
+                    flex-shrink: 0;
+                    color: var(--primary);
+                }
+
+                img {
+                    width: 1.8rem;
+                    height: 1.3rem;
+                    flex-shrink: 0;
+                    border-radius: 2px;
+                    object-fit: cover;
+                }
+
+                span {
+                    min-width: 0;
+                    font-family: inherit;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+            }
+
+            &.link {
+                .chip_value svg:last-child {
+                    color: var(--text-muted);
+                }
+
+                &:hover {
+                    background: var(--primary-light);
+                    color: var(--primary);
+
+                    .chip_value svg:last-child {
+                        color: var(--primary);
+                    }
+                }
+            }
+
+            &.whatsapp .chip_value svg:first-child {
+                color: var(--whatsapp);
+            }
+        }
+    }
+
+    .empty_hint {
+        color: var(--text-muted);
+        font-family: var(--font-tertiary);
+        font-size: 1.3rem;
+        font-style: italic;
+    }
+
+    .sucursal_info,
+    .sucursal_config,
+    .sucursal_spaces {
+        display: flex;
+        flex-direction: column;
+        gap: 1.8rem;
+        padding: 2rem;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow);
+    }
+
+    /* ── Información + Espacios | Configuración ─────────── */
+    .sucursal_body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 38rem);
+        align-items: start;
+        gap: 2rem;
+
+        .main_column {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            min-width: 0;
+        }
+
+        .sucursal_info {
+            .description {
+                color: var(--text-soft);
+                font-family: var(--font-tertiary);
+                font-size: 1.4rem;
+                line-height: 1.6;
+                white-space: pre-line;
+
+                &.empty {
+                    color: var(--text-muted);
+                    font-style: italic;
+                }
+            }
+        }
+
+        .sucursal_config {
+            .label {
+                display: inline-flex;
+                align-items: center;
+                gap: .5rem;
+                color: var(--text-muted);
+                font-size: 1.2rem;
+                font-weight: 500;
+            }
+
+            .config_stats {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+
+                .stat {
+                    display: flex;
+                    flex-direction: column;
+                    gap: .4rem;
+                    padding: 1.2rem 1.4rem;
+                    border-radius: var(--radius-md);
+                    background: var(--color-bg);
+
+                    strong {
+                        color: var(--text);
+                        font-family: var(--font-tertiary);
+                        font-size: 1.6rem;
+                        font-weight: 600;
+                    }
+                }
+            }
+
+            .config_group {
+                display: flex;
+                flex-direction: column;
+                gap: .8rem;
+
+                .feature_list {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: .8rem;
+                }
+
+                .feature_chip {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: .5rem;
+                    padding: .5rem 1rem;
+                    border-radius: 999px;
+                    background: var(--primary-light);
+                    color: var(--primary);
+                    font-family: var(--font-tertiary);
+                    font-size: 1.3rem;
+                    font-weight: 500;
+                }
+            }
+        }
+    }
+
+    /* ── Espacios deportivos ──────────────────────────────── */
+    .sucursal_spaces {
         .spaces_grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1rem;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+            gap: 2rem;
 
             .space_card {
                 display: flex;
                 flex-direction: column;
-                gap: 1rem;
-                background: var(--color-bg);
+                gap: .6rem;
+                background-color: var(--surface-muted);
 
-                .header {
+                .card_head {
                     display: flex;
                     align-items: center;
-                    gap: .8rem;
-                    min-width: 0;
+                    gap: 1.2rem;
 
                     .avatar {
+                        width: 3.6rem;
+                        height: 3.6rem;
                         flex-shrink: 0;
-                        width: 45px;
-                        height: 45px;
-                        border-radius: 50%;
-                        background: var(--primary);
-                        color: var(--text-white);
-                        font-size: 2.4rem;
-                        font-weight: 700;
+                        border-radius: var(--radius-md);
+                        background: var(--primary-light);
+                        color: var(--primary);
+                        font-size: 1.6rem;
+                        font-weight: 600;
                     }
 
-                    .header_text {
+                    .title {
+                        flex: 1;
+                        min-width: 0;
                         display: flex;
                         flex-direction: column;
-                        align-items: start;
+                        gap: .2rem;
 
-                        .name {
-                            font-size: 1.6rem;
-                            font-weight: 700;
-                            color: var(--primary);
-                            white-space: nowrap;
+                        .name,
+                        .sport {
                             overflow: hidden;
                             text-overflow: ellipsis;
+                            white-space: nowrap;
+                        }
+
+                        .name {
+                            color: var(--text);
+                            font-size: 1.5rem;
+                            font-weight: 700;
+                            line-height: 1.2;
+                        }
+
+                        .sport {
+                            color: var(--text-muted);
+                            font-family: var(--font-tertiary);
+                            font-size: 1.2rem;
+                        }
+                    }
+
+                    .status_badge {
+                        flex-shrink: 0;
+                    }
+                }
+
+                .card_specs {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: .8rem 1.2rem;
+                    padding: 1.2rem 1.4rem;
+                    border-radius: var(--radius-md);
+                    list-style: none;
+
+                    li {
+                        display: flex;
+                        align-items: center;
+                        gap: .7rem;
+                        font-weight: 500;
+                        color: var(--text-soft);
+                        font-size: 1.3rem;
+
+                        svg {
+                            flex-shrink: 0;
+                            color: var(--primary);
+                        }
+
+                        span {
+                            min-width: 0;
+                            font-family: var(--font-tertiary);
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                            white-space: nowrap;
                         }
                     }
                 }
 
-                .info {
-                    display: flex;
-                    flex-direction: column;
-                    gap: .3rem;
-
-                    p {
-                        display: flex;
-                        align-items: center;
-                        gap: .5rem;
-                        color: var(--text);
-                        font-size: 1.4rem;
-                        font-weight: 500;
-                        background-color: var(--primary-light);
-                        padding: 0.5rem 0.8rem;
-                        border-radius: 0.8rem;
-                    }
+                button {
+                    width: 100%;
                 }
             }
         }
     }
 
+    @media (max-width: 960px) {
+        .sucursal_body {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
     @media (max-width: 640px) {
-        .cover {
-            .cover_content {
-                flex-direction: column;
-                align-items: flex-start;
+        .block_header {
+            flex-wrap: wrap;
+
+            .controls {
+                width: 100%;
+                justify-content: space-between;
             }
         }
     }

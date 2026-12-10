@@ -5,8 +5,8 @@ import type { RegisterCompanyPayload } from '../interfaces/companyRegistration.i
 
 // Catálogo de empresas principales del sistema — listado paginado, con búsqueda por nombre o documento y filtros por país y estado.
 class CompanyService {
-    static async list(page: number, limit: number, search?: string, countryId?: number, isEnabled?: CompanyEnabled | ''): Promise<PaginatedResponse<CompanyAdmin>> {
-        const res = await apiService.get('/companys', { params: { page, limit, search: search || undefined, countryId: countryId || undefined, isEnabled: isEnabled || undefined } });
+    static async list(page: number, limit: number, search?: string, countryId?: number, isEnabled?: CompanyEnabled | '', tenantId?: string): Promise<PaginatedResponse<CompanyAdmin>> {
+        const res = await apiService.get('/companys', { params: { page, limit, search: search || undefined, countryId: countryId || undefined, isEnabled: isEnabled || undefined, tenantId } });
         return { data: res.data.data, pagination: res.data.pagination };
     }
 
