@@ -51,18 +51,20 @@ const urlError = (value: string, label: string): string | undefined => {
     return isValidUrl(value.trim()) ? undefined : `${label} debe ser una URL válida (https://...)`;
 };
 
-// Reglas espejo de sucursalConfig.schema (backend) — horarios obligatorios y cierre
-// posterior a apertura; resto opcional pero validado si trae valor.
+// Reglas espejo de sucursalConfig.schema (backend) — todo opcional; apertura y cierre van juntos
+// y el cierre posterior a la apertura. Tener horario lo exige la publicación, no el guardado.
 const validateConfigForm = (form: SucursalConfigFormValues): FormErrors<SucursalConfigFormValues> => {
     const errors: FormErrors<SucursalConfigFormValues> = {};
+    const opening = form.opening_time.trim();
+    const closing = form.closing_time.trim();
 
-    if (!form.opening_time.trim()) errors.opening_time = 'El horario de apertura es requerido';
-    else if (!TIME_PATTERN.test(form.opening_time.trim())) errors.opening_time = 'Hora no válida (HH:mm)';
+    if (opening && !TIME_PATTERN.test(opening)) errors.opening_time = 'Hora no válida (HH:mm)';
+    else if (!opening && closing) errors.opening_time = 'Completa también la apertura';
 
-    if (!form.closing_time.trim()) errors.closing_time = 'El horario de cierre es requerido';
-    else if (!END_TIME_PATTERN.test(form.closing_time.trim())) errors.closing_time = 'Hora no válida (HH:mm; 00:00 = fin del día)';
+    if (closing && !END_TIME_PATTERN.test(closing)) errors.closing_time = 'Hora no válida (HH:mm; 00:00 = fin del día)';
+    else if (opening && !closing) errors.closing_time = 'Completa también el cierre';
 
-    if (!errors.opening_time && !errors.closing_time) {
+    if (opening && closing && !errors.opening_time && !errors.closing_time) {
         const opening = toMinutes(form.opening_time.trim())!;
         const closing = toEndMinutes(form.closing_time.trim())!;
         if (closing <= opening) errors.closing_time = 'El cierre debe ser posterior a la apertura';
@@ -157,7 +159,7 @@ export const useSucursalConfig = ({ sucursalPublicId, onClose, onSaved }: UseSuc
 
         if (!isValid) {
             setShowErrors(true);
-            toast.error('Completa los campos obligatorios para continuar');
+            toast.error('Revisa los campos marcados para continuar');
             return;
         }
 
@@ -171,8 +173,8 @@ export const useSucursalConfig = ({ sucursalPublicId, onClose, onSaved }: UseSuc
                 social_youtube: trimmed.social_youtube || null,
                 social_whatsapp: trimmed.social_whatsapp || null,
                 whatsapp_message: trimmed.whatsapp_message || null,
-                opening_time: trimmed.opening_time,
-                closing_time: trimmed.closing_time,
+                opening_time: trimmed.opening_time || null,
+                closing_time: trimmed.closing_time || null,
                 min_price: trimmed.min_price ? Number(trimmed.min_price) : null,
                 features: trimmed.features || null,
             };
