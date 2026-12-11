@@ -11,7 +11,7 @@ export class AuthService {
 
     // Login del panel admin
     static async loginAdmin(payload: LoginAdminPayload): Promise<{ data: SessionInput; message: string }> {
-        const res = await apiService.post('/auth/login', payload);
+        const res = await apiService.post('/auth/admin/login', payload);
         return { data: res.data.data, message: res.data.message };
     }
 

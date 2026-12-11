@@ -34,7 +34,7 @@ apiService.interceptors.request.use((config) => {
 apiService.interceptors.response.use(
     (response) => response,
     (error) => {
-        const isLoginRequest = error.config?.url?.includes('/auth/login');
+        const isLoginRequest = error.config?.url?.includes('/auth/admin/login');
         if (error.response?.status === 401 && !isLoginRequest) {
             useSessionStore.getState().clearSession();
             window.location.href = '/auth/login';
