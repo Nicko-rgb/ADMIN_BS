@@ -8,6 +8,7 @@ import {
 import { Button, GradientWaves, InputField, SelectField, TextAreaField } from '../components';
 import { useDocumentTitle } from '../store/headerStore';
 import { REQUIRED_MESSAGE } from '../utils/forms';
+import { SUPPORT_EMAIL, SUPPORT_HOURS, SUPPORT_WHATSAPP, toWhatsAppUrl } from '../utils/contact';
 import '../styles/SupportPage.css';
 
 type SupportTopic = 'billing' | 'setup' | 'account' | 'bookings' | 'other';
@@ -34,16 +35,7 @@ interface SupportFaqGroup {
     items: { question: string; answer: string }[];
 }
 
-const SUPPORT_EMAIL = 'soporte@redepor.com';
-const SUPPORT_WHATSAPP = { number: '51925075598', display: '+51 925 075 598' };
-const SUPPORT_HOURS = 'Lunes a sábado, de 8:00 a. m. a 8:00 p. m. (hora de Perú)';
-const SUPPORT_WHATSAPP_URL = `https://wa.me/${SUPPORT_WHATSAPP.number}?text=${encodeURIComponent('Hola, necesito ayuda con Booking Sport.')}`;
-
-// Colores de las olas de fondo por tema: el horizonte coincide con --surface de cada modo.
-const SUPPORT_WAVE_COLORS = {
-    light: { horizonColor: '#ffffff', waveColor: '#2e7d5f', crestColor: '#86cfb0' },
-    dark: { horizonColor: '#181818', waveColor: '#1e735b', crestColor: '#45b491' },
-};
+const SUPPORT_WHATSAPP_URL = toWhatsAppUrl('Hola, necesito ayuda con Booking Sport.');
 
 const SUPPORT_TOPIC_LABELS: Record<SupportTopic, string> = {
     billing: 'Pagos y facturación',
@@ -156,8 +148,6 @@ const SupportPage = () => {
     const [form, setForm] = useState<SupportContactForm>(EMPTY_FORM);
     const [errors, setErrors] = useState<SupportContactErrors>({});
 
-    const waveColors = SUPPORT_WAVE_COLORS[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'];
-
     const setField = <K extends keyof SupportContactForm>(name: K, value: SupportContactForm[K]) => {
         setForm((prev) => ({ ...prev, [name]: value }));
         setErrors((prev) => ({ ...prev, [name]: undefined }));
@@ -173,7 +163,7 @@ const SupportPage = () => {
 
     return (
         <div className="support_page">
-            <GradientWaves className="support_waves" {...waveColors} speed={0.4} fogDepth={20} grainIntensity={0.03} />
+            <GradientWaves className="support_waves" />
 
             <header className="support_header">
                 <div className="support_container">

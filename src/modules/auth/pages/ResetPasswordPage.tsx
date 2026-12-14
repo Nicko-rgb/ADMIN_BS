@@ -60,15 +60,7 @@ const ResetPasswordPage = () => {
 
     return (
         <div className="reset_page">
-            <GradientWaves
-                className="reset_background"
-                horizonColor="#f7fcfa"
-                waveColor="#2e7d5f"
-                crestColor="#86cfb0"
-                speed={0.4}
-                fogDepth={20}
-                grainIntensity={0.03}
-            />
+            <GradientWaves className="reset_background" />
 
             <section className="reset_card">
                 {isChecking ? (

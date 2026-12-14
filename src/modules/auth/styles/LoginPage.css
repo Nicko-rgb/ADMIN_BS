@@ -1,27 +1,4 @@
-/* Paleta fija en claro: el login no cambia con el modo oscuro.
-   Réplica de la paleta clara de shared/styles/colors.css — la página vive fuera
-   del AppLayout, así que el data-theme="dark" de <html> la alcanzaría. */
 .login_page {
-    --primary: #2c9d75;
-    --primary-dark: #1b7f5c;
-    --color-bg: #f4f4f4;
-    --surface: #ffffff;
-    --gray-light: #f5f5f5;
-    --gray-medium: #e8e8e8;
-    --gray-dark: #d4d4d4;
-    --input-bg: #ffffff;
-    --border: #e5e5e5;
-    --border-strong: #cfcfcf;
-    --text: #1a1a1a;
-    --text-soft: #3d3d3d;
-    --text-muted: #6b6b6b;
-    --text-white: #ffffff;
-    --danger: #e66a6a;
-    --danger-text: #ce3732;
-    --ring: rgba(44, 157, 117, .2);
-    --shadow-lg: 0 16px 44px rgba(0, 0, 0, .14);
-    --overlay: rgba(0, 0, 0, .38);
-
     position: relative;
     min-height: 100vh;
     overflow: hidden;
@@ -33,6 +10,112 @@
         inset: 0;
     }
 
+    .login_navbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        height: 7.2rem;
+        padding: 0 clamp(1.6rem, 6vw, 9rem);
+        background: color-mix(in srgb, var(--surface) 80%, transparent);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(12px);
+
+        .navbar_logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+
+            .logo_mark {
+                display: grid;
+                place-items: center;
+                width: 3.8rem;
+                height: 3.8rem;
+                border-radius: var(--radius-md);
+                background: var(--primary);
+                color: var(--text-white);
+                font-size: 1.6rem;
+                font-weight: 800;
+                letter-spacing: .02em;
+            }
+
+            .logo_text {
+                color: var(--text);
+                font-size: 1.8rem;
+                font-weight: 700;
+
+                @media (max-width: 560px) {
+                    display: none;
+                }
+            }
+        }
+
+        .navbar_links {
+            display: flex;
+            align-items: center;
+            gap: 2.8rem;
+
+            a {
+                color: var(--text-soft);
+                font-size: 1.4rem;
+                font-weight: 500;
+                text-decoration: none;
+                transition: color .2s;
+
+                &:hover {
+                    color: var(--primary);
+                }
+            }
+
+            .navbar_demo {
+                display: inline-flex;
+                align-items: center;
+                gap: .6rem;
+                padding: .8rem 1.6rem;
+                border: 1px solid var(--primary);
+                border-radius: var(--radius-md);
+                color: var(--primary);
+                font-weight: 600;
+
+                &:hover {
+                    background: var(--primary);
+                    color: var(--text-white);
+                }
+            }
+
+            .navbar_theme {
+                display: grid;
+                place-items: center;
+                width: 3.8rem;
+                height: 3.8rem;
+                padding: 0;
+                border: 1px solid var(--border);
+                border-radius: var(--radius-md);
+                background: var(--surface);
+                color: var(--text-soft);
+
+                &:hover {
+                    border-color: var(--primary);
+                    color: var(--primary);
+                }
+            }
+
+            @media (max-width: 560px) {
+                gap: 1.6rem;
+
+                .navbar_demo {
+                    padding: .6rem 1.2rem;
+                }
+            }
+        }
+    }
+
     .login_layout {
         position: relative;
         z-index: 1;
@@ -41,7 +124,7 @@
         grid-template-columns: minmax(0, 44rem) minmax(0, 1fr);
         align-items: center;
         gap: 6rem;
-        padding: 4rem clamp(1.6rem, 6vw, 9rem) 7.2rem;
+        padding: 10rem clamp(1.6rem, 6vw, 9rem) 7.2rem;
         pointer-events: none;
 
         @media (max-width: 900px) {
@@ -107,32 +190,6 @@
             }
         }
 
-        .login_form {
-            display: flex;
-            flex-direction: column;
-            gap: 1.8rem;
-
-            .forgot_password {
-                align-self: flex-end;
-                margin-top: -.8rem;
-                padding: 0;
-                background: transparent;
-                font-size: 1.3rem;
-                font-weight: 500;
-                color: var(--primary);
-
-                &:hover {
-                    color: var(--primary-dark);
-                    text-decoration: underline;
-                }
-            }
-
-            .login_submit {
-                width: 100%;
-                box-shadow: var(--shadow);
-            }
-        }
-
         .login_footer {
             padding-top: 2rem;
             border-top: 1px solid var(--border);
@@ -142,26 +199,17 @@
         }
     }
 
-    .login_links {
+    .login_copyright {
         position: absolute;
         bottom: 2.4rem;
-        left: 50%;
+        left: 0;
+        right: 0;
         z-index: 1;
-        display: flex;
-        gap: 2.4rem;
-        transform: translateX(-50%);
-
-        a {
-            color: var(--text-soft);
-            font-size: 1.3rem;
-            font-weight: 500;
-            text-decoration: none;
-            transition: color .2s;
-
-            &:hover {
-                color: var(--primary);
-            }
-        }
+        padding: 0 1.6rem;
+        text-align: center;
+        color: var(--text-soft);
+        font-size: 1.3rem;
+        font-weight: 500;
     }
 
     .login_hero {
@@ -183,9 +231,9 @@
             letter-spacing: 1.5px;
             text-transform: uppercase;
             color: var(--primary-dark);
-            border: 1px solid rgba(44, 157, 117, .3);
+            border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
             border-radius: 999px;
-            background: rgba(255, 255, 255, .7);
+            background: color-mix(in srgb, var(--surface) 70%, transparent);
             backdrop-filter: blur(8px);
         }
 
@@ -195,7 +243,7 @@
             font-size: clamp(3.2rem, 4vw, 5.2rem);
             font-weight: 700;
             line-height: 1.08;
-            text-shadow: 0 2px 24px rgba(255, 255, 255, .7);
+            text-shadow: 0 2px 24px color-mix(in srgb, var(--surface) 70%, transparent);
 
             .hero_highlight {
                 color: var(--primary);

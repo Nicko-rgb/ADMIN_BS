@@ -1,28 +1,54 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Lock, Mail, ShieldUser } from 'lucide-react';
-import { Button, GradientWaves, InputField } from '../../../shared/components';
+import { CirclePlay, Moon, ShieldUser, Sun } from 'lucide-react';
+import { GradientWaves } from '../../../shared/components';
 import { useDocumentTitle } from '../../../shared/store/headerStore';
-import { useLogin } from '../hooks/useLogin';
+import { toWhatsAppUrl } from '../../../shared/utils/contact';
+import { useLoginPage } from '../hooks/useLoginPage';
+import LoginForm from '../components/LoginForm';
 import PasswordFoget from '../components/PasswordFoget';
 import '../styles/LoginPage.css';
 
+const NAV_LINKS = [
+    { to: '/soporte', label: 'Soporte' },
+    { to: '/politicas', label: 'Políticas' },
+    { to: '/precios', label: 'Precios' },
+];
+
+const DEMO_URL = toWhatsAppUrl('Hola, quiero solicitar una demo de Booking Sport.');
+
 // Vista de inicio de sesión del panel admin — formulario sobre fondo animado.
 const LoginPage = () => {
-    const { email, setEmail, password, setPassword, isSubmitting, handleSubmit, handlePasswordFoget, isOpen } = useLogin();
+    const { isForgotOpen, toggleForgot, isDark, toggleTheme } = useLoginPage();
 
     useDocumentTitle('Login');
 
     return (
         <div className="login_page">
-            <GradientWaves
-                className="login_background"
-                horizonColor="#f7fcfa"
-                waveColor="#2e7d5f"
-                crestColor="#86cfb0"
-                speed={0.4}
-                fogDepth={20}
-                grainIntensity={0.03}
-            />
+            <GradientWaves className="login_background" />
+
+            <header className="login_navbar">
+                <Link to="/auth/login" className="navbar_logo" title="Booking Sport Plataforma">
+                    <span className="logo_mark">BS</span>
+                    <span className="logo_text">Plataforma</span>
+                </Link>
+
+                <nav className="navbar_links">
+                    {NAV_LINKS.map(({ to, label }) => <Link key={to} to={to}>{label}</Link>)}
+                    <a href={DEMO_URL} target="_blank" rel="noopener noreferrer" className="navbar_demo">
+                        <CirclePlay size={16} />
+                        Demo
+                    </a>
+                    <button
+                        type="button"
+                        className="navbar_theme"
+                        onClick={toggleTheme}
+                        aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                        title={isDark ? 'Modo claro' : 'Modo oscuro'}
+                    >
+                        {isDark ? <Sun size={18} /> : <Moon size={18} />}
+                    </button>
+                </nav>
+            </header>
 
             <div className="login_layout">
                 <section className="login_card">
@@ -30,57 +56,21 @@ const LoginPage = () => {
                         <span className="brand_icon">
                             <ShieldUser />
                         </span>
-                        <span className="brand_name">Admin BS</span>
+                        <span className="brand_name">BS Plataforma</span>
                     </header>
 
                     <div className="login_heading">
                         <h1>Bienvenido</h1>
-                        <p>Ingresa tus credenciales para acceder al panel.</p>
+                        <p>Ingresa tus credenciales para acceder.</p>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="login_form">
-                        <InputField
-                            type="email"
-                            name="email"
-                            label="Correo electrónico"
-                            placeholder="tu@correo.com"
-                            autoComplete="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            icon={Mail}
-                        />
-                        <InputField
-                            type="password"
-                            name="password"
-                            label="Contraseña"
-                            placeholder="••••••••"
-                            autoComplete="current-password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            icon={Lock}
-                        />
+                    <LoginForm onForgotPassword={toggleForgot} />
 
-                        <button type="button" className="forgot_password" onClick={handlePasswordFoget}>
-                            ¿Olvidaste tu contraseña?
-                        </button>
-
-                        <Button
-                            text="Iniciar sesión"
-                            type="submit"
-                            size='lg'
-                            className="login_submit"
-                            disabled={isSubmitting}
-                            loading={isSubmitting}
-                            icon={ArrowRight}
-                            iconPosition="left"
-                        />
-                    </form>
-
-                    <p className="login_footer">Sistema de administración de Booking Sport</p>
+                    <p className="login_footer">Administración de Booking Sport Plataforma</p>
                 </section>
 
                 <section className="login_hero">
-                    <span className="hero_badge">Booking Sport</span>
+                    <span className="hero_badge">Booking Sport Plataforma</span>
                     <h2>
                         Tu negocio deportivo, <span className="hero_highlight">siempre en movimiento.</span>
                     </h2>
@@ -88,13 +78,11 @@ const LoginPage = () => {
                 </section>
             </div>
 
-            <nav className="login_links">
-                <Link to="/soporte">Soporte</Link>
-                <Link to="/politicas">Políticas</Link>
-                <Link to="/privacidad">Privacidad</Link>
-            </nav>
+            <p className="login_copyright">
+                © {new Date().getFullYear()} Booking Sport Plataforma. Todos los derechos reservados.
+            </p>
 
-            <PasswordFoget isOpen={isOpen} onClose={handlePasswordFoget} />
+            <PasswordFoget isOpen={isForgotOpen} onClose={toggleForgot} />
         </div>
     );
 };

@@ -98,6 +98,11 @@
   --whatsapp: #25D366;
   --whatsapp-dark: #1DA851;
 
+  /* Fondo GradientWaves */
+  --waves-horizon: #ffffff;
+  --waves-wave: #2e7d5f;
+  --waves-crest: #86cfb0;
+
   /* Elevación difusa: las cards se separan sin bordes o sombras pesados. */
   --shadow-xs:       0 0 4px rgb(0 0 0 / 0.05), 0 0 2px 0 rgb(0 0 0 / 0.05);
   --shadow:       0 0 4px 1px rgb(0 0 0 / 0.05), 0 0 2px 0 rgb(0 0 0 / 0.03);
@@ -205,6 +210,11 @@
 
   --whatsapp: #25D366;
   --whatsapp-dark: #1DA851;
+
+  /* Fondo GradientWaves */
+  --waves-horizon: #181818;
+  --waves-wave: #174a3c;
+  --waves-crest: #2a7461;
 
   /* =========================================
      11. SHADOWS & OVERLAY
