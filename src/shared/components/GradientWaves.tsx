@@ -1,10 +1,11 @@
-import { useGradientWaves } from '../hooks/useGradientWaves';
-import type { GradientWavesProps } from '../interfaces/gradientWaves.interface';
 import '../styles/GradientWaves.css';
 
-// Fondo animado WebGL de olas con degradado (React Bits).
-export const GradientWaves = ({ className = '', ...options }: GradientWavesProps) => {
-    const containerRef = useGradientWaves(options);
-
-    return <div ref={containerRef} className={`gradient_waves ${className}`.trim()} />;
-};
+// Fondo animado de olas con degradado, solo CSS (colores de las variables --waves-*).
+export const GradientWaves = ({ className = '' }: { className?: string }) => (
+    <div className={`gradient_waves ${className}`.trim()} aria-hidden="true">
+        <div className="wave_layer far" />
+        <div className="wave_layer mid" />
+        <div className="wave_layer near" />
+        <div className="wave_layer front" />
+    </div>
+);

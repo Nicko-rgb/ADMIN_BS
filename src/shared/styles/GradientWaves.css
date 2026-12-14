@@ -3,8 +3,82 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
+    background: linear-gradient(to bottom,
+            var(--waves-horizon) 35%,
+            color-mix(in srgb, var(--waves-crest) 12%, var(--waves-horizon)) 100%);
 
-    canvas {
-        display: block;
+    /* Brillo difuso que se desplaza detrás de las olas */
+    &::before {
+        content: '';
+        position: absolute;
+        inset: -20%;
+        background:
+            radial-gradient(40% 35% at 30% 80%, color-mix(in srgb, var(--waves-crest) 20%, transparent), transparent 70%),
+            radial-gradient(35% 30% at 75% 90%, color-mix(in srgb, var(--waves-wave) 20%, transparent), transparent 70%);
+        filter: blur(40px);
+        animation: waves_glow 18s ease-in-out infinite alternate;
+    }
+
+    /* Cada capa repite una ola de ancho --tile y se desplaza exactamente un tile */
+    .wave_layer {
+        --tile: 1440px;
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: calc(100% + var(--tile));
+        background: linear-gradient(to bottom, var(--waves-crest), var(--waves-wave));
+        mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'><path d='M0 160C240 80 480 80 720 160S1200 240 1440 160V320H0Z'/></svg>") repeat-x left top / var(--tile) 100%;
+        animation: waves_flow 20s linear infinite;
+
+        &.far {
+            --tile: 1800px;
+            height: 62%;
+            opacity: .16;
+            filter: blur(3px);
+            animation-duration: 40s;
+        }
+
+        &.mid {
+            --tile: 1500px;
+            height: 48%;
+            opacity: .26;
+            filter: blur(1.5px);
+            animation-duration: 30s;
+            animation-direction: reverse;
+        }
+
+        &.near {
+            --tile: 1300px;
+            height: 36%;
+            opacity: .38;
+            animation-duration: 22s;
+        }
+
+        &.front {
+            --tile: 1100px;
+            height: 24%;
+            opacity: .5;
+            animation-duration: 16s;
+            animation-direction: reverse;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &::before,
+        .wave_layer {
+            animation: none;
+        }
+    }
+}
+
+@keyframes waves_flow {
+    to {
+        transform: translateX(calc(-1 * var(--tile)));
+    }
+}
+
+@keyframes waves_glow {
+    to {
+        transform: translate(8%, -6%) scale(1.1);
     }
 }
