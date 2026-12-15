@@ -1,7 +1,7 @@
 import { apiService } from '../../../shared/utils/apiService';
 import type {
     PaymentConfigPaymentType, ManualPaymentAccount, ManualPaymentAccountFormValues,
-    RegisterMercadoPagoPayload,
+    ConnectMercadoPagoPayload, ConnectMercadoPagoResult, MercadoPagoStatus,
 } from '../interfaces/paymentConfig.interface';
 
 /**
@@ -42,19 +42,20 @@ class PaymentConfigService {
         return res.data.data;
     }
 
-    // Upsert por sucursal: si ya tenía una cuenta conectada, la reemplaza.
-    static async registerMercadoPago(
-        sucursalPublicId: string,
-        payload: RegisterMercadoPagoPayload,
-    ): Promise<string> {
-        const res = await apiService.post(`/payment-config/${sucursalPublicId}/mercadopago-credential`, payload);
-        return res.data.message;
+    // URL de Mercado Pago donde se autoriza la conexión de la sucursal.
+    static async getMercadoPagoAuthorizationUrl(sucursalPublicId: string): Promise<string> {
+        const res = await apiService.post(`/payment-config/${sucursalPublicId}/mercadopago-oauth/authorization`);
+        return res.data.data.authorizationUrl;
     }
 
-    // Solo estado: true si la sucursal ya tiene Mercado Pago conectado.
-    static async getMercadoPagoStatus(sucursalPublicId: string): Promise<boolean> {
+    static async connectMercadoPago(payload: ConnectMercadoPagoPayload): Promise<ConnectMercadoPagoResult> {
+        const res = await apiService.post('/payment-config/mercadopago-oauth/connection', payload);
+        return { message: res.data.message, ...res.data.data };
+    }
+
+    static async getMercadoPagoStatus(sucursalPublicId: string): Promise<MercadoPagoStatus> {
         const res = await apiService.get(`/payment-config/${sucursalPublicId}/mercadopago-credential`);
-        return Boolean(res.data.data?.connected);
+        return res.data.data;
     }
 
     // Desconecta la cuenta: el backend elimina la credencial de la sucursal.

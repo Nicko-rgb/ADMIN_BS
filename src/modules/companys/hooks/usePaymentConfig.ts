@@ -7,6 +7,7 @@ import { useCatalogActive } from '../../../shared/hooks/useCatalogActive';
 import type { PaymentType } from '../../../shared/interfaces/catalog.interface';
 import type {
     ManualPaymentAccount,
+    MercadoPagoStatus,
     PaymentConfigBranch,
     PaymentConfigCompany,
     PaymentConfigErrorStatus,
@@ -43,8 +44,8 @@ const usePaymentConfig = (enabled = true) => {
     const [typesStatus, setTypesStatus] = useState<PaymentTypesStatus>('idle');
     const [typesError, setTypesError] = useState('');
 
-    // Mercado Pago de la sucursal seleccionada: solo el estado (conectado o no).
-    const [mpConnected, setMpConnected] = useState(false);
+    // Cuenta de Mercado Pago de la sucursal seleccionada.
+    const [mpAccount, setMpAccount] = useState<MercadoPagoStatus | null>(null);
     const [mpStatus, setMpStatus] = useState<PaymentConfigStatus>('idle');
     const [mpError, setMpError] = useState('');
 
@@ -79,6 +80,7 @@ const usePaymentConfig = (enabled = true) => {
     const typesCache = useRef(new Map<number, PaymentType[]>());
     const typesRequestId = useRef(0);
     const mpRequestId = useRef(0);
+    const preselectedBranchId = useRef<string | null>(null);
 
     // Incluye países inactivos para resolver sucursales existentes y su soporte de
     // Mercado Pago. El hook comparte la caché de esta modalidad entre pantallas.
@@ -133,13 +135,13 @@ const usePaymentConfig = (enabled = true) => {
         setMpError('');
 
         try {
-            const connected = await PaymentConfigService.getMercadoPagoStatus(branchPublicId);
+            const account = await PaymentConfigService.getMercadoPagoStatus(branchPublicId);
             if (requestId !== mpRequestId.current) return;
-            setMpConnected(connected);
+            setMpAccount(account);
             setMpStatus('ready');
         } catch (err) {
             if (requestId !== mpRequestId.current) return;
-            setMpConnected(false);
+            setMpAccount(null);
             setMpStatus('error');
             setMpError(handleApiError(err));
         }
@@ -154,7 +156,7 @@ const usePaymentConfig = (enabled = true) => {
         }
         setTypesError('');
         // El estado de la sucursal anterior no debe verse mientras carga la nueva.
-        setMpConnected(false);
+        setMpAccount(null);
         setMpStatus(branch.supportsMercadoPago ? 'loading' : 'idle');
         setMpError('');
 
@@ -206,6 +208,19 @@ const usePaymentConfig = (enabled = true) => {
     );
 
     const selectedSupportsMercadoPago = selectedBranch?.supportsMercadoPago ?? false;
+
+    // Entrando por sucursal (`?branch=`), queda seleccionada al cargar el árbol.
+    const branchToPreselect = branchNodes.find((branch) => branch.publicId === entityPublicId);
+    useEffect(() => {
+        if (!branchToPreselect || countries.length === 0 || preselectedBranchId.current === branchToPreselect.publicId) return;
+        preselectedBranchId.current = branchToPreselect.publicId;
+
+        const preselect = async () => {
+            selectBranch(branchToPreselect);
+        };
+
+        void preselect();
+    }, [branchToPreselect, countries.length, selectBranch]);
 
     // Mercado Pago solo existe en Perú: para el resto de sucursales no se pide estado.
     useEffect(() => {
@@ -270,7 +285,7 @@ const usePaymentConfig = (enabled = true) => {
         paymentTypes,
         typesStatus,
         typesError,
-        mpConnected,
+        mpAccount,
         mpStatus,
         mpError,
         reloadMercadoPago,

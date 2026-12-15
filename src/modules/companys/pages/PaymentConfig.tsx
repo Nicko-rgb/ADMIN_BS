@@ -10,7 +10,7 @@ import { Button } from '../../../shared/components/Button';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { usePermission } from '../../../shared/hooks/usePermission';
 import usePaymentConfig from '../hooks/usePaymentConfig';
-import MercadoPagoForm from '../components/MercadoPagoForm';
+import MercadoPagoConnection from '../components/MercadoPagoConnection';
 import PaymentAccountForm from '../components/PaymentAccountForm';
 import type { PaymentConfigBranch } from '../interfaces/paymentConfig.interface';
 import type { PaymentType } from '../../../shared/interfaces/catalog.interface';
@@ -74,9 +74,12 @@ const PaymentConfig = () => {
         company, tenantId, branches, isCompanyLoading, errorStatus, errorMessage,
         branchesStatus, branchesError, selectedBranch, selectBranch,
         paymentTypes, typesStatus, typesError, retry, retryTypes,
-        mpConnected, mpStatus, mpError, reloadMercadoPago,
+        mpAccount, mpStatus, mpError, reloadMercadoPago,
         manualAccounts, accountsStatus, accountsError, reloadManualAccounts,
     } = usePaymentConfig(canManagePayments);
+
+    const mpConnected = mpAccount?.connected ?? false;
+    const mpNeedsReconnect = mpAccount?.needsReconnect ?? false;
 
     const [isTreeOpen, setIsTreeOpen] = useState(true);
 
@@ -323,7 +326,7 @@ const PaymentConfig = () => {
                                                                     {showMpStatus && (
                                                                         <span className={`mp_status ${mpConnected ? 'connected' : 'disconnected'}`}>
                                                                             {mpConnected ? <Wifi size={12} /> : <WifiOff size={12} />}
-                                                                            {mpConnected ? 'MP conectado' : 'MP sin conectar'}
+                                                                            {mpConnected ? 'MP conectado' : mpNeedsReconnect ? 'MP por reconectar' : 'MP sin conectar'}
                                                                         </span>
                                                                     )}
                                                                     {type.countryId == null && (
@@ -356,7 +359,7 @@ const PaymentConfig = () => {
                                                                     <p className="type_account_note">No requiere conectar una cuenta.</p>
                                                                 ) : (
                                                                     <Button
-                                                                        text={usesMp ? (mpConnected ? 'Ver cuenta' : 'Conectar') : (accountsStatus !== 'ready' ? 'Ver cuenta' : account ? 'Ver cuenta' : 'Conectar')}
+                                                                        text={usesMp ? (mpConnected ? 'Ver cuenta' : mpNeedsReconnect ? 'Reconectar' : 'Conectar') : (accountsStatus !== 'ready' ? 'Ver cuenta' : account ? 'Ver cuenta' : 'Conectar')}
                                                                         icon={Wallet}
                                                                         iconPosition="left"
                                                                         color="accent"
@@ -379,11 +382,11 @@ const PaymentConfig = () => {
             </section>
 
             {paymentForm && (isMercadoPago(paymentForm.type.provider) ? (
-                <MercadoPagoForm
+                <MercadoPagoConnection
                     key={paymentForm.key}
                     sucursalPublicId={paymentForm.branch.publicId}
                     sucursalName={paymentForm.branch.name}
-                    isConnected={mpConnected}
+                    account={mpAccount}
                     status={mpStatus}
                     error={mpError}
                     isOpen={paymentForm.isOpen}
