@@ -47,18 +47,25 @@ export type PaymentConfigPaymentType = PaymentType;
 /** Ambiente de la cuenta de Mercado Pago conectada. */
 export type MercadoPagoEnvironment = 'SANDBOX' | 'PRODUCTION';
 
-/** Campos del formulario de registro — todo string, como los maneja el input. */
-export interface MercadoPagoFormValues {
-    access_token: string;
-    public_key: string;
-    environment: MercadoPagoEnvironment;
+/** Estado de la cuenta de Mercado Pago de una sucursal. */
+export interface MercadoPagoStatus {
+    connected: boolean;
+    /** La cuenta existe pero dejó de autorizar los cobros. */
+    needsReconnect: boolean;
+    environment: MercadoPagoEnvironment | null;
 }
 
-/** Payload del registro. El access token viaja en claro y se encripta en el backend. */
-export interface RegisterMercadoPagoPayload {
-    access_token: string;
-    public_key: string | null;
-    environment: MercadoPagoEnvironment;
+/** Datos con los que Mercado Pago devuelve al usuario tras autorizar. */
+export interface ConnectMercadoPagoPayload {
+    code: string;
+    state: string;
+}
+
+/** Sucursal que quedó conectada. */
+export interface ConnectMercadoPagoResult {
+    message: string;
+    tenantId: string;
+    sucursalPublicId: string;
 }
 
 export interface ManualPaymentAccountFormValues {

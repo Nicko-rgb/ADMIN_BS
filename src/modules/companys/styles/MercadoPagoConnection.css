@@ -1,0 +1,62 @@
+.mp_connection {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+
+    .mp_notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1.2rem 1.4rem;
+        border: 1px solid var(--success);
+        border-radius: var(--radius-sm);
+        background: var(--success-light);
+
+        svg {
+            flex-shrink: 0;
+            margin-top: 2px;
+            color: var(--success);
+        }
+
+        strong {
+            color: var(--success-dark);
+            font-size: 1.35rem;
+        }
+
+        p {
+            margin: .35rem 0 0;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            line-height: 1.45;
+        }
+
+        &.reconnect {
+            border-color: var(--warning);
+            background: var(--warning-light);
+
+            svg {
+                color: var(--warning);
+            }
+
+            strong {
+                color: var(--warning-dark);
+            }
+        }
+    }
+
+    .mp_steps {
+        display: flex;
+        flex-direction: column;
+        gap: .8rem;
+        padding: 1.2rem 1.4rem;
+        border-radius: var(--radius-sm);
+        background: var(--surface-muted);
+
+        p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            line-height: 1.5;
+        }
+    }
+}
