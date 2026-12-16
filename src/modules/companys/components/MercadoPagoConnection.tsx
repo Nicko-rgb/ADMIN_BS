@@ -3,6 +3,7 @@ import { Link2, RefreshCw, ShieldCheck, TriangleAlert, Unplug, Wallet, X } from 
 import { Modal } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/Button';
 import { EmptyScreen, FormActions, LoadingScreen } from '../../../shared/components';
+import { formatDateTime } from '../../../shared/utils/formatDate';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
 import PaymentConfigService from '../service/paymentConfigService';
@@ -39,6 +40,7 @@ export const MercadoPagoConnection = ({
 
     const isConnected = account?.connected ?? false;
     const needsReconnect = account?.needsReconnect ?? false;
+    const details = account?.account;
 
     const connect = async () => {
         setIsConnecting(true);
@@ -105,10 +107,39 @@ export const MercadoPagoConnection = ({
                         </div>
                     )}
 
+                    {details && (
+                        <dl className="mp_details">
+                            <div>
+                                <dt>Titular</dt>
+                                <dd>{details.name ?? 'Se mostrará al volver a conectar'}</dd>
+                            </div>
+                            {details.email && (
+                                <div>
+                                    <dt>Correo</dt>
+                                    <dd>{details.email}</dd>
+                                </div>
+                            )}
+                            {details.id && (
+                                <div>
+                                    <dt>ID de cuenta</dt>
+                                    <dd>{details.id}</dd>
+                                </div>
+                            )}
+                            <div>
+                                <dt>Conectada por</dt>
+                                <dd>{details.connectedBy ?? '—'}</dd>
+                            </div>
+                            <div>
+                                <dt>Fecha</dt>
+                                <dd>{formatDateTime(details.connectedAt)}</dd>
+                            </div>
+                        </dl>
+                    )}
+
                     {!isConnected && (
                         <div className="mp_steps">
                             <p>Te llevaremos a Mercado Pago para que inicies sesión y autorices a Booking Sport. Después volverás aquí.</p>
-                            <p>Necesitas una cuenta de Mercado Pago. Si no tienes una, puedes crearla gratis.</p>
+                            <p>Necesitas una cuenta de Mercado Pago de Perú. Si no tienes una, puedes crearla gratis.</p>
                         </div>
                     )}
 

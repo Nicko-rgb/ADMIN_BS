@@ -44,6 +44,39 @@
         }
     }
 
+    .mp_details {
+        margin: 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+
+        div {
+            display: flex;
+            justify-content: space-between;
+            gap: 1.6rem;
+            padding: 1rem 1.4rem;
+
+            & + div {
+                border-top: 1px solid var(--border);
+            }
+        }
+
+        dt {
+            flex-shrink: 0;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        dd {
+            margin: 0;
+            color: var(--text);
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+    }
+
     .mp_steps {
         display: flex;
         flex-direction: column;
