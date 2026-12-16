@@ -34,6 +34,7 @@ export const useUpdateCard = (tenantId: string | undefined, subscription: Compan
                 paymentMethodId: formData.payment_method_id,
                 paymentTypeId: additionalData.paymentTypeId ?? null,
                 lastFour: additionalData.lastFourDigits,
+                deviceId: window.MP_DEVICE_SESSION_ID ?? null,
             });
             toast.success(res.message);
             closeCard();
