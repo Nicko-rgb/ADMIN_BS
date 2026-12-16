@@ -67,6 +67,7 @@ export interface UpdateCardPayload {
     paymentMethodId: string;
     paymentTypeId: string | null;
     lastFour: string;
+    deviceId: string | null;
 }
 
 // Plan elegido al adquirir uno sin suscripción vigente — `POST /api/v2/saas/subscription/:tenantId/purchase`.
