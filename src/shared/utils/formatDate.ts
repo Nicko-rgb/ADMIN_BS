@@ -13,6 +13,10 @@ export const formatDateText = (dateString: string | null | undefined): string =>
     return Number.isNaN(parsed.getTime()) ? 'No registrado' : new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'long', year: 'numeric' }).format(parsed);
 };
 
+// Fecha y hora cortas (es-PE) — '16 dic 2026, 10:30 a. m.', o '—' si no hay valor.
+export const formatDateTime = (dateString: string | null | undefined): string =>
+    dateString ? new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(dateString)) : '—';
+
 // Formatea una fecha a 'mes año' con inicial mayúscula (es-ES) — 'Noviembre 2026'.
 export const formatMonthYear = (date: Date): string => {
     const label = date.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });

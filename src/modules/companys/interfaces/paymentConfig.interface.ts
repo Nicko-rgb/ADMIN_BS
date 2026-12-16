@@ -47,12 +47,22 @@ export type PaymentConfigPaymentType = PaymentType;
 /** Ambiente de la cuenta de Mercado Pago conectada. */
 export type MercadoPagoEnvironment = 'SANDBOX' | 'PRODUCTION';
 
+/** Titular de la cuenta de Mercado Pago y quién la conectó. */
+export interface MercadoPagoAccount {
+    id: string | null;
+    name: string | null;
+    email: string | null;
+    connectedBy: string | null;
+    connectedAt: string | null;
+}
+
 /** Estado de la cuenta de Mercado Pago de una sucursal. */
 export interface MercadoPagoStatus {
     connected: boolean;
     /** La cuenta existe pero dejó de autorizar los cobros. */
     needsReconnect: boolean;
     environment: MercadoPagoEnvironment | null;
+    account: MercadoPagoAccount | null;
 }
 
 /** Datos con los que Mercado Pago devuelve al usuario tras autorizar. */
