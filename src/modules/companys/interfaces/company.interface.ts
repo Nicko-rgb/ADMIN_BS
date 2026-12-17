@@ -107,3 +107,15 @@ export interface UpdateCompanyPayload {
     phone_cell?: string;
     phone?: string | null;
 }
+
+// Lo que se elimina con la empresa (`GET /companys/:publicId/deletion-preview`).
+export interface CompanyDeletionPreview {
+    companyName: string;
+    /** true: es la principal y se elimina el grupo completo. */
+    isTenant: boolean;
+    companies: string[];
+    branches: string[];
+    users: number;
+    planName: string | null;
+    activeBookings: number;
+}

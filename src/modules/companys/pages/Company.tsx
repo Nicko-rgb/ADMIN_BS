@@ -1,6 +1,6 @@
 import {
     Crown, Settings, Pencil, Store, Plus, Users, MapPin, Globe, Gift, Phone, FileText, Mail, CalendarDays,
-    Building2, UserCircle, CardSim, RefreshCw, Smartphone, EllipsisVertical, CreditCard, Bell, ChartColumn,
+    Building2, UserCircle, CardSim, RefreshCw, Smartphone, EllipsisVertical, CreditCard, Bell, ChartColumn, Trash2,
 } from 'lucide-react';
 import { Button, LoadingScreen, NotFoundScreen, ForbiddenScreen, EmptyScreen } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
@@ -10,7 +10,9 @@ import { formatDate } from '../../../shared/utils/formatDate';
 import { DOCUMENT_TYPE_LABELS } from '../../../shared/utils/userConstants';
 import CompanyEdit from '../components/CompanyEdit';
 import SucursalForm from '../components/SucursalForm';
+import CompanyDeleteModal from '../components/CompanyDeleteModal';
 import useCompany from '../hooks/useCompany';
+import useDeleteCompany from '../hooks/useDeleteCompany';
 import '../styles/Company.css';
 
 const ENABLED_LABELS = { A: 'Activo', I: 'Inactivo', P: 'Pendiente' } as const;
@@ -28,6 +30,7 @@ const Company = () => {
         isEditCompanyOpen, openEditCompany, closeEditCompany, isSavingCompany, handleSubmitCompanyEdit, companyEditProps,
         isRegisterSucursalOpen, openRegisterSucursal, closeRegisterSucursal,
     } = useCompany();
+    const deletion = useDeleteCompany(company);
 
     usePageHeader({
         showCard: false,
@@ -94,6 +97,11 @@ const Company = () => {
                             {canViewUsers && (
                                 <button type="button" role="menuitem" className="menu_item" onClick={goToUsers}>
                                     <Users size={16} /> Usuarios
+                                </button>
+                            )}
+                            {deletion.canDelete && (
+                                <button type="button" role="menuitem" className="menu_item danger" onClick={deletion.open}>
+                                    <Trash2 size={16} /> Eliminar empresa
                                 </button>
                             )}
                         </div>
@@ -284,6 +292,8 @@ const Company = () => {
                 fields={companyEditProps}
             />
 
+
+            <CompanyDeleteModal {...deletion} />
 
             {isRegisterSucursalOpen && (
                 <SucursalForm
