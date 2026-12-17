@@ -1,0 +1,53 @@
+.company_delete_modal {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+
+    .warning,
+    .blocked {
+        display: flex;
+        align-items: flex-start;
+        gap: .8rem;
+        margin: 0;
+        padding: 1rem 1.2rem;
+        border-radius: var(--radius-md);
+        background: var(--danger-light);
+        color: var(--danger);
+        font-size: 1.35rem;
+        font-weight: 600;
+        line-height: 1.5;
+
+        svg {
+            flex-shrink: 0;
+            margin-top: .1rem;
+        }
+    }
+
+    .impact_list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            align-items: flex-start;
+            gap: .8rem;
+            color: var(--text-soft);
+            font-size: 1.35rem;
+            line-height: 1.5;
+
+            svg {
+                flex-shrink: 0;
+                margin-top: .2rem;
+                color: var(--text-muted);
+            }
+
+            strong {
+                color: var(--text);
+            }
+        }
+    }
+}

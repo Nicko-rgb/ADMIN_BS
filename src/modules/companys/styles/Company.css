@@ -153,6 +153,7 @@
                     .menu_item {
                         display: flex;
                         align-items: center;
+                        justify-content: start;
                         gap: .8rem;
                         width: 100%;
                         padding: .8rem 1rem;
@@ -179,6 +180,20 @@
                         &:disabled {
                             color: var(--disabled-text);
                             cursor: progress;
+                        }
+
+                        &.danger {
+                            color: var(--danger);
+
+                            svg {
+                                color: var(--danger);
+                            }
+
+                            &:hover:not(:disabled),
+                            &:focus-visible {
+                                background: var(--danger-light);
+                                color: var(--danger);
+                            }
                         }
                     }
                 }

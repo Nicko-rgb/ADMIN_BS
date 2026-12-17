@@ -221,7 +221,7 @@ const UsersList = () => {
                 onClose={cancelDelete}
                 variant="danger"
                 title="Eliminar usuario"
-                description={`${deleteTarget ? fullName(deleteTarget) : ''} dejará de existir en el panel: pierde el acceso, sus asignaciones y permisos, y su correo no se podrá volver a registrar. Su historial de reservas y pagos se conserva.`}
+                description={`${deleteTarget ? fullName(deleteTarget) : ''} dejará de existir en el panel: pierde el acceso, sus asignaciones y permisos, y su correo queda libre para un nuevo registro. Su historial de reservas y pagos se conserva.`}
                 primaryAction={{ label: 'Eliminar', onClick: confirmDelete, icon: Trash2 }}
                 secondaryAction={{ label: 'Cancelar', onClick: cancelDelete }}
             />
