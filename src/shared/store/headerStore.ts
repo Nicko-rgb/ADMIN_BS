@@ -7,9 +7,9 @@ import { useSessionStore } from './sessionStore';
 import type { HeaderConfig, HeaderTourState } from '../interfaces/header.interface';
 
 /** Nombre de la aplicación que se usa como título por defecto y como sufijo. */
-export const APP_NAME = 'Admin BS';
+export const APP_NAME = 'BS Plataforma';
 
-/** Arma el título del documento: "Página - Admin BS" o solo "Admin BS". */
+/** Arma el título del documento: "Página - BS Plataforma" o solo "BS Plataforma". */
 export const formatDocumentTitle = (title?: string): string => {
     const pageTitle = title?.trim();
     return pageTitle ? `${pageTitle} - ${APP_NAME}` : APP_NAME;

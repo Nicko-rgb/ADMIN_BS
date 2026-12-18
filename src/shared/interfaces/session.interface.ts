@@ -27,8 +27,8 @@ export interface ContextSucursal {
     publicId: string;
     name: string;
     access: boolean;
-    countryId: number | null;
-    address: string | null;
+    countryId: number;
+    address: string;
     status: 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE' | null;
     openTime: string | null;
     /** 'HH:mm' — '24:00' representa fin del día. */
@@ -42,7 +42,7 @@ export interface ContextCompany {
     isPrimary: boolean;
     publicId: string;
     name: string;
-    countryId: number | null;
+    countryId: number;
     access: boolean;
     sucursales: ContextSucursal[];
 }

@@ -44,6 +44,14 @@ button {
         &:hover:not(:disabled) { background: var(--primary-dark); color: var(--text-white); }
     }
 
+    /* PRIMARY LIGHT */
+    &.btn_app_primary-light {
+        background: var(--primary-light);
+        color: var(--primary);
+        border-color: var(--primary-light);
+        &:hover:not(:disabled) { border-color: var(--primary); }
+    }
+
     /* SECONDARY */
     &.btn_app_secondary {
         background: var(--secondary);
