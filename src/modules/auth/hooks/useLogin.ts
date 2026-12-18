@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
 import toast from '../../../shared/utils/toast';
 import { AuthService } from '../service/authService';
 import { useSessionStore } from '../../../shared/store/sessionStore';
@@ -11,7 +10,6 @@ export const useLogin = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const navigate = useNavigate();
     const setSession = useSessionStore((state) => state.setSession);
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -21,7 +19,6 @@ export const useLogin = () => {
             const { data: session, message } = await AuthService.loginAdmin({ email, password });
             setSession(session);
             toast.success(message);
-            navigate('/home');
         } catch (err) {
             toast.error(handleApiError(err));
         } finally {

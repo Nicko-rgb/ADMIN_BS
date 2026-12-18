@@ -1,4 +1,3 @@
-import type { MedibleImageFile } from '../../../shared/components/MedibleImage';
 import type { PaymentType } from '../../../shared/interfaces/catalog.interface';
 
 /** Error de la carga principal de la página — mismo criterio que el resto del módulo. */
@@ -98,6 +97,5 @@ export interface ManualPaymentAccount {
     account_name: string | null;
     account_number: string | null;
     qr_url: string | null;
-    qr: MedibleImageFile | null;
     bank_name: string | null;
 }

@@ -109,8 +109,15 @@ export const MercadoPagoConnection = ({
 
                 {!isConnected && (
                     <div className="mp_steps">
-                        <p>Te llevaremos a Mercado Pago para que inicies sesión y autorices a Booking Sport. Después volverás aquí.</p>
-                        <p>Necesitas una cuenta de Mercado Pago de Perú. Si no tienes una, puedes crearla gratis.</p>
+                        <p>
+                            Conecta la cuenta de Mercado Pago <strong>donde quieres recibir el dinero de las reservas</strong>.
+                            Te llevaremos a Mercado Pago para iniciar sesión y autorizar a Booking Sport; después volverás aquí.
+                        </p>
+                        <p>
+                            ¿No tienes cuenta? Créala gratis en esa misma pantalla. Te recomendamos <strong>Cuenta negocio</strong> (pide
+                            RUC y ser representante legal), pero también puedes elegir <strong>Cuenta personal</strong> (solo pide DNI).
+                        </p>
+                        <p>La cuenta debe ser de Perú. No conectes la cuenta personal de un empleado: el dinero iría a esa persona.</p>
                     </div>
                 )}
 
