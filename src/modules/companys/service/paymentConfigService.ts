@@ -1,6 +1,7 @@
 import { apiService } from '../../../shared/utils/apiService';
+import type { PaymentType } from '../../../shared/interfaces/catalog.interface';
 import type {
-    PaymentConfigPaymentType, ManualPaymentAccount, ManualPaymentAccountFormValues,
+    ManualPaymentAccount, ManualPaymentAccountFormValues,
     ConnectMercadoPagoPayload, ConnectMercadoPagoResult, MercadoPagoStatus,
 } from '../interfaces/paymentConfig.interface';
 
@@ -37,7 +38,7 @@ class PaymentConfigService {
 
 
     // Tipos activos del país de la sucursal + los globales (country_id null).
-    static async listPaymentTypesByCountry(countryId: number): Promise<PaymentConfigPaymentType[]> {
+    static async listPaymentTypesByCountry(countryId: number): Promise<PaymentType[]> {
         const res = await apiService.get(`/system/payment-types/${countryId}/payment-country`);
         return res.data.data;
     }

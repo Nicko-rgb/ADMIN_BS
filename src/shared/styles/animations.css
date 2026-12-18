@@ -93,6 +93,12 @@
     to { opacity: 0; transform: scale(2); }
 }
 
+/* Brillo que recorre un placeholder de carga (skeleton). */
+@keyframes skeleton-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
 /* ── Clases utilitarias ──────────────────────────────────────────────────── */
 .anim_fade_in { animation: fade-in var(--anim-duration, .25s) var(--anim-easing, ease-out) both; }
 .anim_fade_out { animation: fade-out var(--anim-duration, .25s) var(--anim-easing, ease-in) both; }
