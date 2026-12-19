@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import BookingService from '../service/bookingService';
 import { handleApiError } from '../../../shared/utils/errorHandler';
+import toast from '../../../shared/utils/toast';
 import type { BookingDateRange, BookingStoreState } from '../interfaces/booking.interface';
 
 /** Identifica la petición vigente: espacio + rango visible. */
@@ -22,8 +23,6 @@ const resetRequest = () => {
 /**
  * Reservas del espacio y rango visibles. Es la fuente de verdad del calendario;
  * la agrupación y el posicionamiento (slots) se derivan en `useBooking`.
- * Las acciones `upsertBooking`/`removeBooking` dejan lista la actualización
- * puntual para un futuro canal en tiempo real.
  */
 export const useBookingStore = create<BookingStoreState>((set, get) => ({
     spacePublicId: null,
@@ -69,8 +68,20 @@ export const useBookingStore = create<BookingStoreState>((set, get) => ({
         await get().loadBookings(activeRequest.spacePublicId, activeRequest.range, { force: true });
     },
 
+    refreshDay: async (date) => {
+        if (!activeRequest) return;
+        const { spacePublicId } = activeRequest;
+        const version = requestVersion;
+        try {
+            const bookings = await BookingService.listByRange(spacePublicId, { start_date: date, end_date: date });
+            if (version === requestVersion) bookings.forEach(get().upsertBooking);
+        } catch (error) {
+            toast.error(handleApiError(error));
+        }
+    },
+
     upsertBooking: (booking) => {
-        // Un evento en tiempo real solo afecta al rango que se está mostrando.
+        // Solo afecta al rango que se está mostrando.
         if (!activeRequest) return;
         if (booking.bookingDate < activeRequest.range.start_date || booking.bookingDate > activeRequest.range.end_date) return;
         set((state) => ({

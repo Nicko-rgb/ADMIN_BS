@@ -142,8 +142,6 @@ const PaymentConfig = () => {
     }
 
     const mpConnected = detail.mpAccount?.connected ?? false;
-    const mpNeedsReconnect = detail.mpAccount?.needsReconnect ?? false;
-    const mpLabel = mpConnected ? 'Ver cuenta' : mpNeedsReconnect ? 'Reconectar' : 'Conectar';
 
     return (
         <div className="payment_config_page">
@@ -229,7 +227,7 @@ const PaymentConfig = () => {
 
                                         <div className="payment_types_grid">
                                             {group.items.map((item) => {
-                                                const { type, account, usesMercadoPago, isCash, isConnected } = item;
+                                                const { type, usesMercadoPago, isCash, isConnected } = item;
                                                 const TypeIcon = categoryIcon(type.category);
                                                 const commission = formatPaymentCommission(type.commissionPercentage, type.fixedCommission, type.countryCurrency);
 
@@ -264,7 +262,7 @@ const PaymentConfig = () => {
                                                             <p className="type_account_note">No requiere conectar una cuenta.</p>
                                                         ) : (
                                                             <Button
-                                                                text={usesMercadoPago ? mpLabel : account ? 'Ver cuenta' : 'Conectar'}
+                                                                text={isConnected ? 'Ver cuenta' : 'Conectar'}
                                                                 icon={Wallet}
                                                                 iconPosition="left"
                                                                 color={isConnected ? 'primary-light' : 'accent'}

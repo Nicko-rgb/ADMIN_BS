@@ -9,6 +9,7 @@ export default defineConfig({
     // Evita CORS en dev: el navegador ve /api/v2 como same-origin, Vite lo reenvía al backend.
     proxy: {
       '/api/v2': 'http://localhost:5020',
+      '/socket.io': { target: 'http://localhost:5020', ws: true },
     },
   },
 })

@@ -68,7 +68,6 @@ export interface MercadoPagoAccount {
 export interface MercadoPagoStatus {
     connected: boolean;
     /** La cuenta existe pero dejó de autorizar los cobros. */
-    needsReconnect: boolean;
     environment: MercadoPagoEnvironment | null;
     account: MercadoPagoAccount | null;
 }
@@ -101,5 +100,4 @@ export interface ManualPaymentAccount {
     qr_url: string | null;
     qr: MedibleImageFile | null;
     bank_name: string | null;
-    isActive: boolean;
 }

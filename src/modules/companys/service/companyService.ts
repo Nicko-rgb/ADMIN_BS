@@ -10,8 +10,8 @@ class CompanyService {
         return { data: res.data.data, pagination: res.data.pagination };
     }
 
-    // Alta de empresa (wizard de 3 pasos) — queda activa de una, sin comunicarse con MercadoPago.
-    static async register(payload: RegisterCompanyPayload): Promise<{ data: CompanyAdmin; message: string }> {
+    // Alta de empresa (wizard de 3 pasos).
+    static async register(payload: RegisterCompanyPayload): Promise<{ data: { publicId: string }; message: string }> {
         const res = await apiService.post('/companys/register', payload);
         return { data: res.data.data, message: res.data.message };
     }

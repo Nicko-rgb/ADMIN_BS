@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import type { CSSProperties, MouseEvent, PointerEvent } from 'react';
 import { BookingEvent } from './BookingEvent';
+import { HoldEvent } from './HoldEvent';
 import { resolveScheduleTime } from '../utils/businessHours';
+import { holdKey } from '../utils/calendarHolds';
 import { dateKey, formatMinutes } from '../../../shared/utils/formatDate';
 import type { CalendarSchedule } from '../interfaces/booking.interface';
 import type { PositionedBookingDay } from '../interfaces/calendarBookings.interface';
@@ -72,9 +74,9 @@ const WeekDayColumn = ({
     };
 
     // Un clic en el fondo de la columna crea una reserva con la fecha y la hora
-    // bajo el puntero. Las reservas y los huecos cerrados no abren el form.
+    // bajo el puntero. Las reservas, los holds y los huecos cerrados no abren el form.
     const handleClick = (event: MouseEvent<HTMLDivElement>) => {
-        if ((event.target as HTMLElement).closest('.calendar_booking, .closed_period')) return;
+        if ((event.target as HTMLElement).closest('.calendar_booking, .calendar_hold, .closed_period')) return;
         const rect = event.currentTarget.getBoundingClientRect();
         if (!rect.height) return;
 
@@ -120,6 +122,14 @@ const WeekDayColumn = ({
                         left: `calc(${item.left}% + 2px)`,
                         width: `calc(${item.width}% - 4px)`,
                     }}
+                />
+            ))}
+
+            {day.holds.map((item) => (
+                <HoldEvent
+                    key={holdKey(item.hold)}
+                    hold={item.hold}
+                    style={{ top: `${item.top}%`, height: `calc(${item.height}% - 2px)` }}
                 />
             ))}
 

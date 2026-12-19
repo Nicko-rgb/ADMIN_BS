@@ -1,0 +1,35 @@
+.booking_calendar .calendar_hold {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: .4rem .6rem;
+    border: 1px dashed var(--bk-accent);
+    border-radius: var(--bk-radius-sm);
+    background: repeating-linear-gradient(135deg,
+        var(--bk-accent-soft) 0, var(--bk-accent-soft) 8px,
+        var(--bk-surface) 8px, var(--bk-surface) 16px);
+    color: var(--bk-accent-text);
+    overflow: hidden;
+    cursor: not-allowed;
+    font-size: 1.1rem;
+    line-height: 1.3;
+
+    .calendar_hold_time,
+    .calendar_hold_label {
+        flex-shrink: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-weight: 600;
+    }
+
+    .calendar_hold_time {
+        font-size: 1rem;
+    }
+}

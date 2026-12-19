@@ -2,6 +2,7 @@ import { apiService } from '../../../shared/utils/apiService';
 import type { BookingData, CreateBookingPayload, RegisterBookingPaymentPayload } from '../interfaces/createBooking.interface';
 import type { PaginatedResponse } from '../../../shared/interfaces/pagination.interface';
 import type { BookingDateRange } from '../interfaces/booking.interface';
+import type { HoldData } from '../interfaces/hold.interface';
 import { loadBookingPages } from '../utils/loadBookingPages';
 
 class BookingService {
@@ -14,6 +15,13 @@ class BookingService {
 
     static listByRange(spacePublicId: string, range: BookingDateRange, signal?: AbortSignal): Promise<BookingData[]> {
         return loadBookingPages((page) => BookingService.listBySpace(spacePublicId, range, page, signal), signal);
+    }
+
+    static async listHolds(spacePublicId: string, range: BookingDateRange, signal?: AbortSignal): Promise<HoldData[]> {
+        const res = await apiService.get(`/bookings/admin/spaces/${encodeURIComponent(spacePublicId)}/holds`, {
+            params: { startDate: range.start_date, endDate: range.end_date }, signal,
+        });
+        return res.data.data;
     }
 
     static async register(spacePublicId: string, payload: CreateBookingPayload): Promise<{ data: BookingData; message: string }> {

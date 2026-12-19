@@ -46,9 +46,8 @@ export default function PaymentAccountForm({ branchName, branchPublicId, payment
                                 <h3>{savedAccount.account_alias || paymentType.name}</h3>
                                 <p><Store size={14} aria-hidden="true" />{branchName}</p>
                             </div>
-                            <span className={`account_details_status ${savedAccount.isActive ? '' : 'inactive'}`}>
-                                {savedAccount.isActive && <CheckCircle2 size={14} aria-hidden="true" />}
-                                {savedAccount.isActive ? 'Activa' : 'Inactiva'}
+                            <span className="account_details_status">
+                                <CheckCircle2 size={14} aria-hidden="true" />Registrada
                             </span>
                         </header>
                         <div className="account_details_body">

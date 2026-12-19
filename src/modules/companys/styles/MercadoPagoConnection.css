@@ -29,19 +29,6 @@
             font-size: 1.2rem;
             line-height: 1.45;
         }
-
-        &.reconnect {
-            border-color: var(--warning);
-            background: var(--warning-light);
-
-            svg {
-                color: var(--warning);
-            }
-
-            strong {
-                color: var(--warning-dark);
-            }
-        }
     }
 
     .mp_details {
