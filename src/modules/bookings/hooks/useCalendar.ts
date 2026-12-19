@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { dateKey, formatMonthYear } from '../../../shared/utils/formatDate';
+import { useBookingStore } from '../store/bookingStore';
 import { useCalendarStore } from '../store/calendarStore';
 import { useTenantStore, useTenantTree } from '../../../shared/store/tenantStore';
 import { useCalendarHoursStore } from '../store/calendarHoursStore';
 import { buildCalendarSchedule, CALENDAR_WEEKDAYS } from '../utils/businessHours';
 import { useBooking } from './useBooking';
+import { useCalendarEvents } from './useCalendarEvents';
 import { positionDayBookings, visibleBookingRange } from '../utils/calendarBookings';
+import { positionDayHolds } from '../utils/calendarHolds';
 import { WEEKDAYS_SHORT, buildMonthCells, buildPeriodLabel, buildVisibleDays, buildWeekDays } from '../utils/calendar';
 import type { CompanyTreeBranch, CompanyTreeSpace } from '../../companys/interfaces/company.interface';
 
@@ -131,6 +134,9 @@ const useCalendar = () => {
         reloadBookings,
     } = useBooking(selectedSpaceId, bookingRange);
 
+    const upsertBooking = useBookingStore((state) => state.upsertBooking);
+    const holds = useCalendarEvents(selectedSpaceId, bookingRange, view);
+
     useEffect(() => {
         void loadHours(selectedSpaceId);
     }, [loadHours, selectedSpaceId]);
@@ -154,8 +160,9 @@ const useCalendar = () => {
             ...day,
             closedRanges: schedule.closedByDay[CALENDAR_WEEKDAYS[day.date.getDay()]] ?? [],
             bookings: positionDayBookings(bookingsByDate[day.key] ?? [], schedule),
+            holds: positionDayHolds(holds, day.key, schedule),
         })),
-        [baseDays, schedule, bookingsByDate],
+        [baseDays, schedule, bookingsByDate, holds],
     );
     const monthLabel = useMemo(() => formatMonthYear(viewDate), [viewDate]);
     const periodLabel = useMemo(
@@ -226,7 +233,7 @@ const useCalendar = () => {
         hasSpaceHours,
         bookingsByDate,
         bookingsCount,
-        reloadBookings,
+        upsertBooking,
         goPrev,
         goNext,
         goPrevMonth,

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link2, RefreshCw, ShieldCheck, TriangleAlert, Unplug, Wallet, X } from 'lucide-react';
+import { Link2, ShieldCheck, Unplug, Wallet, X } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/Button';
 import { FormActions } from '../../../shared/components';
@@ -19,7 +19,7 @@ interface MercadoPagoConnectionProps {
     onChanged: () => void;
 }
 
-// Modal para conectar, reconectar o desconectar la cuenta de Mercado Pago de una sucursal.
+// Modal para conectar o desconectar la cuenta de Mercado Pago de una sucursal.
 export const MercadoPagoConnection = ({
     sucursalPublicId,
     sucursalName,
@@ -33,7 +33,6 @@ export const MercadoPagoConnection = ({
     const isBusy = isConnecting || isDisconnecting;
 
     const isConnected = account?.connected ?? false;
-    const needsReconnect = account?.needsReconnect ?? false;
     const details = account?.account;
 
     const connect = async () => {
@@ -79,16 +78,6 @@ export const MercadoPagoConnection = ({
                     </div>
                 )}
 
-                {needsReconnect && (
-                    <div className="mp_notice reconnect">
-                        <TriangleAlert size={20} />
-                        <div>
-                            <strong>Vuelve a conectar la cuenta</strong>
-                            <p>Mercado Pago ya no autoriza los cobros de esta sucursal.</p>
-                        </div>
-                    </div>
-                )}
-
                 {details && (
                     <dl className="mp_details">
                         <div>
@@ -127,7 +116,7 @@ export const MercadoPagoConnection = ({
 
                 <FormActions>
                     <Button text="Cerrar" icon={X} color="secondary" size="lg" onClick={onClose} disabled={isBusy} />
-                    {(isConnected || needsReconnect) && (
+                    {isConnected && (
                         <Button
                             text="Desconectar"
                             icon={Unplug}
@@ -140,8 +129,8 @@ export const MercadoPagoConnection = ({
                     )}
                     {!isConnected && (
                         <Button
-                            text={needsReconnect ? 'Reconectar' : 'Conectar'}
-                            icon={needsReconnect ? RefreshCw : Link2}
+                            text="Conectar"
+                            icon={Link2}
                             size="lg"
                             loading={isConnecting}
                             disabled={isDisconnecting}

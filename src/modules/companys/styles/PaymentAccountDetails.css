@@ -41,7 +41,6 @@
         background: var(--success-light);
         font-size: 1.1rem;
         font-weight: 600;
-        &.inactive { color: var(--text-muted); background: var(--surface-muted); }
     }
     .account_details_body {
         display: grid;

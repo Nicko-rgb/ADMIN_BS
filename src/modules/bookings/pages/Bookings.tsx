@@ -43,7 +43,7 @@ const Bookings = () => {
         scheduleDurationHours, scheduleStart, scheduleEnd,
         hasBranchWindow, hasSpaces, hasSpaceHours,
         loadingMessage, errorMessage, errorRetry,
-        bookingsByDate, bookingsCount, reloadBookings,
+        bookingsByDate, bookingsCount, upsertBooking,
         goPrev, goNext, goToday, monthLabel, goPrevMonth, goNextMonth, selectDay,
     } = useCalendar();
 
@@ -225,7 +225,7 @@ const Bookings = () => {
                 <CreateBooking
                     {...createBookingContext}
                     onClose={() => setCreateBookingContext(null)}
-                    onCreated={reloadBookings}
+                    onCreated={upsertBooking}
                 />
             )}
 

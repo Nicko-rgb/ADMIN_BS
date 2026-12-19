@@ -131,7 +131,7 @@ const usePaymentConfig = (enabled = true) => {
                 account,
                 usesMercadoPago,
                 isCash: type.code.trim().toUpperCase() === 'CASH',
-                isConnected: usesMercadoPago ? Boolean(detail.mpAccount?.connected) : Boolean(account?.isActive),
+                isConnected: usesMercadoPago ? Boolean(detail.mpAccount?.connected) : Boolean(account),
             };
             groups.set(type.category, [...(groups.get(type.category) ?? []), item]);
         });
