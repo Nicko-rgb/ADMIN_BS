@@ -1,14 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { io, type Socket } from 'socket.io-client';
 
-// Origen del backend sin `/api/v2`; vacío en dev, donde el proxy de Vite reenvía /socket.io.
-const SOCKET_URL = (import.meta.env.VITE_API_URL as string | undefined ?? '').replace(/\/api(?:\/v\d+)?\/?$/, '');
-
 let socket: Socket | null = null;
 
 // Conexión única de la app; conecta recién cuando un componente se une a una sala.
 const getSocket = (): Socket => {
-    socket ??= io(SOCKET_URL || undefined, { transports: ['websocket', 'polling'], autoConnect: false });
+    socket ??= io(import.meta.env.VITE_HOST_SERVER, { transports: ['websocket', 'polling'], autoConnect: false });
     return socket;
 };
 
