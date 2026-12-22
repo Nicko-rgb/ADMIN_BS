@@ -22,7 +22,7 @@ export const groupBookingsByDate = (bookings: BookingData[]): Record<string, Boo
     const groups: Record<string, BookingData[]> = {};
     for (const booking of bookings) (groups[booking.bookingDate] ??= []).push(booking);
     for (const group of Object.values(groups)) {
-        group.sort((a, b) => a.startTime.localeCompare(b.startTime) || a.bookingId - b.bookingId);
+        group.sort((a, b) => a.startTime.localeCompare(b.startTime) || a.publicId.localeCompare(b.publicId));
     }
     return groups;
 };
@@ -35,7 +35,7 @@ export const positionDayBookings = (bookings: BookingData[], axis: TimeRange): P
         const range = bookingTimeRange(booking);
         return { booking, start: Math.max(axis.start, range.start), end: Math.min(axis.end, range.end) };
     }).filter((row) => row.start < row.end)
-        .sort((a, b) => a.start - b.start || b.end - a.end || a.booking.bookingId - b.booking.bookingId);
+        .sort((a, b) => a.start - b.start || b.end - a.end || a.booking.publicId.localeCompare(b.booking.publicId));
 
     const result: PositionedBooking[] = [];
     let group: (typeof intervals[number] & { lane: number })[] = [];

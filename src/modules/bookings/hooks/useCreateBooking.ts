@@ -48,6 +48,8 @@ export const useCreateBooking = ({
     }));
     const errors = validateBookingForm(form);
     const balance = depositBalance(form);
+    const isCollecting = form.payment_status !== 'PENDING';
+    const missingPaymentTypes = isCollecting && (isLoadingPaymentTypes || paymentOptions.length === 0);
 
     const setField = <K extends keyof CreateBookingForm>(name: K) => (value: CreateBookingForm[K]) => {
         if (submitting.current) return;
@@ -66,12 +68,16 @@ export const useCreateBooking = ({
         setSubmitError(null);
         if (Object.keys(errors).length > 0) return;
         // Cobrar dinero al reservar (adelanto o total) exige confirmar pagos.
-        if (!canCreate || (form.payment_status !== 'PENDING' && !canConfirmPayment)) {
+        if (!canCreate || (isCollecting && !canConfirmPayment)) {
             setSubmitError('No tienes los permisos necesarios para registrar esta reserva.');
             return;
         }
-        if (!spacePublicId || isLoadingPaymentTypes || !paymentTypes.some((payment) => payment.id === Number(form.payment_type_id))) {
-            setSubmitError('Selecciona un espacio y un tipo de pago disponible.');
+        if (!spacePublicId) {
+            setSubmitError('Selecciona un espacio.');
+            return;
+        }
+        if (isCollecting && !paymentTypes.some((payment) => payment.id === Number(form.payment_type_id))) {
+            setSubmitError('Selecciona un tipo de pago disponible.');
             return;
         }
 
@@ -97,7 +103,7 @@ export const useCreateBooking = ({
 
     return {
         form, setField, errors: showErrors ? errors : {}, handleSubmit, close,
-        isSubmitting, submitError, canCreate, canConfirmPayment, balance,
+        isSubmitting, submitError, canCreate, canConfirmPayment, balance, isCollecting, missingPaymentTypes,
         paymentOptions, isLoadingPaymentTypes, retryPaymentTypes: loadPaymentTypes,
     };
 };

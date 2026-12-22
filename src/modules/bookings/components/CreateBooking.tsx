@@ -16,11 +16,11 @@ interface CreateBookingProps extends CreateBookingContext {
 export const CreateBooking = ({ spaceName, branchName, ...args }: CreateBookingProps) => {
     const {
         form, setField, errors, handleSubmit, close, isSubmitting, submitError,
-        canCreate, canConfirmPayment, balance, paymentOptions, isLoadingPaymentTypes, retryPaymentTypes,
+        canCreate, canConfirmPayment, balance, isCollecting, missingPaymentTypes, paymentOptions, isLoadingPaymentTypes, retryPaymentTypes,
     } = useCreateBooking(args);
 
     const paymentHint = {
-        PENDING: 'Todo el pago quedará pendiente de cobro.',
+        PENDING: 'Todo el pago quedará pendiente; el tipo de pago se elige al cobrar.',
         DEPOSIT: balance ? `Saldo pendiente a cobrar en la cancha: ${balance}` : 'Ingresa el adelanto recibido; el resto quedará pendiente.',
         PAID: 'El pago total se registrará como cobrado.',
     }[form.payment_status];
@@ -53,15 +53,6 @@ export const CreateBooking = ({ spaceName, branchName, ...args }: CreateBookingP
                     </FormSection>
 
                     <FormSection title="Pago" icon={CreditCard}>
-                        <FormRow>
-                            <SelectField name="booking_payment_type" label="Tipo de pago" value={form.payment_type_id} onChange={(e) => setField('payment_type_id')(String(e.target.value))} options={paymentOptions} placeholder={isLoadingPaymentTypes ? 'Cargando tipos de pago…' : 'Selecciona un tipo de pago'} disabled={isSubmitting || isLoadingPaymentTypes} required error={errors.payment_type_id} />
-                        </FormRow>
-                        {!isLoadingPaymentTypes && paymentOptions.length === 0 && (
-                            <div className="booking_form_feedback" role="status">
-                                <span>No hay tipos de pago disponibles.</span>
-                                <Button type="button" text="Reintentar" icon={RefreshCw} color="secondary" size="sm" onClick={() => void retryPaymentTypes()} disabled={isSubmitting} />
-                            </div>
-                        )}
                         {canConfirmPayment && (
                             <FormRow>
                                 <SelectField name="booking_payment_status" label="Pago al reservar" value={form.payment_status} onChange={(e) => setField('payment_status')(e.target.value as BookingPaymentStatus)} options={INITIAL_PAYMENT_OPTIONS} disabled={isSubmitting} showDefaultOption={false} />
@@ -69,6 +60,17 @@ export const CreateBooking = ({ spaceName, branchName, ...args }: CreateBookingP
                                     <InputField name="booking_deposit" label="Adelanto recibido" type="number" inputMode="decimal" min="0.01" step="0.01" value={form.deposit_amount} onChange={(e) => setField('deposit_amount')(e.target.value)} placeholder="0.00" required error={errors.deposit_amount} />
                                 )}
                             </FormRow>
+                        )}
+                        {isCollecting && (
+                            <FormRow>
+                                <SelectField name="booking_payment_type" label="Tipo de pago" value={form.payment_type_id} onChange={(e) => setField('payment_type_id')(String(e.target.value))} options={paymentOptions} placeholder={isLoadingPaymentTypes ? 'Cargando tipos de pago…' : 'Selecciona un tipo de pago'} disabled={isSubmitting || isLoadingPaymentTypes} required error={errors.payment_type_id} />
+                            </FormRow>
+                        )}
+                        {isCollecting && !isLoadingPaymentTypes && paymentOptions.length === 0 && (
+                            <div className="booking_form_feedback" role="status">
+                                <span>No hay tipos de pago disponibles.</span>
+                                <Button type="button" text="Reintentar" icon={RefreshCw} color="secondary" size="sm" onClick={() => void retryPaymentTypes()} disabled={isSubmitting} />
+                            </div>
                         )}
                         <p className="booking_form_hint">{paymentHint}</p>
                     </FormSection>
@@ -82,7 +84,7 @@ export const CreateBooking = ({ spaceName, branchName, ...args }: CreateBookingP
                 {!canCreate && <p className="booking_form_error" role="alert">No tienes permisos para registrar reservas manuales.</p>}
                 <FormActions>
                     <Button text="Cancelar" icon={X} size="lg" color="secondary" type="button" onClick={close} disabled={isSubmitting} />
-                    <Button text="Crear reserva" icon={CalendarPlus} size="lg" type="submit" loading={isSubmitting} disabled={!canCreate || isLoadingPaymentTypes || paymentOptions.length === 0} />
+                    <Button text="Crear reserva" icon={CalendarPlus} size="lg" type="submit" loading={isSubmitting} disabled={!canCreate || missingPaymentTypes} />
                 </FormActions>
             </form>
         </Modal>

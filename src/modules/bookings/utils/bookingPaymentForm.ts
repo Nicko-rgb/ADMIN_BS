@@ -1,6 +1,6 @@
 import type { FormErrors } from '../../../shared/utils/forms';
 import type {
-    BookingPaymentState, BookingPaymentStatus, PaymentConcept,
+    BookingPaymentState, BookingPaymentStatus, PaymentConcept, PaymentMovementData,
     RegisterBookingPaymentForm, RegisterBookingPaymentPayload,
 } from '../interfaces/createBooking.interface';
 
@@ -29,11 +29,15 @@ export const INITIAL_PAYMENT_OPTIONS: { value: BookingPaymentStatus; label: stri
 ];
 
 export const PAYMENT_STATE_LABELS: Record<BookingPaymentState, string> = {
-    PENDING: 'Pago pendiente', PARTIAL: 'Adelanto pagado', PAID: 'Pagado',
+    PENDING: 'Pago pendiente', PARTIAL: 'Adelanto pagado', PAID: 'Pagado', CANCELED: 'Pago cancelado',
 };
 
 export const PAYMENT_CONCEPT_LABELS: Record<PaymentConcept, string> = {
     FULL: 'Pago total', DEPOSIT: 'Adelanto', BALANCE: 'Saldo',
+};
+
+export const MOVEMENT_STATUS_LABELS: Record<PaymentMovementData['status'], string> = {
+    AWAITING_APPROVAL: 'Por aprobar', PAID: 'Cobrado', FAILED: 'Rechazado', CANCELED: 'Cancelado', REFUNDED: 'Devuelto',
 };
 
 /** Cobro posterior: el formulario empieza con el saldo completo como monto sugerido. */

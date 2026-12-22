@@ -85,13 +85,13 @@ export const useBookingStore = create<BookingStoreState>((set, get) => ({
         if (!activeRequest) return;
         if (booking.bookingDate < activeRequest.range.start_date || booking.bookingDate > activeRequest.range.end_date) return;
         set((state) => ({
-            bookings: state.bookings.some((item) => item.bookingId === booking.bookingId)
-                ? state.bookings.map((item) => (item.bookingId === booking.bookingId ? booking : item))
+            bookings: state.bookings.some((item) => item.publicId === booking.publicId)
+                ? state.bookings.map((item) => (item.publicId === booking.publicId ? booking : item))
                 : [...state.bookings, booking],
         }));
     },
 
-    removeBooking: (bookingId) => set((state) => ({
-        bookings: state.bookings.filter((item) => item.bookingId !== bookingId),
+    removeBooking: (publicId) => set((state) => ({
+        bookings: state.bookings.filter((item) => item.publicId !== publicId),
     })),
 }));

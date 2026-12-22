@@ -48,6 +48,13 @@
         font-style: italic;
     }
 
+    .booking_detail_actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1.2rem;
+    }
+
     .booking_detail_feedback {
         display: flex;
         align-items: center;

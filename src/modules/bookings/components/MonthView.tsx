@@ -29,7 +29,7 @@ export const MonthView = ({ monthDays, monthCells, bookingsByDate, onSelectDay, 
                     <span className="month_num">{cell.dayNumber}</span>
                     <div className="month_bookings">
                         {(bookingsByDate[cell.key] ?? []).map((booking) => (
-                            <BookingEvent key={booking.bookingId} booking={booking} compact onSelect={onSelectBooking} />
+                            <BookingEvent key={booking.publicId} booking={booking} compact onSelect={onSelectBooking} />
                         ))}
                     </div>
                 </div>

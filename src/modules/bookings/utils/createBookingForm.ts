@@ -49,7 +49,7 @@ export const validateBookingForm = (form: CreateBookingForm): FormErrors<CreateB
         if (deposit === null) errors.deposit_amount = 'Ingresa un adelanto positivo con hasta 2 decimales';
         else if (total !== null && deposit >= total) errors.deposit_amount = 'El adelanto debe ser menor al precio total; si se cobró todo, elige "Pago completo"';
     }
-    if (!Number.isSafeInteger(Number(form.payment_type_id)) || Number(form.payment_type_id) <= 0) errors.payment_type_id = 'Selecciona un tipo de pago';
+    if (form.payment_status !== 'PENDING' && (!Number.isSafeInteger(Number(form.payment_type_id)) || Number(form.payment_type_id) <= 0)) errors.payment_type_id = 'Selecciona un tipo de pago';
     if (form.notes.trim().length > 2000) errors.notes = 'Máximo 2000 caracteres';
     return errors;
 };
@@ -63,8 +63,8 @@ export const toCreateBookingPayload = (form: CreateBookingForm): CreateBookingPa
     start_time: form.start_time,
     end_time: bookingEndTime(form.end_time),
     total_amount: Number(form.total_amount),
-    payment_type_id: Number(form.payment_type_id),
     payment_status: form.payment_status,
+    ...(form.payment_status !== 'PENDING' ? { payment_type_id: Number(form.payment_type_id) } : {}),
     ...(form.payment_status === 'DEPOSIT' ? { deposit_amount: Number(form.deposit_amount.trim()) } : {}),
     notes: form.notes.trim() || null,
 });

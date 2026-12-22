@@ -17,9 +17,9 @@ export const BookingEvent = ({ booking, compact = false, style, onSelect }: Book
     const name = [booking.client?.firstName, booking.client?.lastName].filter(Boolean).join(' ') || 'Sin nombre';
     const hours = `${booking.startTime}–${booking.endTime}`;
     const status = BOOKING_STATUS_LABELS[booking.status];
-    const { currency, pendingAmount, status: paymentState } = booking.paymentSummary;
+    const { currency, pendingAmount, status: paymentState } = booking.payment;
     const amount = formatMoney(booking.totalAmount, currency);
-    const pending = paymentState === 'PAID' ? null : formatMoney(pendingAmount, currency);
+    const pending = Number(pendingAmount) > 0 ? formatMoney(pendingAmount, currency) : null;
     const description = `${booking.bookingDate}, ${hours}. ${name}. ${status}. ${amount}. ${PAYMENT_STATE_LABELS[paymentState]}${pending ? `, debe ${pending}` : ''}`;
 
     // Clic dentro de la columna/celda: no debe abrir también el alta ni cambiar de día.

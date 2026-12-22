@@ -30,8 +30,18 @@ class BookingService {
     }
 
     /** Cobro posterior (ej. el saldo en la cancha). Devuelve la reserva con sus pagos actualizados. */
-    static async registerPayment(bookingId: number, payload: RegisterBookingPaymentPayload): Promise<{ data: BookingData; message: string }> {
-        const res = await apiService.post(`/bookings/admin/bookings/${encodeURIComponent(bookingId)}/payments`, payload);
+    static async registerPayment(bookingPublicId: string, payload: RegisterBookingPaymentPayload): Promise<{ data: BookingData; message: string }> {
+        const res = await apiService.post(`/bookings/admin/bookings/${encodeURIComponent(bookingPublicId)}/payments`, payload);
+        return { data: res.data.data, message: res.data.message };
+    }
+
+    static async confirm(bookingPublicId: string): Promise<{ data: BookingData; message: string }> {
+        const res = await apiService.patch(`/bookings/admin/bookings/${encodeURIComponent(bookingPublicId)}/confirm`);
+        return { data: res.data.data, message: res.data.message };
+    }
+
+    static async cancel(bookingPublicId: string): Promise<{ data: BookingData; message: string }> {
+        const res = await apiService.patch(`/bookings/admin/bookings/${encodeURIComponent(bookingPublicId)}/cancel`, {});
         return { data: res.data.data, message: res.data.message };
     }
 }

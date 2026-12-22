@@ -12,6 +12,8 @@ export const useCalendarEvents = (spacePublicId: string | null, range: BookingDa
 
     useSocket<HoldData>({ spacePublicId, startDate: range.start_date, endDate: range.end_date }, {
         'booking:created': ({ date }) => { void refreshDay(date); },
+        'booking:updated': ({ date }) => { void refreshDay(date); },
+        'booking:released': ({ date }) => { void refreshDay(date); },
         'hold:created': upsertHold,
         'hold:extended': upsertHold,
         'hold:released': removeHold,

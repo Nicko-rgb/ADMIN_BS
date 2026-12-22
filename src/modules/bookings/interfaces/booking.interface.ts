@@ -78,7 +78,7 @@ export interface BookingStoreState {
     /** Vuelve a pedir las reservas de una fecha visible sin vaciar el calendario. */
     refreshDay: (date: string) => Promise<void>;
     upsertBooking: (booking: BookingData) => void;
-    removeBooking: (bookingId: number) => void;
+    removeBooking: (publicId: string) => void;
 }
 
 /* ── Grilla de horarios ───────────────────────────────────────────────────── */

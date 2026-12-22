@@ -8,7 +8,7 @@ export type BookingPaymentStatus = 'PENDING' | 'DEPOSIT' | 'PAID';
 export type PaymentConcept = 'FULL' | 'DEPOSIT' | 'BALANCE';
 
 /** Estado de cobro de la reserva, derivado por el backend de sus pagos. */
-export type BookingPaymentState = 'PENDING' | 'PARTIAL' | 'PAID';
+export type BookingPaymentState = 'PENDING' | 'PARTIAL' | 'PAID' | 'CANCELED';
 
 export interface CreateBookingForm {
     first_name: string;
@@ -19,6 +19,7 @@ export interface CreateBookingForm {
     start_time: string;
     end_time: string;
     total_amount: string;
+    /** Solo se usa si se cobró algo (`DEPOSIT` o `PAID`). */
     payment_type_id: string;
     payment_status: BookingPaymentStatus;
     /** Solo se usa con `payment_status = DEPOSIT`. */
@@ -32,45 +33,52 @@ export interface CreateBookingPayload {
     start_time: string;
     end_time: string;
     total_amount: number;
-    payment_type_id: number;
+    payment_type_id?: number;
     payment_status: BookingPaymentStatus;
     deposit_amount?: number;
     notes: string | null;
 }
 
-export interface BookingPaymentData {
-    paymentId: number;
+/** Cobro de un pago: adelanto, saldo o pago único. */
+export interface PaymentMovementData {
+    publicId: string;
     concept: PaymentConcept;
     paymentTypeId: number;
     paymentTypeName: string | null;
+    /** true si se cobró por una pasarela; false si fue presencial. */
+    isOnline: boolean;
     amount: string;
-    currency: string;
-    method: 'ONLINE' | 'IN_PERSON';
-    status: 'PENDING' | 'AWAITING_APPROVAL' | 'PAID' | 'FAILED' | 'CANCELED' | 'REFUNDED';
+    status: 'AWAITING_APPROVAL' | 'PAID' | 'FAILED' | 'CANCELED' | 'REFUNDED';
     paymentDate: string | null;
     createdAt: string;
 }
 
+/** Pago (recibo) de la reserva, con sus montos calculados por el backend. */
+export interface BookingPaymentData {
+    publicId: string;
+    receiptNumber: string;
+    currency: string;
+    discountAmount: string;
+    totalAmount: string;
+    paidAmount: string;
+    pendingAmount: string;
+    status: BookingPaymentState;
+    movements: PaymentMovementData[];
+}
+
 export interface BookingData {
-    bookingId: number;
+    publicId: string;
     bookingDate: string;
     startTime: string;
     endTime: string;
-    durationMinutes: number | null;
+    durationMinutes: number;
     status: 'PENDING' | 'CONFIRMED' | 'CANCELED' | 'COMPLETED' | 'NO_SHOW' | 'REJECTED';
     totalAmount: string;
     notes: string | null;
+    cancellationReason: string | null;
     createdAt: string;
     client: { publicId: string; firstName: string | null; lastName: string | null; phone: string | null; email: string | null } | null;
-    /** Cobrado y pendiente de la reserva, calculado por el backend. */
-    paymentSummary: {
-        currency: string | null;
-        paidAmount: string;
-        pendingAmount: string;
-        status: BookingPaymentState;
-    };
-    /** Movimientos de dinero en orden de registro (adelanto, saldo o pago único). */
-    payments: BookingPaymentData[];
+    payment: BookingPaymentData;
 }
 
 /** Cobro posterior de una reserva — el saldo completo o una parte. */

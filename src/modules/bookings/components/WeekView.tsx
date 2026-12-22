@@ -113,7 +113,7 @@ const WeekDayColumn = ({
             ))}
             {day.bookings.map((item) => (
                 <BookingEvent
-                    key={item.booking.bookingId}
+                    key={item.booking.publicId}
                     booking={item.booking}
                     onSelect={onSelectBooking}
                     style={{
