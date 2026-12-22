@@ -83,6 +83,8 @@ export interface SucursalPayload {
     website?: string | null;
 }
 
+export type SucursalExpandable = 'description' | 'features' | 'socials';
+
 export type SucursalModal = 'sucursal-edit' | `sucursal-config-${SucursalConfigTab}` | 'sucursal-banner' | 'space-register';
 
 export type SocialNetwork = 'facebook' | 'instagram' | 'tiktok' | 'youtube' | 'whatsapp';

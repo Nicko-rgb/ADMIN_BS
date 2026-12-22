@@ -56,7 +56,7 @@ export const sucursalTours: PageTourMap = {
         {
             target: 'sucursal-menu',
             title: 'Acciones de la sucursal',
-            description: 'Cambia la imagen de portada, vuelve a tu empresa, configura las cuentas de pago y crea promociones.',
+            description: 'Cambia la imagen de portada, mira tu empresa, configura las cuentas de pago y crea promociones.',
             side: 'left',
         },
         {
@@ -81,19 +81,19 @@ export const sucursalTours: PageTourMap = {
             target: 'sucursal-schedule',
             title: 'Horario',
             description: 'Apertura y cierre de la sucursal. Los horarios de cada espacio se cargan dentro de este rango.',
-            side: 'left',
+            side: 'top',
         },
         {
             target: 'sucursal-price',
             title: 'Precio desde',
             description: 'El precio más bajo que se muestra en el portal para atraer a tus clientes.',
-            side: 'left',
+            side: 'top',
         },
         {
             target: 'sucursal-socials',
             title: 'Redes sociales',
             description: 'Enlaces a tus redes y a WhatsApp que se muestran en el portal de reservas.',
-            side: 'left',
+            side: 'top',
         },
         {
             target: 'sucursal-space-add',

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { usePermission } from '../../../shared/hooks/usePermission';
 import { useEntityNavigation } from '../../../shared/hooks/useHeader';
@@ -11,13 +11,15 @@ import SucursalConfigService from '../service/sucursalConfigService';
 import SpaceService from '../service/spaceService';
 import type { BannerFile } from '../service/sucursalService';
 import type { SpaceListItem } from '../interfaces/space.interface';
-import type { SucursalDetail, EntityStatus, SucursalModal, SucursalSocialLink, SucursalSetupGuide } from '../interfaces/sucursal.interface';
+import type { SucursalDetail, EntityStatus, SucursalModal, SucursalSocialLink, SucursalSetupGuide, SucursalExpandable } from '../interfaces/sucursal.interface';
 import type { SucursalConfig, SucursalConfigTab } from '../interfaces/sucursalConfig.interface';
 import { usePageTour } from '../../../shared/hooks/usePageTour';
 import { sucursalTours } from '../tours';
 
 const SUCURSAL_MODALS: SucursalModal[] = ['sucursal-edit', 'sucursal-config-operativo', 'sucursal-config-redes', 'sucursal-banner', 'space-register'];
 const CONFIG_TABS: SucursalConfigTab[] = ['operativo', 'redes'];
+const FEATURES_LIMIT = 5;
+const SOCIALS_LIMIT = 4;
 
 export type SucursalErrorStatus = 'not_found' | 'forbidden' | 'unknown';
 
@@ -58,6 +60,9 @@ export const useSucursal = () => {
     const [errorMessage, setErrorMessage] = useState('');
     const [reloadToken, setReloadToken] = useState(0);
     const [isTogglingStatus, setIsTogglingStatus] = useState(false);
+    const [expanded, setExpanded] = useState<Record<SucursalExpandable, boolean>>({ description: false, features: false, socials: false });
+    const [isDescriptionClamped, setIsDescriptionClamped] = useState(false);
+    const descriptionRef = useRef<HTMLParagraphElement>(null);
     const { activeModal, openModal, closeModal } = useHashModal(SUCURSAL_MODALS);
 
     const entity = { type: 'sucursal', publicId, tenantId: sucursal?.tenantId } as const;
@@ -176,12 +181,30 @@ export const useSucursal = () => {
     const coordinates = sucursal?.latitude && sucursal?.longitude ? `${sucursal.latitude}, ${sucursal.longitude}` : null;
     const mapsUrl = coordinates ? `https://www.google.com/maps?q=${sucursal?.latitude},${sucursal?.longitude}` : null;
 
+    const toggleExpanded = (block: SucursalExpandable) => setExpanded((prev) => ({ ...prev, [block]: !prev[block] }));
+    const visibleFeatures = expanded.features ? features : features.slice(0, FEATURES_LIMIT);
+    const visibleSocials = expanded.socials ? socials : socials.slice(0, SOCIALS_LIMIT);
+
+    // Detecta si la descripción supera las 4 líneas del recorte (solo mientras está contraída).
+    useEffect(() => {
+        const element = descriptionRef.current;
+        if (!element || expanded.description) return;
+        const check = () => setIsDescriptionClamped(element.scrollHeight > element.clientHeight + 1);
+        check();
+        const observer = new ResizeObserver(check);
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, [sucursal?.description, expanded.description]);
+
     usePageTour('page_sucursal', sucursalTours.page_sucursal, !isLoading && sucursal !== null && !activeModal);
 
     return {
         publicId, entity, sucursal, config, banner, spaces, isLoading, errorStatus, errorMessage,
         retry: reload, isTogglingStatus, handleToggleStatus,
         schedule, features, socials, coordinates, mapsUrl, branchUsage,
+        expanded, toggleExpanded, descriptionRef, isDescriptionClamped, visibleFeatures, visibleSocials,
+        hasMoreFeatures: features.length > FEATURES_LIMIT,
+        hasMoreSocials: socials.length > SOCIALS_LIMIT,
         canEdit: can('sucursal.edit'),
         canConfig: can('sucursal.config'),
         canManagePayments: can('payment.account_manage'),

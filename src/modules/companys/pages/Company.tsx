@@ -55,7 +55,7 @@ const Company = () => {
     }
 
     if (!company) {
-        return <LoadingScreen message="Empresa no encontrada..." size="sm" />;
+        return <NotFoundScreen message="Empresa no encontrada" />;
     }
 
     const { owner } = company;

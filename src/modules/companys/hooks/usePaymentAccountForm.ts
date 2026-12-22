@@ -68,7 +68,7 @@ export default function usePaymentAccountForm(branchId: string, type: PaymentTyp
                 setSavedAccount(account);
                 setIsEditing(account === null);
                 setForm(toForm(account));
-                setSavedQrUrl(account?.qr?.url ?? account?.qr_url ?? null);
+                setSavedQrUrl(account?.qr_url ?? null);
                 setExists(account !== null);
             } catch (err) {
                 if (active) setError(handleApiError(err));
@@ -104,7 +104,7 @@ export default function usePaymentAccountForm(branchId: string, type: PaymentTyp
             setSavedAccount(account);
             setIsEditing(false);
             setForm(toForm(account));
-            setSavedQrUrl(account.qr?.url ?? account.qr_url);
+            setSavedQrUrl(account.qr_url);
             clearQrSelection();
             setExists(true);
             setConfirmDelete(false);

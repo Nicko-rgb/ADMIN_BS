@@ -1,7 +1,7 @@
+import { createElement } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { Bell, CalendarCheck, ChevronDown, LoaderCircle, LogOut, PanelLeftClose, PanelLeftOpen, ShieldUser, UserCircle } from 'lucide-react';
-import { DynamicIcon } from 'lucide-react/dynamic';
-import { useMenu, resolveLucideIconName } from '../hooks/useMenu';
+import { Bell, ChevronDown, LoaderCircle, LogOut, PanelLeftClose, PanelLeftOpen, ShieldUser, UserCircle } from 'lucide-react';
+import { useMenu, getMenuIcon } from '../hooks/useMenu';
 import { useSessionStore } from '../store/sessionStore';
 import { useAppLayout } from '../hooks/useAppLayout';
 import type { MenuIconProps } from '../interfaces/menu.interface';
@@ -11,12 +11,7 @@ import '../styles/AppLayout.css';
 // Ítems por grupo del esqueleto mientras carga el menú.
 const SKELETON_GROUPS = [2, 4, 3];
 
-const MenuIcon = ({ name, ...props }: MenuIconProps) => {
-    if (name === 'TbCalendarCheck') return <CalendarCheck {...props} />;
-
-    const iconName = resolveLucideIconName(name);
-    return iconName ? <DynamicIcon key={iconName} name={iconName} {...props} /> : null;
-};
+const MenuIcon = ({ name, ...props }: MenuIconProps) => createElement(getMenuIcon(name), props);
 
 // Shell del panel admin: sidebar con el menú del usuario (agrupado, con submenús) + área de contenido con las rutas hijas.
 export const AppLayout = () => {

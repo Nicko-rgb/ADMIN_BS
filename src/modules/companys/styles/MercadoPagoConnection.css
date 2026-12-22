@@ -20,13 +20,13 @@
 
         strong {
             color: var(--success-dark);
-            font-size: 1.35rem;
+            font-size: 1.45rem;
         }
 
         p {
             margin: .35rem 0 0;
             color: var(--text-muted);
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             line-height: 1.45;
         }
     }
@@ -51,13 +51,13 @@
         dt {
             flex-shrink: 0;
             color: var(--text-muted);
-            font-size: 1.2rem;
+            font-size: 1.3rem;
         }
 
         dd {
             margin: 0;
             color: var(--text);
-            font-size: 1.3rem;
+            font-size: 1.4rem;
             font-weight: 600;
             text-align: right;
             overflow-wrap: anywhere;
@@ -70,13 +70,18 @@
         gap: .8rem;
         padding: 1.2rem 1.4rem;
         border-radius: var(--radius-sm);
-        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        background: var(--surface);
 
         p {
             margin: 0;
             color: var(--text-muted);
-            font-size: 1.3rem;
+            font-size: 1.4rem;
             line-height: 1.5;
+
+            strong {
+                color: var(--text);
+            }
         }
     }
 }

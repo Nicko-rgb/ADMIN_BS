@@ -34,22 +34,6 @@ const buildSteps = (guide: SucursalSetupGuide, sucursal: SucursalDetail, spaces:
 
     return [
         {
-            key: 'operation',
-            required: true,
-            title: 'Configura la operatividad',
-            description: 'Horario de apertura y cierre del local: es el rango en el que se pueden reservar sus espacios.',
-            isDone: guide.operation,
-            route: `${base}#sucursal-config-operativo`,
-        },
-        {
-            key: 'socials',
-            required: false,
-            title: 'Agrega tus redes sociales',
-            description: 'WhatsApp, Instagram, Facebook y más: tus clientes las ven en el portal para contactarte.',
-            isDone: guide.socials,
-            route: `${base}#sucursal-config-redes`,
-        },
-        {
             key: 'space',
             required: true,
             title: 'Crea un espacio deportivo',
@@ -66,12 +50,28 @@ const buildSteps = (guide: SucursalSetupGuide, sucursal: SucursalDetail, spaces:
             route: spaces[0] ? `/company/space/${spaces[0].publicId}#space-hours` : `${base}#space-register`,
         },
         {
+            key: 'operation',
+            required: true,
+            title: 'Configura la operatividad',
+            description: 'Horario de apertura y cierre del local: es el rango en el que se pueden reservar sus espacios.',
+            isDone: guide.operation,
+            route: `${base}#sucursal-config-operativo`,
+        },
+        {
             key: 'payments',
             required: false,
-            title: 'Configura cuentas de pago',
+            title: 'Tus cuentas de pago',
             description: 'Tus clientes ya pueden pagar en efectivo. Agrega una cuenta manual o conecta Mercado Pago para cobrar por adelantado.',
             isDone: guide.paymentManual || guide.paymentMercadoPago,
             route: `/company/payments/config?tenant=${sucursal.tenantId}&branch=${sucursal.publicId}`,
+        },
+        {
+            key: 'socials',
+            required: false,
+            title: 'Tus redes sociales',
+            description: 'WhatsApp, Instagram, Facebook y más: tus clientes las ven en el portal para contactarte.',
+            isDone: guide.socials,
+            route: `${base}#sucursal-config-redes`,
         },
     ].map(({ isDone, ...step }) => ({ ...step, status: isDone ? 'done' : step.required ? 'pending' : 'optional' }));
 };

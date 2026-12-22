@@ -1,17 +1,35 @@
 import { useEffect, useMemo, useState } from 'react';
-import { iconNames, type IconName } from 'lucide-react/dynamic';
+import {
+    BuildingComplex, CalendarCheck, ChartNoAxesColumn, CircleDot, CreditCard, Crown, FileText, Gauge, Gift, Globe,
+    Grid3x3, House, Layers, MapPin, Menu, ShieldCheck, Tags, Trophy, UsersRound, type LucideIcon,
+} from 'lucide-react';
 import { MenuService } from '../service/menuService';
 import { handleApiError } from '../utils/errorHandler';
 import type { MenuGroup, MenuItem, MenuNode } from '../interfaces/menu.interface';
 
-const normalizeIconName = (name: string): string => name.trim().replace(/-/g, '').toLowerCase();
+// Nombre guardado en la DB (columna icon del menú) → componente de lucide.
+const MENU_ICONS: Record<string, LucideIcon> = {
+    BarChart2: ChartNoAxesColumn,
+    Building2: BuildingComplex,
+    CreditCard,
+    Crown,
+    FileText,
+    Gauge,
+    Gift,
+    Globe,
+    Grid3x3,
+    Home: House,
+    Layers,
+    MapPin,
+    Menu,
+    ShieldCheck,
+    Tags,
+    TbCalendarCheck: CalendarCheck,
+    Trophy,
+    Users2: UsersRound,
+};
 
-const lucideNames = new Map<string, IconName>(
-    iconNames.map((name) => [normalizeIconName(name), name]),
-);
-
-export const resolveLucideIconName = (name: string | null): IconName | null =>
-    name ? lucideNames.get(normalizeIconName(name)) ?? null : null;
+export const getMenuIcon = (name: string | null): LucideIcon => (name && MENU_ICONS[name]) || CircleDot;
 
 /**
  * Agrupa el menú plano del backend por groupTitle y anida los hijos por parentKey,

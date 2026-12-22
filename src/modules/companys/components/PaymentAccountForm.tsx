@@ -23,7 +23,7 @@ export default function PaymentAccountForm({ branchName, branchPublicId, payment
     const { form, exists, loading, error, busy, errors, setField, submit, remove, retry,
         savedAccount, isEditing, startEditing, cancelEditing, confirmDelete, setConfirmDelete, previewUrl, qrFile, qrError, removeQr, pickQr, discardQr, clearQrSelection } = usePaymentAccountForm(branchPublicId, paymentType, onChanged);
     const isWallet = paymentType.category === 'billetera_digital';
-    const qrUrl = savedAccount?.qr?.url ?? savedAccount?.qr_url;
+    const qrUrl = savedAccount?.qr_url;
     const field = (name: keyof ManualPaymentAccountFormValues, label: string, maxLength: number, required = false) => (
         <InputField name={name} label={label} value={form[name]} onChange={(e) => setField(name, e.target.value)}
             maxLength={maxLength} required={required} error={errors[name]} disabled={busy !== null} />

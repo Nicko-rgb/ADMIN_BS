@@ -123,7 +123,7 @@ export const useInvoices = () => {
         subscription,
         subscriptionState: subscription ? resolveSubscriptionState(subscription) : null,
         renewal: subscription ? describeRenewal(subscription) : null,
-        canCancel: isOwnerManager && !subscription.cancelAtPeriodEnd
+        canCancel: isOwnerManager && subscription.isEffective && !subscription.cancelAtPeriodEnd
             && (subscription.status === 'ACTIVE' || subscription.status === 'PAST_DUE'),
         canUpdateCard: isOwnerManager && subscription.gateway === 'MERCADOPAGO' && !!subscription.paymentCard
             && (subscription.status === 'ACTIVE' || subscription.status === 'PAST_DUE'),
