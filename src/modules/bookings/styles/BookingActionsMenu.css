@@ -1,0 +1,74 @@
+.booking_actions {
+    display: flex;
+    align-items: center;
+    padding-left: 1rem;
+    border-left: 1px solid var(--border);
+    anchor-name: --booking-actions;
+    anchor-scope: --booking-actions;
+
+    .booking_actions_trigger {
+        display: flex;
+        padding: .5rem;
+        border: none;
+        border-radius: var(--radius-md);
+        background: transparent;
+        color: var(--text-soft);
+        cursor: pointer;
+
+        &:hover:not(:disabled),
+        &[aria-expanded="true"] {
+            background: var(--gray-medium);
+            color: var(--text);
+        }
+
+        &:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+    }
+
+    /* Menú fijo y anclado al botón: el scroll del panel no lo recorta. */
+    .booking_actions_menu {
+        position: fixed;
+        position-anchor: --booking-actions;
+        top: anchor(bottom);
+        right: anchor(right);
+        position-try-fallbacks: flip-block;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        min-width: 170px;
+        margin: .4rem 0;
+        padding: 4px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        box-shadow: var(--shadow-md);
+        animation: fade-in .15s ease-out both;
+
+        .booking_actions_item {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: .8rem;
+            padding: 7px 10px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text);
+            font-size: 1.3rem;
+            font-weight: 500;
+            cursor: pointer;
+
+            &:disabled {
+                color: var(--disabled-text);
+                cursor: not-allowed;
+            }
+
+            &.confirm:hover:not(:disabled) { background: var(--success-light); color: var(--success-dark); }
+            &.complete:hover:not(:disabled) { background: var(--info-light); color: var(--info-dark); }
+            &.no_show:hover:not(:disabled) { background: var(--warning-light); color: var(--warning-dark); }
+            &.reject:hover:not(:disabled) { background: var(--danger-light); color: var(--danger-dark); }
+        }
+    }
+}

@@ -1,6 +1,6 @@
-import type { BookingData } from '../interfaces/createBooking.interface';
+import type { BookingStatus } from '../interfaces/createBooking.interface';
 import type { BookingCalendarView, BookingDateRange, TimeRange } from '../interfaces/booking.interface';
-import type { PositionedBooking } from '../interfaces/calendarBookings.interface';
+import type { CalendarBooking, PositionedBooking } from '../interfaces/calendarBookings.interface';
 import { toClosingMinutes, toMinutes } from '../../../shared/utils/formatDate';
 
 /** Las claves de las celdas ya son fechas locales YYYY-MM-DD; no convertirlas a UTC. */
@@ -13,14 +13,14 @@ export const visibleBookingRange = (
     return { start_date: cells[0].key, end_date: cells[cells.length - 1].key };
 };
 
-export const bookingTimeRange = (booking: BookingData): TimeRange => ({
+export const bookingTimeRange = (booking: CalendarBooking): TimeRange => ({
     start: toMinutes(booking.startTime),
     end: toClosingMinutes(booking.endTime),
 });
 
-export const groupBookingsByDate = (bookings: BookingData[]): Record<string, BookingData[]> => {
-    const groups: Record<string, BookingData[]> = {};
-    for (const booking of bookings) (groups[booking.bookingDate] ??= []).push(booking);
+export const groupBookingsByDate = (bookings: CalendarBooking[]): Record<string, CalendarBooking[]> => {
+    const groups: Record<string, CalendarBooking[]> = {};
+    for (const booking of bookings) (groups[booking.date] ??= []).push(booking);
     for (const group of Object.values(groups)) {
         group.sort((a, b) => a.startTime.localeCompare(b.startTime) || a.publicId.localeCompare(b.publicId));
     }
@@ -28,7 +28,7 @@ export const groupBookingsByDate = (bookings: BookingData[]): Record<string, Boo
 };
 
 /** Los estados históricos pueden solaparse: cada grupo comparte el ancho en columnas. */
-export const positionDayBookings = (bookings: BookingData[], axis: TimeRange): PositionedBooking[] => {
+export const positionDayBookings = (bookings: CalendarBooking[], axis: TimeRange): PositionedBooking[] => {
     const duration = axis.end - axis.start;
     if (duration <= 0) return [];
     const intervals = bookings.map((booking) => {
@@ -65,7 +65,7 @@ export const positionDayBookings = (bookings: BookingData[], axis: TimeRange): P
     return result;
 };
 
-export const BOOKING_STATUS_LABELS: Record<BookingData['status'], string> = {
+export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
     PENDING: 'Pendiente', CONFIRMED: 'Confirmada', COMPLETED: 'Completada',
     CANCELED: 'Cancelada', REJECTED: 'Rechazada', NO_SHOW: 'No asistió',
 };

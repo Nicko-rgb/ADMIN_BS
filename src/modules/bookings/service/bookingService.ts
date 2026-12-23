@@ -1,26 +1,18 @@
 import { apiService } from '../../../shared/utils/apiService';
-import type { BookingData, CreateBookingPayload, RegisterBookingPaymentPayload } from '../interfaces/createBooking.interface';
-import type { PaginatedResponse } from '../../../shared/interfaces/pagination.interface';
+import type { AdminBookingStatus, BookingData, CreateBookingPayload, RegisterBookingPaymentPayload } from '../interfaces/createBooking.interface';
 import type { BookingDateRange } from '../interfaces/booking.interface';
-import type { HoldData } from '../interfaces/hold.interface';
-import { loadBookingPages } from '../utils/loadBookingPages';
+import type { OccupancySlot } from '../interfaces/calendarBookings.interface';
 
 class BookingService {
-    static async listBySpace(spacePublicId: string, range: BookingDateRange, page = 1, signal?: AbortSignal): Promise<PaginatedResponse<BookingData>> {
-        const res = await apiService.get(`/bookings/admin/spaces/${encodeURIComponent(spacePublicId)}`, {
-            params: { ...range, page, limit: 100 }, signal,
-        });
-        return { data: res.data.data, pagination: res.data.pagination };
-    }
-
-    static listByRange(spacePublicId: string, range: BookingDateRange, signal?: AbortSignal): Promise<BookingData[]> {
-        return loadBookingPages((page) => BookingService.listBySpace(spacePublicId, range, page, signal), signal);
-    }
-
-    static async listHolds(spacePublicId: string, range: BookingDateRange, signal?: AbortSignal): Promise<HoldData[]> {
-        const res = await apiService.get(`/bookings/admin/spaces/${encodeURIComponent(spacePublicId)}/holds`, {
+    static async getSpaceOccupancy(spacePublicId: string, range: BookingDateRange, signal?: AbortSignal): Promise<OccupancySlot[]> {
+        const res = await apiService.get(`/bookings/admin/spaces/${encodeURIComponent(spacePublicId)}/occupancy`, {
             params: { startDate: range.start_date, endDate: range.end_date }, signal,
         });
+        return res.data.data;
+    }
+
+    static async getDetail(bookingPublicId: string, signal?: AbortSignal): Promise<BookingData> {
+        const res = await apiService.get(`/bookings/admin/bookings/${encodeURIComponent(bookingPublicId)}`, { signal });
         return res.data.data;
     }
 
@@ -35,13 +27,8 @@ class BookingService {
         return { data: res.data.data, message: res.data.message };
     }
 
-    static async confirm(bookingPublicId: string): Promise<{ data: BookingData; message: string }> {
-        const res = await apiService.patch(`/bookings/admin/bookings/${encodeURIComponent(bookingPublicId)}/confirm`);
-        return { data: res.data.data, message: res.data.message };
-    }
-
-    static async cancel(bookingPublicId: string): Promise<{ data: BookingData; message: string }> {
-        const res = await apiService.patch(`/bookings/admin/bookings/${encodeURIComponent(bookingPublicId)}/cancel`, {});
+    static async updateStatus(bookingPublicId: string, status: AdminBookingStatus): Promise<{ data: BookingData; message: string }> {
+        const res = await apiService.patch(`/bookings/admin/bookings/${encodeURIComponent(bookingPublicId)}/status`, { status });
         return { data: res.data.data, message: res.data.message };
     }
 }

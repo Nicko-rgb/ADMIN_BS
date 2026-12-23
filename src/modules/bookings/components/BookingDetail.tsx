@@ -1,18 +1,35 @@
-import { CalendarCheck, CalendarDays, CalendarX, HandCoins, History, RefreshCw, Wallet, X } from 'lucide-react';
+import { useState } from 'react';
+import type { AnimationEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { CalendarDays, CalendarX, HandCoins, History, RefreshCw, User, Wallet, X } from 'lucide-react';
+import { LoadingScreen } from '../../../shared/components';
 import { Button } from '../../../shared/components/Button';
 import { Dialog } from '../../../shared/components/Dialog';
 import { FormActions, FormRow, FormSection, InputField, SelectField } from '../../../shared/components/FormComponents';
-import { Modal } from '../../../shared/components/Modal';
+import { BookingActionsMenu } from './BookingActionsMenu';
+import useBookingDetail from '../hooks/useBookingDetail';
 import useBookingPayment from '../hooks/useBookingPayment';
+import useEscapeKey from '../hooks/useEscapeKey';
 import { BOOKING_STATUS_LABELS } from '../utils/calendarBookings';
-import { MOVEMENT_STATUS_LABELS, PAYMENT_CONCEPT_LABELS, PAYMENT_STATE_LABELS, formatMoney } from '../utils/bookingPaymentForm';
-import type { BookingData } from '../interfaces/createBooking.interface';
+import { MOVEMENT_STATUS_LABELS, PAYMENT_CHANNEL_LABELS, PAYMENT_STATE_LABELS, formatMoney } from '../utils/bookingPaymentForm';
+import type { BookingData, BookingDetailContext } from '../interfaces/createBooking.interface';
 import '../styles/BookingDetail.css';
 
-interface BookingDetailProps {
+interface PanelHeaderProps {
+    description: string;
+    onClose: () => void;
+    isDisabled?: boolean;
+}
+
+interface BookingDetailContentProps {
     booking: BookingData;
-    spaceName: string;
-    branchName: string;
+    onBookingChange: (booking: BookingData) => void;
+    description: string;
+    onClose: () => void;
+}
+
+interface BookingDetailProps {
+    detail: BookingDetailContext | null;
     onClose: () => void;
 }
 
@@ -25,48 +42,83 @@ const blockedCollectionHint = (status: BookingData['status']): string => (status
     ? 'No tienes permiso para registrar pagos (payment.confirmed).'
     : `La reserva está ${BOOKING_STATUS_LABELS[status].toLowerCase()}: ya no admite pagos.`;
 
-/** Detalle de una reserva: cuánto se cobró, cuánto falta y el cobro del saldo en la cancha. */
-export const BookingDetail = ({ booking: initialBooking, spaceName, branchName, onClose }: BookingDetailProps) => {
-    const {
-        booking, form, setField, errors, handleSubmit, close, isSubmitting, submitError,
-        canConfirm, canCancel, isCancelOpen, setIsCancelOpen, confirmBooking, cancelBooking,
-        canCollect, hasPending, paymentOptions, isLoadingPaymentTypes, retryPaymentTypes,
-    } = useBookingPayment(initialBooking, onClose);
+const PanelHeader = ({ description, onClose, isDisabled = false }: PanelHeaderProps) => (
+    <header className="booking_panel_header">
+        <span className="booking_panel_icon" aria-hidden="true"><CalendarDays size={20} /></span>
+        <div>
+            <h2>Información de reserva</h2>
+            <p>{description}</p>
+        </div>
+        <button type="button" className="booking_panel_close" onClick={onClose} disabled={isDisabled} aria-label="Cerrar">
+            <X size={18} />
+        </button>
+    </header>
+);
 
-    const { receiptNumber, currency, discountAmount, totalAmount, paidAmount, pendingAmount, status: paymentState, movements } = booking.payment;
+/** Detalle de una reserva: cliente, pago, reservas del pago, movimientos y cobro del saldo. */
+const BookingDetailContent = ({ booking, onBookingChange, description, onClose }: BookingDetailContentProps) => {
+    const {
+        form, setField, errors, handleSubmit, close, isSubmitting, submitError,
+        canConfirm, canReject, isRejectOpen, rejectTarget, askReject, closeReject, confirmBooking, rejectBooking,
+        canCollect, collectStatus, hasPending, paymentOptions, isLoadingPaymentTypes, retryPaymentTypes,
+    } = useBookingPayment(booking, onBookingChange, onClose);
+
+    const { receiptNumber, currency, discountAmount, totalAmount, paidAmount, pendingAmount, status: paymentState, bookings, movements } = booking.payment;
+    const confirmsOthers = bookings.some((item) => item.status === 'PENDING');
+    const surplus = Number(paidAmount) - Number(totalAmount);
+    // Total del pago si se rechaza la reserva elegida.
+    const totalAfterReject = Math.max(0, Number(totalAmount) - Number(rejectTarget?.totalAmount ?? 0));
     const clientName = [booking.client?.firstName, booking.client?.lastName].filter(Boolean).join(' ') || 'Sin nombre';
 
     return (
         <>
-            <Modal isOpen onClose={close} title={clientName} description={`${branchName} · ${spaceName}`} icon={Wallet} isLoading={isSubmitting || isCancelOpen}>
+            <PanelHeader description={description} onClose={close} isDisabled={isSubmitting} />
+            <div className="booking_panel_body" aria-busy={isSubmitting}>
                 <div className="booking_detail">
-                    <FormSection title="Reserva" icon={CalendarDays}>
+                    <FormSection title="Información del cliente" icon={User}>
                         <dl className="booking_detail_facts">
-                            <div><dt>Fecha</dt><dd>{booking.bookingDate}</dd></div>
-                            <div><dt>Horario</dt><dd>{booking.startTime}–{booking.endTime}</dd></div>
-                            <div><dt>Estado</dt><dd>{BOOKING_STATUS_LABELS[booking.status]}</dd></div>
+                            <div><dt>Nombre</dt><dd>{clientName}</dd></div>
                             <div><dt>Teléfono</dt><dd>{booking.client?.phone || '—'}</dd></div>
-                            <div><dt>Recibo</dt><dd>{receiptNumber}</dd></div>
-                            {Number(discountAmount) > 0 && <div><dt>Descuento</dt><dd>{formatMoney(discountAmount, currency)}</dd></div>}
+                            <div><dt>Correo</dt><dd>{booking.client?.email || '—'}</dd></div>
                         </dl>
-                        {booking.notes && <p className="booking_detail_notes">{booking.notes}</p>}
-                        {booking.cancellationReason && <p className="booking_detail_notes">{booking.cancellationReason}</p>}
-                        {(canConfirm || canCancel) && (
-                            <div className="booking_detail_actions">
-                                {canConfirm && <Button text="Confirmar reserva" icon={CalendarCheck} size="sm" type="button" onClick={() => void confirmBooking()} disabled={isSubmitting} />}
-                                {canCancel && <Button text="Cancelar reserva" icon={CalendarX} size="sm" color="danger" type="button" onClick={() => setIsCancelOpen(true)} disabled={isSubmitting} />}
-                            </div>
-                        )}
                     </FormSection>
 
-                    <div className={`booking_detail_totals is_${paymentState.toLowerCase()}`} role="status">
-                        <div><span>Total</span><strong>{formatMoney(totalAmount, currency)}</strong></div>
-                        <div><span>Pagado</span><strong>{formatMoney(paidAmount, currency)}</strong></div>
-                        <div className="is_pending"><span>Pendiente</span><strong>{formatMoney(pendingAmount, currency)}</strong></div>
-                        <p className="booking_detail_state">{PAYMENT_STATE_LABELS[paymentState]}</p>
-                    </div>
+                    <FormSection title="Pago" icon={Wallet}>
+                        <dl className={`booking_detail_facts is_${paymentState.toLowerCase()}`}>
+                            <div><dt>Recibo</dt><dd>{receiptNumber}</dd></div>
+                            <div><dt>Monto</dt><dd>{formatMoney(totalAmount, currency)}</dd></div>
+                            <div><dt>Descuento</dt><dd>{formatMoney(discountAmount, currency)}</dd></div>
+                            <div className="booking_detail_state"><dt>Estado</dt><dd>{PAYMENT_STATE_LABELS[paymentState]}</dd></div>
+                            {hasPending && <div className="booking_detail_state"><dt>Falta pagar</dt><dd>{formatMoney(pendingAmount, currency)}</dd></div>}
+                            {surplus > 0 && <div><dt>Excedente cobrado</dt><dd>{formatMoney(surplus, currency)}</dd></div>}
+                        </dl>
+                    </FormSection>
 
-                    <FormSection title="Pagos" icon={History}>
+                    <FormSection title="Reservas de este pago" icon={CalendarDays}>
+                        <ul className="booking_detail_siblings">
+                            {bookings.map((item) => (
+                                <li key={item.publicId} className={`status_${item.status.toLowerCase()}`} aria-current={item.publicId === booking.publicId || undefined}>
+                                    <div>
+                                        <strong>{item.bookingDate} · {item.startTime}–{item.endTime}</strong>
+                                        <small>{BOOKING_STATUS_LABELS[item.status]}</small>
+                                    </div>
+                                    <strong>{formatMoney(item.totalAmount, currency)}</strong>
+                                    <BookingActionsMenu
+                                        status={item.status}
+                                        label={`${item.bookingDate} ${item.startTime}`}
+                                        canConfirm={canConfirm}
+                                        canReject={canReject}
+                                        isDisabled={isSubmitting}
+                                        onConfirm={() => void confirmBooking(item.publicId)}
+                                        onReject={() => askReject(item)}
+                                    />
+                                </li>
+                            ))}
+                        </ul>
+                        {booking.cancellationReason && <p className="booking_detail_notes">{booking.cancellationReason}</p>}
+                    </FormSection>
+
+                    <FormSection title="Movimiento de Pagos" icon={History}>
                         {movements.length === 0 ? (
                             <p className="booking_detail_empty">Sin pagos registrados.</p>
                         ) : (
@@ -74,8 +126,8 @@ export const BookingDetail = ({ booking: initialBooking, spaceName, branchName, 
                                 {movements.map((movement) => (
                                     <li key={movement.publicId} className={movement.status === 'PAID' ? 'is_paid' : 'is_pending'}>
                                         <div>
-                                            <strong>{PAYMENT_CONCEPT_LABELS[movement.concept] ?? movement.concept}</strong>
-                                            <span>{`${movement.paymentTypeName ?? 'Pago'} · ${movement.isOnline ? 'En línea' : 'Presencial'} · ${movement.status === 'PAID'
+                                            <strong>{movement.paymentTypeName ?? 'Pago'}</strong>
+                                            <span>{`${PAYMENT_CHANNEL_LABELS[movement.channel]} · ${movement.status === 'PAID'
                                                 ? formatDateTime(movement.paymentDate)
                                                 : MOVEMENT_STATUS_LABELS[movement.status]}`}</span>
                                         </div>
@@ -100,7 +152,7 @@ export const BookingDetail = ({ booking: initialBooking, spaceName, branchName, 
                                             <Button type="button" text="Reintentar" icon={RefreshCw} color="secondary" size="sm" onClick={() => void retryPaymentTypes()} />
                                         </div>
                                     )}
-                                    <p className="booking_detail_hint">Puedes cobrar todo el saldo o solo una parte; lo que falte seguirá pendiente.</p>
+                                    <p className="booking_detail_hint">Puedes cobrar todo el saldo o solo una parte; lo que falte seguirá pendiente.{confirmsOthers && ' El cobro confirma también las reservas pendientes de este pago.'}</p>
                                 </fieldset>
                             </FormSection>
                             {submitError && <p className="booking_detail_error" role="alert">{submitError}</p>}
@@ -113,25 +165,68 @@ export const BookingDetail = ({ booking: initialBooking, spaceName, branchName, 
 
                     {!canCollect && (
                         <>
-                            {hasPending && <p className="booking_detail_hint">{blockedCollectionHint(booking.status)}</p>}
+                            {hasPending && <p className="booking_detail_hint">{blockedCollectionHint(collectStatus)}</p>}
                             <FormActions>
                                 <Button text="Cerrar" icon={X} size="lg" color="secondary" type="button" onClick={close} />
                             </FormActions>
                         </>
                     )}
                 </div>
-            </Modal>
-            <Dialog
-                isOpen={isCancelOpen}
+            </div>
+            {createPortal(<Dialog
+                isOpen={isRejectOpen}
                 isLoading={isSubmitting}
-                onClose={() => { if (!isSubmitting) setIsCancelOpen(false); }}
-                title="¿Cancelar la reserva?"
-                description={`Se liberará el horario ${booking.startTime}–${booking.endTime} del ${booking.bookingDate}.${Number(paidAmount) > 0 ? ` Ya se cobró ${formatMoney(paidAmount, currency)}: ese dinero seguirá registrado y no se devuelve automáticamente.` : ''}`}
+                onClose={() => { if (!isSubmitting) closeReject(); }}
+                title="¿Rechazar la reserva?"
+                description={`Se liberará el horario ${rejectTarget?.startTime}–${rejectTarget?.endTime} del ${rejectTarget?.bookingDate} y el total del pago bajará a ${formatMoney(totalAfterReject, currency)}.${Number(paidAmount) > totalAfterReject ? ` Ya se cobró ${formatMoney(paidAmount, currency)}: el excedente no se devuelve automáticamente.` : ''} Esta acción ya no se puede revertir.`}
                 variant="danger"
-                primaryAction={{ label: 'Cancelar reserva', icon: CalendarX, onClick: () => { void cancelBooking(); } }}
-                secondaryAction={{ label: 'Conservar', onClick: () => setIsCancelOpen(false) }}
-            />
+                primaryAction={{ label: 'Rechazar reserva', icon: CalendarX, onClick: rejectBooking }}
+                secondaryAction={{ label: 'Conservar', onClick: closeReject }}
+            />, document.body)}
         </>
+    );
+};
+
+// Pide la reserva y muestra carga o error hasta tenerla.
+const BookingDetailLoader = ({ bookingPublicId, spaceName, branchName, onClose }: BookingDetailContext & { onClose: () => void }) => {
+    const { booking, setBooking, error, retry } = useBookingDetail(bookingPublicId);
+    const description = `${branchName} · ${spaceName}`;
+    useEscapeKey(onClose, !booking);
+
+    if (booking) return <BookingDetailContent booking={booking} onBookingChange={setBooking} description={description} onClose={onClose} />;
+
+    return (
+        <>
+            <PanelHeader description={description} onClose={onClose} />
+            <div className="booking_panel_body">
+                {error ? (
+                    <div className="booking_panel_error" role="alert">
+                        <p>{error}</p>
+                        <Button type="button" text="Reintentar" icon={RefreshCw} color="secondary" size="sm" onClick={retry} />
+                    </div>
+                ) : <LoadingScreen size="sm" message="Cargando reserva..." />}
+            </div>
+        </>
+    );
+};
+
+/** Panel lateral derecho no modal: conserva el último detalle hasta terminar la animación de salida. */
+export const BookingDetail = ({ detail, onClose }: BookingDetailProps) => {
+    const [shownDetail, setShownDetail] = useState(detail);
+
+    if (detail && detail !== shownDetail) setShownDetail(detail);
+    if (!shownDetail) return null;
+
+    const isClosing = !detail;
+
+    const handleAnimationEnd = (event: AnimationEvent<HTMLElement>) => {
+        if (isClosing && event.target === event.currentTarget) setShownDetail(null);
+    };
+
+    return (
+        <aside className={`booking_panel ${isClosing ? 'is_closing' : ''}`} aria-label="Detalle de reserva" inert={isClosing} onAnimationEnd={handleAnimationEnd}>
+            <BookingDetailLoader key={shownDetail.bookingPublicId} {...shownDetail} onClose={onClose} />
+        </aside>
     );
 };
 

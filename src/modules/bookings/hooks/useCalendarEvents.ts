@@ -1,26 +1,35 @@
+import { useEffect } from 'react';
 import { useSocket } from '../../../shared/hooks/useSocket';
 import { useBookingStore } from '../store/bookingStore';
-import { useHolds } from './useHolds';
-import type { BookingCalendarView, BookingDateRange } from '../interfaces/booking.interface';
+import type { BookingDateRange } from '../interfaces/booking.interface';
 import type { HoldData } from '../interfaces/hold.interface';
 
-/** Mantiene el calendario al día por WebSocket: reservas en todas las vistas, holds solo en día y semana. */
-export const useCalendarEvents = (spacePublicId: string | null, range: BookingDateRange, view: BookingCalendarView): HoldData[] => {
+/** Mantiene el calendario al día por WebSocket: aplica los holds y vuelve a pedir el día de cada reserva. */
+export const useCalendarEvents = (spacePublicId: string | null, range: BookingDateRange) => {
+    const holds = useBookingStore((state) => state.holds);
     const refreshDay = useBookingStore((state) => state.refreshDay);
     const reloadBookings = useBookingStore((state) => state.reloadBookings);
-    const { holds, loadHolds, upsertHold, removeHold } = useHolds(view === 'month' ? null : spacePublicId, range);
+    const upsertHold = useBookingStore((state) => state.upsertHold);
+    const removeHold = useBookingStore((state) => state.removeHold);
+    const dropExpiredHolds = useBookingStore((state) => state.dropExpiredHolds);
 
-    useSocket<HoldData>({ spacePublicId, startDate: range.start_date, endDate: range.end_date }, {
+    // El evento del socket no trae el tipo de franja.
+    const applyHold = (hold: Omit<HoldData, 'type'>) => upsertHold({ ...hold, type: 'HOLD' });
+
+    useSocket<Omit<HoldData, 'type'>>({ spacePublicId, startDate: range.start_date, endDate: range.end_date }, {
         'booking:created': ({ date }) => { void refreshDay(date); },
         'booking:updated': ({ date }) => { void refreshDay(date); },
         'booking:released': ({ date }) => { void refreshDay(date); },
-        'hold:created': upsertHold,
-        'hold:extended': upsertHold,
+        'hold:created': applyHold,
+        'hold:extended': applyHold,
         'hold:released': removeHold,
-    }, () => {
-        loadHolds();
-        void reloadBookings();
-    });
+    }, () => { void reloadBookings(); });
 
-    return holds;
+    // Quita los holds al llegar su vencimiento.
+    useEffect(() => {
+        if (holds.length === 0) return;
+        const nextExpiration = Math.min(...holds.map((hold) => Date.parse(hold.expiresAt)));
+        const timer = setTimeout(dropExpiredHolds, Math.max(0, nextExpiration - Date.now()));
+        return () => clearTimeout(timer);
+    }, [holds, dropExpiredHolds]);
 };

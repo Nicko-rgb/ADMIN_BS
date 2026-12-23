@@ -6,37 +6,32 @@ import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
 import BookingService from '../service/bookingService';
 import { useBookingStore } from '../store/bookingStore';
+import { useEscapeKey } from './useEscapeKey';
 import { emptyPaymentForm, toCents, toPaymentPayload, validatePaymentForm } from '../utils/bookingPaymentForm';
-import type { BookingData, RegisterBookingPaymentForm } from '../interfaces/createBooking.interface';
+import type { AdminBookingStatus, BookingData, PaymentBookingItem, RegisterBookingPaymentForm } from '../interfaces/createBooking.interface';
 
 const PAYABLE_STATUSES: BookingData['status'][] = ['PENDING', 'CONFIRMED'];
 
-/**
- * Detalle de una reserva: cobro de su saldo, confirmación y cancelación. La reserva
- * vigente se lee del store para reflejar el cobro apenas responde el backend.
- */
-export const useBookingPayment = (initialBooking: BookingData, onClose: () => void) => {
-    const storeBooking = useBookingStore((state) => state.bookings.find((item) => item.publicId === initialBooking.publicId));
-    const upsertBooking = useBookingStore((state) => state.upsertBooking);
-    const [updatedBooking, setUpdatedBooking] = useState<BookingData | null>(null);
-    const booking = updatedBooking ?? storeBooking ?? initialBooking;
+/** Cobro del saldo de un pago y cambio de estado de cualquiera de sus reservas. */
+export const useBookingPayment = (booking: BookingData, onBookingChange: (booking: BookingData) => void, onClose: () => void) => {
+    const refreshDay = useBookingStore((state) => state.refreshDay);
     const { pendingAmount } = booking.payment;
 
     const [form, setForm] = useState<RegisterBookingPaymentForm>(() => emptyPaymentForm(pendingAmount));
     const [showErrors, setShowErrors] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
-    const [isCancelOpen, setIsCancelOpen] = useState(false);
+    const [isRejectOpen, setIsRejectOpen] = useState(false);
+    const [rejectTarget, setRejectTarget] = useState<PaymentBookingItem | null>(null);
     const submitting = useRef(false);
     const mounted = useRef(false);
     const { paymentTypes, isLoadingPaymentTypes, loadPaymentTypes } = useCatalogActive();
     const can = usePermission();
 
     const hasPending = toCents(pendingAmount) > 0;
-    const canCollect = can('payment.confirmed') && hasPending && PAYABLE_STATUSES.includes(booking.status);
-
-    const canConfirm = can('booking.confirm') && booking.status === 'PENDING';
-    const canCancel = can('booking.cancel') && PAYABLE_STATUSES.includes(booking.status);
+    // El cobro se registra sobre cualquier reserva vigente del pago.
+    const payableBooking = [booking, ...booking.payment.bookings].find((item) => PAYABLE_STATUSES.includes(item.status));
+    const canCollect = can('payment.confirmed') && hasPending && !!payableBooking;
 
     useEffect(() => {
         mounted.current = true;
@@ -56,13 +51,20 @@ export const useBookingPayment = (initialBooking: BookingData, onClose: () => vo
         setSubmitError(null);
     };
 
+    // Una acción sobre otra reserva del pago solo actualiza el pago de la abierta.
+    const applyResult = (data: BookingData) => onBookingChange(
+        data.publicId === booking.publicId ? data : { ...booking, payment: data.payment },
+    );
+
     const close = () => {
         if (!submitting.current) onClose();
     };
 
+    useEscapeKey(onClose, !isSubmitting && !isRejectOpen);
+
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (submitting.current || !canCollect) return;
+        if (submitting.current || !canCollect || !payableBooking) return;
         setShowErrors(true);
         setSubmitError(null);
         if (Object.keys(errors).length > 0) return;
@@ -70,47 +72,57 @@ export const useBookingPayment = (initialBooking: BookingData, onClose: () => vo
         submitting.current = true;
         setIsSubmitting(true);
         try {
-            const result = await BookingService.registerPayment(booking.publicId, toPaymentPayload(form));
+            const result = await BookingService.registerPayment(payableBooking.publicId, toPaymentPayload(form));
             toast.success(result.message);
-            upsertBooking(result.data);
+            // El cobro confirma todas las reservas pendientes del pago.
+            new Set(result.data.payment.bookings.map((item) => item.bookingDate)).forEach((date) => { void refreshDay(date); });
             if (mounted.current) {
-                setUpdatedBooking(result.data);
+                applyResult(result.data);
                 setForm(emptyPaymentForm(result.data.payment.pendingAmount));
                 setShowErrors(false);
             }
         } catch (error) {
-            if (mounted.current) setSubmitError(handleApiError(error));
+            const errorMessage = handleApiError(error);
+            if (mounted.current) setSubmitError(errorMessage);
+            else toast.error(errorMessage);
         } finally {
             submitting.current = false;
             if (mounted.current) setIsSubmitting(false);
         }
     };
 
-    const changeStatus = async (action: typeof BookingService.confirm) => {
+    const changeStatus = async (bookingPublicId: string, status: AdminBookingStatus) => {
         if (submitting.current) return;
         submitting.current = true;
         setIsSubmitting(true);
         try {
-            const result = await action(booking.publicId);
+            const result = await BookingService.updateStatus(bookingPublicId, status);
             toast.success(result.message);
-            upsertBooking(result.data);
-            if (mounted.current) setUpdatedBooking(result.data);
+            void refreshDay(result.data.bookingDate);
+            if (mounted.current) applyResult(result.data);
         } catch (error) {
             toast.error(handleApiError(error));
         } finally {
             submitting.current = false;
             if (mounted.current) {
                 setIsSubmitting(false);
-                setIsCancelOpen(false);
+                setIsRejectOpen(false);
             }
         }
     };
 
+    const askReject = (item: PaymentBookingItem) => {
+        setRejectTarget(item);
+        setIsRejectOpen(true);
+    };
+
     return {
-        canConfirm, canCancel, isCancelOpen, setIsCancelOpen,
-        confirmBooking: () => changeStatus(BookingService.confirm),
-        cancelBooking: () => changeStatus(BookingService.cancel),
-        booking, form, setField, errors: showErrors ? errors : {}, handleSubmit, close,
+        canConfirm: can('booking.confirm'), canReject: can('booking.cancel'),
+        isRejectOpen, rejectTarget, askReject, closeReject: () => setIsRejectOpen(false),
+        confirmBooking: (bookingPublicId: string) => changeStatus(bookingPublicId, 'CONFIRMED'),
+        rejectBooking: () => { if (rejectTarget) void changeStatus(rejectTarget.publicId, 'REJECTED'); },
+        collectStatus: payableBooking?.status ?? booking.status,
+        form, setField, errors: showErrors ? errors : {}, handleSubmit, close,
         isSubmitting, submitError, canCollect, hasPending,
         paymentOptions, isLoadingPaymentTypes, retryPaymentTypes: loadPaymentTypes,
     };

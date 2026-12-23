@@ -1,14 +1,14 @@
-import { BookingEvent } from './BookingEvent';
+import { CalendarEvent } from './CalendarEvent';
 import type { BookingCalendarMonthCell } from '../interfaces/booking.interface';
-import type { BookingData } from '../interfaces/createBooking.interface';
+import type { CalendarBooking } from '../interfaces/calendarBookings.interface';
 
 interface MonthViewProps {
     monthDays: string[];
     monthCells: BookingCalendarMonthCell[];
-    bookingsByDate: Record<string, BookingData[]>;
+    bookingsByDate: Record<string, CalendarBooking[]>;
     onSelectDay: (date: Date) => void;
     /** Abre el detalle (y los cobros) de una reserva. */
-    onSelectBooking: (booking: BookingData) => void;
+    onSelectBooking: (booking: CalendarBooking) => void;
 }
 
 /** Vista mensual: celdas del mes con una tarjeta compacta por reserva. */
@@ -29,7 +29,7 @@ export const MonthView = ({ monthDays, monthCells, bookingsByDate, onSelectDay, 
                     <span className="month_num">{cell.dayNumber}</span>
                     <div className="month_bookings">
                         {(bookingsByDate[cell.key] ?? []).map((booking) => (
-                            <BookingEvent key={booking.publicId} booking={booking} compact onSelect={onSelectBooking} />
+                            <CalendarEvent key={booking.publicId} slot={booking} compact onSelect={onSelectBooking} />
                         ))}
                     </div>
                 </div>

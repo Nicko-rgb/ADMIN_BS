@@ -1,6 +1,6 @@
 import type { FormErrors } from '../../../shared/utils/forms';
 import type {
-    BookingPaymentState, BookingPaymentStatus, PaymentConcept, PaymentMovementData,
+    BookingPaymentState, BookingPaymentStatus, PaymentChannel, PaymentMovementData,
     RegisterBookingPaymentForm, RegisterBookingPaymentPayload,
 } from '../interfaces/createBooking.interface';
 
@@ -32,9 +32,10 @@ export const PAYMENT_STATE_LABELS: Record<BookingPaymentState, string> = {
     PENDING: 'Pago pendiente', PARTIAL: 'Adelanto pagado', PAID: 'Pagado', CANCELED: 'Pago cancelado',
 };
 
-export const PAYMENT_CONCEPT_LABELS: Record<PaymentConcept, string> = {
-    FULL: 'Pago total', DEPOSIT: 'Adelanto', BALANCE: 'Saldo',
-};
+export const PAYMENT_CHANNEL_LABELS: Record<PaymentChannel, string> = { ONLINE: 'En línea', PRESENCIAL: 'Presencial' };
+
+// Canal de todos los cobros que se registran desde el panel.
+export const ADMIN_PAYMENT_CHANNEL: PaymentChannel = 'PRESENCIAL';
 
 export const MOVEMENT_STATUS_LABELS: Record<PaymentMovementData['status'], string> = {
     AWAITING_APPROVAL: 'Por aprobar', PAID: 'Cobrado', FAILED: 'Rechazado', CANCELED: 'Cancelado', REFUNDED: 'Devuelto',
@@ -61,4 +62,5 @@ export const validatePaymentForm = (form: RegisterBookingPaymentForm, pendingAmo
 export const toPaymentPayload = (form: RegisterBookingPaymentForm): RegisterBookingPaymentPayload => ({
     amount: Number(form.amount.trim()),
     payment_type_id: Number(form.payment_type_id),
+    channel: ADMIN_PAYMENT_CHANNEL,
 });

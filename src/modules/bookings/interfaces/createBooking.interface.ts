@@ -4,8 +4,8 @@
  */
 export type BookingPaymentStatus = 'PENDING' | 'DEPOSIT' | 'PAID';
 
-/** Concepto de cada movimiento: pago único, adelanto o saldo. */
-export type PaymentConcept = 'FULL' | 'DEPOSIT' | 'BALANCE';
+/** Canal por el que entró un cobro, independiente del tipo de pago. */
+export type PaymentChannel = 'ONLINE' | 'PRESENCIAL';
 
 /** Estado de cobro de la reserva, derivado por el backend de sus pagos. */
 export type BookingPaymentState = 'PENDING' | 'PARTIAL' | 'PAID' | 'CANCELED';
@@ -34,6 +34,7 @@ export interface CreateBookingPayload {
     end_time: string;
     total_amount: number;
     payment_type_id?: number;
+    channel?: PaymentChannel;
     payment_status: BookingPaymentStatus;
     deposit_amount?: number;
     notes: string | null;
@@ -42,15 +43,23 @@ export interface CreateBookingPayload {
 /** Cobro de un pago: adelanto, saldo o pago único. */
 export interface PaymentMovementData {
     publicId: string;
-    concept: PaymentConcept;
     paymentTypeId: number;
     paymentTypeName: string | null;
-    /** true si se cobró por una pasarela; false si fue presencial. */
-    isOnline: boolean;
+    channel: PaymentChannel;
     amount: string;
     status: 'AWAITING_APPROVAL' | 'PAID' | 'FAILED' | 'CANCELED' | 'REFUNDED';
     paymentDate: string | null;
     createdAt: string;
+}
+
+/** Reserva incluida en un pago. */
+export interface PaymentBookingItem {
+    publicId: string;
+    bookingDate: string;
+    startTime: string;
+    endTime: string;
+    status: BookingStatus;
+    totalAmount: string;
 }
 
 /** Pago (recibo) de la reserva, con sus montos calculados por el backend. */
@@ -63,8 +72,15 @@ export interface BookingPaymentData {
     paidAmount: string;
     pendingAmount: string;
     status: BookingPaymentState;
+    /** Todas las reservas del pago, incluida la consultada. */
+    bookings: PaymentBookingItem[];
     movements: PaymentMovementData[];
 }
+
+export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'CANCELED' | 'COMPLETED' | 'NO_SHOW' | 'REJECTED';
+
+/** Estados que asigna un administrador; CANCELED queda para el cliente. */
+export type AdminBookingStatus = 'CONFIRMED' | 'REJECTED';
 
 export interface BookingData {
     publicId: string;
@@ -72,7 +88,7 @@ export interface BookingData {
     startTime: string;
     endTime: string;
     durationMinutes: number;
-    status: 'PENDING' | 'CONFIRMED' | 'CANCELED' | 'COMPLETED' | 'NO_SHOW' | 'REJECTED';
+    status: BookingStatus;
     totalAmount: string;
     notes: string | null;
     cancellationReason: string | null;
@@ -90,6 +106,13 @@ export interface RegisterBookingPaymentForm {
 export interface RegisterBookingPaymentPayload {
     amount: number;
     payment_type_id: number;
+    channel: PaymentChannel;
+}
+
+export interface BookingDetailContext {
+    bookingPublicId: string;
+    spaceName: string;
+    branchName: string;
 }
 
 export interface CreateBookingContext {

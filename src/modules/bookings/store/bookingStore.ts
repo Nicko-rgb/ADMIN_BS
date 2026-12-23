@@ -2,7 +2,9 @@ import { create } from 'zustand';
 import BookingService from '../service/bookingService';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
+import { holdKey, isHoldActive } from '../utils/calendarHolds';
 import type { BookingDateRange, BookingStoreState } from '../interfaces/booking.interface';
+import type { OccupancySlot } from '../interfaces/calendarBookings.interface';
 
 /** Identifica la petición vigente: espacio + rango visible. */
 export const bookingRangeKey = (spacePublicId: string | null, range: BookingDateRange): string =>
@@ -12,6 +14,8 @@ export const bookingRangeKey = (spacePublicId: string | null, range: BookingDate
 let requestVersion = 0;
 let activeRequest: { spacePublicId: string; range: BookingDateRange } | null = null;
 let activeController: AbortController | null = null;
+// Última recarga pedida por fecha: descarta las respuestas que llegan desordenadas.
+const dayVersions = new Map<string, number>();
 
 const resetRequest = () => {
     requestVersion += 1;
@@ -20,14 +24,20 @@ const resetRequest = () => {
     activeRequest = null;
 };
 
+const splitOccupancy = (slots: OccupancySlot[]) => ({
+    bookings: slots.filter((slot) => slot.type === 'BOOKING'),
+    holds: slots.filter((slot) => slot.type === 'HOLD'),
+});
+
 /**
- * Reservas del espacio y rango visibles. Es la fuente de verdad del calendario;
+ * Reservas y holds del espacio y rango visibles. Es la fuente de verdad del calendario;
  * la agrupación y el posicionamiento (slots) se derivan en `useBooking`.
  */
 export const useBookingStore = create<BookingStoreState>((set, get) => ({
     spacePublicId: null,
     rangeKey: null,
     bookings: [],
+    holds: [],
     status: 'idle',
     error: null,
 
@@ -36,7 +46,7 @@ export const useBookingStore = create<BookingStoreState>((set, get) => ({
             const state = get();
             if (state.spacePublicId === null && state.status === 'idle') return;
             resetRequest();
-            set({ spacePublicId: null, rangeKey: null, bookings: [], status: 'idle', error: null });
+            set({ spacePublicId: null, rangeKey: null, bookings: [], holds: [], status: 'idle', error: null });
             return;
         }
 
@@ -51,15 +61,15 @@ export const useBookingStore = create<BookingStoreState>((set, get) => ({
         activeRequest = { spacePublicId, range: { ...range } };
 
         // Nunca se muestran reservas del espacio/rango anterior durante la carga.
-        set({ spacePublicId, rangeKey: key, bookings: [], status: 'loading', error: null });
+        set({ spacePublicId, rangeKey: key, bookings: [], holds: [], status: 'loading', error: null });
 
         try {
-            const bookings = await BookingService.listByRange(spacePublicId, range, controller.signal);
+            const slots = await BookingService.getSpaceOccupancy(spacePublicId, range, controller.signal);
             if (version !== requestVersion) return;
-            set({ bookings, status: 'ready', error: null });
+            set({ ...splitOccupancy(slots), status: 'ready', error: null });
         } catch (error) {
             if (version !== requestVersion) return;
-            set({ bookings: [], status: 'error', error: handleApiError(error) });
+            set({ bookings: [], holds: [], status: 'error', error: handleApiError(error) });
         }
     },
 
@@ -70,28 +80,28 @@ export const useBookingStore = create<BookingStoreState>((set, get) => ({
 
     refreshDay: async (date) => {
         if (!activeRequest) return;
-        const { spacePublicId } = activeRequest;
+        const { spacePublicId, range } = activeRequest;
+        if (date < range.start_date || date > range.end_date) return;
         const version = requestVersion;
+        const dayVersion = (dayVersions.get(date) ?? 0) + 1;
+        dayVersions.set(date, dayVersion);
         try {
-            const bookings = await BookingService.listByRange(spacePublicId, { start_date: date, end_date: date });
-            if (version === requestVersion) bookings.forEach(get().upsertBooking);
+            const slots = await BookingService.getSpaceOccupancy(spacePublicId, { start_date: date, end_date: date });
+            if (version !== requestVersion || dayVersion !== dayVersions.get(date)) return;
+            const { bookings } = splitOccupancy(slots);
+            set((state) => ({ bookings: [...state.bookings.filter((item) => item.date !== date), ...bookings] }));
         } catch (error) {
             toast.error(handleApiError(error));
         }
     },
 
-    upsertBooking: (booking) => {
-        // Solo afecta al rango que se está mostrando.
-        if (!activeRequest) return;
-        if (booking.bookingDate < activeRequest.range.start_date || booking.bookingDate > activeRequest.range.end_date) return;
-        set((state) => ({
-            bookings: state.bookings.some((item) => item.publicId === booking.publicId)
-                ? state.bookings.map((item) => (item.publicId === booking.publicId ? booking : item))
-                : [...state.bookings, booking],
-        }));
-    },
-
-    removeBooking: (publicId) => set((state) => ({
-        bookings: state.bookings.filter((item) => item.publicId !== publicId),
+    upsertHold: (hold) => set((state) => ({
+        holds: [...state.holds.filter((item) => holdKey(item) !== holdKey(hold)), hold],
     })),
+
+    removeHold: (hold) => set((state) => ({
+        holds: state.holds.filter((item) => holdKey(item) !== holdKey(hold)),
+    })),
+
+    dropExpiredHolds: () => set((state) => ({ holds: state.holds.filter(isHoldActive) })),
 }));

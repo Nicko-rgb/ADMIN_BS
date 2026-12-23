@@ -1,9 +1,9 @@
 import {
     AlertCircle, Building2, Calendar, CalendarPlus, ChevronLeft, ChevronRight,
-    Dumbbell, LoaderCircle, Plus, RefreshCw, Store,
+    Dumbbell, LoaderCircle, RefreshCw, Store,
     TimerOff,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { usePermission } from '../../../shared/hooks/usePermission';
 import toast from '../../../shared/utils/toast';
@@ -14,7 +14,8 @@ import { Sidebar } from '../components/Sidebar';
 import { WeekView } from '../components/WeekView';
 import useCalendar from '../hooks/useCalendar';
 import type { BookingCalendarViewOption } from '../interfaces/booking.interface';
-import type { BookingData, CreateBookingContext } from '../interfaces/createBooking.interface';
+import type { CalendarBooking } from '../interfaces/calendarBookings.interface';
+import type { BookingDetailContext, CreateBookingContext } from '../interfaces/createBooking.interface';
 import '../styles/bookingColors.css';
 import '../styles/Bookings.css';
 
@@ -32,7 +33,8 @@ const VIEW_OPTIONS: BookingCalendarViewOption[] = [
 const Bookings = () => {
     const [createBookingContext, setCreateBookingContext] = useState<CreateBookingContext | null>(null);
     // Reserva abierta en el detalle (estado de cobro + registrar el saldo).
-    const [selectedBooking, setSelectedBooking] = useState<BookingData | null>(null);
+    const [bookingDetail, setBookingDetail] = useState<BookingDetailContext | null>(null);
+    const closeBookingDetail = useCallback(() => setBookingDetail(null), []);
     const can = usePermission();
     const hasBookingPermissions = ['booking.create', 'booking.view', 'booking.confirm', 'payment.create', 'user.client_manage']
         .every((permission) => can(permission));
@@ -43,7 +45,7 @@ const Bookings = () => {
         scheduleDurationHours, scheduleStart, scheduleEnd,
         hasBranchWindow, hasSpaces, hasSpaceHours,
         loadingMessage, errorMessage, errorRetry,
-        bookingsByDate, bookingsCount, upsertBooking,
+        bookingsByDate, bookingsCount, refreshDay,
         goPrev, goNext, goToday, monthLabel, goPrevMonth, goNextMonth, selectDay,
     } = useCalendar();
 
@@ -61,6 +63,12 @@ const Bookings = () => {
         return null;
     };
 
+    const openBookingDetail = (booking: CalendarBooking) => setBookingDetail({
+        bookingPublicId: booking.publicId,
+        spaceName: selectedSpace?.name ?? '',
+        branchName: selectedBranch?.name ?? '',
+    });
+
     // `initialDate` vacío = formulario limpio (botón "Nueva reserva"). Un clic
     // en la grilla pasa fecha y rango horario ya resueltos. Si falta algo, el
     // toast lo explica y el modal no se abre.
@@ -71,6 +79,7 @@ const Bookings = () => {
             return;
         }
         if (!selectedSpace || !selectedBranch) return;
+        closeBookingDetail();
         setCreateBookingContext({
             spacePublicId: selectedSpace.publicId,
             spaceName: selectedSpace.name,
@@ -90,11 +99,6 @@ const Bookings = () => {
             { label: 'Reservas', path: '/bookings' },
             { label: isTreeLoading ? 'Cargando...' : company?.name || '-' },
         ],
-        extra: <div className='header_global_extra'>
-            <button type="button" className="booking_calendar_add_button" aria-label="Agregar reserva" onClick={() => openCreateBooking()}>
-                <Plus size={17} />
-            </button>
-        </div>
     });
 
     return (
@@ -204,7 +208,7 @@ const Bookings = () => {
                             monthCells={monthCells}
                             bookingsByDate={bookingsByDate}
                             onSelectDay={selectDay}
-                            onSelectBooking={setSelectedBooking}
+                            onSelectBooking={openBookingDetail}
                         />
                     ) : (
                         <WeekView
@@ -215,26 +219,19 @@ const Bookings = () => {
                             scheduleEnd={scheduleEnd}
                             scheduleDurationHours={scheduleDurationHours}
                             onSelectSlot={openCreateBooking}
-                            onSelectBooking={setSelectedBooking}
+                            onSelectBooking={openBookingDetail}
                         />
                     )}
                 </main>
             </div>
 
+            <BookingDetail detail={bookingDetail} onClose={closeBookingDetail} />
+
             {createBookingContext && (
                 <CreateBooking
                     {...createBookingContext}
                     onClose={() => setCreateBookingContext(null)}
-                    onCreated={upsertBooking}
-                />
-            )}
-
-            {selectedBooking && (
-                <BookingDetail
-                    booking={selectedBooking}
-                    spaceName={selectedSpace?.name ?? ''}
-                    branchName={selectedBranch?.name ?? ''}
-                    onClose={() => setSelectedBooking(null)}
+                    onCreated={({ bookingDate }) => { void refreshDay(bookingDate); }}
                 />
             )}
         </div>

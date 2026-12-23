@@ -1,14 +1,12 @@
-.booking_calendar .calendar_booking {
+.booking_calendar .calendar_event {
     --event-bg: var(--bk-mint-soft);
     --event-text: var(--bk-mint-text);
     position: absolute;
-    z-index: 2;
+    z-index: 10;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
     gap: .2rem;
     min-width: 0;
-    box-sizing: border-box;
     padding: .4rem .6rem;
     border: 1px solid var(--event-text);
     border-left-width: 3px;
@@ -41,6 +39,15 @@
         --event-text: var(--bk-peach-text);
     }
 
+    &.status_hold {
+        --event-bg: repeating-linear-gradient(135deg,
+            var(--bk-accent-soft) 0, var(--bk-accent-soft) 8px,
+            var(--bk-surface) 8px, var(--bk-surface) 16px);
+        --event-text: var(--bk-accent-text);
+        border: 1px dashed var(--bk-accent);
+        cursor: not-allowed;
+    }
+
     > span,
     > strong {
         display: block;
@@ -51,16 +58,16 @@
         text-overflow: ellipsis;
     }
 
-    .calendar_booking_time {
+    .calendar_event_time {
         font-size: 1rem;
         font-weight: 600;
     }
 
-    .calendar_booking_name {
+    .calendar_event_name {
         font-weight: 600;
     }
 
-    .calendar_booking_status {
+    .calendar_event_detail {
         font-size: 1rem;
     }
 
@@ -73,11 +80,11 @@
         gap: .4rem;
         padding: .3rem .4rem;
 
-        .calendar_booking_time {
+        .calendar_event_time {
             width: auto;
         }
 
-        .calendar_booking_name {
+        .calendar_event_name {
             flex: 1;
             min-width: 0;
         }
@@ -121,32 +128,13 @@
     }
 }
 
-/* Reserva con detalle y cobros: clicable y con el saldo pendiente a la vista. */
-.booking_calendar .calendar_booking {
+/* Reserva clicable: abre su detalle. */
+.booking_calendar .calendar_event {
     &.is_selectable {
         cursor: pointer;
 
         &:hover {
             box-shadow: var(--bk-shadow-soft);
         }
-    }
-
-    .calendar_booking_pending {
-        font-size: 1rem;
-        font-weight: 600;
-        color: var(--bk-danger-text);
-    }
-
-    /* En la vista mensual, un saldo pendiente se marca con un punto. */
-    &.is_compact.payment_pending::after,
-    &.is_compact.payment_partial::after {
-        content: '';
-        position: absolute;
-        top: .4rem;
-        right: .4rem;
-        width: .6rem;
-        height: .6rem;
-        border-radius: 50%;
-        background: var(--bk-danger-text);
     }
 }

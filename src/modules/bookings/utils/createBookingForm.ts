@@ -1,7 +1,7 @@
 import type { FormErrors } from '../../../shared/utils/forms';
 import type { CreateBookingForm, CreateBookingPayload } from '../interfaces/createBooking.interface';
 // Con extensión: los tests (tests/*.test.mjs) cargan este archivo directo con Node.
-import { formatCents, parseAmountCents } from './bookingPaymentForm.ts';
+import { ADMIN_PAYMENT_CHANNEL, formatCents, parseAmountCents } from './bookingPaymentForm.ts';
 
 export const emptyBookingForm = (date = '', startTime = '', endTime = ''): CreateBookingForm => ({
     first_name: '', last_name: '', phone: '', email: '', booking_date: date,
@@ -64,7 +64,7 @@ export const toCreateBookingPayload = (form: CreateBookingForm): CreateBookingPa
     end_time: bookingEndTime(form.end_time),
     total_amount: Number(form.total_amount),
     payment_status: form.payment_status,
-    ...(form.payment_status !== 'PENDING' ? { payment_type_id: Number(form.payment_type_id) } : {}),
+    ...(form.payment_status !== 'PENDING' ? { payment_type_id: Number(form.payment_type_id), channel: ADMIN_PAYMENT_CHANNEL } : {}),
     ...(form.payment_status === 'DEPOSIT' ? { deposit_amount: Number(form.deposit_amount.trim()) } : {}),
     notes: form.notes.trim() || null,
 });
