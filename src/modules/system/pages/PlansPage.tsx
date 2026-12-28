@@ -3,6 +3,7 @@ import { usePageHeader } from '../../../shared/store/headerStore';
 import { Dialog } from '../../../shared/components/Dialog';
 import { usePlans } from '../hooks/usePlans';
 import { PlanEdit } from '../components/PlanEdit';
+import { formatAmount } from '../../../shared/utils/formatNumber';
 import '../styles/CatalogPage.css';
 import '../styles/PlansPage.css';
 import { Button } from '../../../shared/components';
@@ -52,14 +53,14 @@ const PlansPage = () => {
                                 <div className="plan_card_price_box">
                                     <span className="plan_card_price_label">Mensual</span>
                                     <div className="price_box">
-                                        <strong className="plan_card_price_value">${Number(plan.priceMonthly).toFixed(2)}</strong>
+                                        <strong className="plan_card_price_value">${formatAmount(plan.priceMonthly)}</strong>
                                         <span className="plan_card_price_period">/mes</span>
                                     </div>
                                 </div>
                                 <div className="plan_card_price_box">
                                     <span className="plan_card_price_label">Anual</span>
                                     <div className='price_box'>
-                                        <strong className="plan_card_price_value">${Number(plan.priceYearly).toFixed(2)}</strong>
+                                        <strong className="plan_card_price_value">${formatAmount(plan.priceYearly)}</strong>
                                         <span className="plan_card_price_period">/año</span>
                                     </div>
                                 </div>

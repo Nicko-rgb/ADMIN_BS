@@ -42,20 +42,20 @@ const buildSteps = (guide: SucursalSetupGuide, sucursal: SucursalDetail, spaces:
             route: `${base}#space-register`,
         },
         {
-            key: 'hours',
-            required: true,
-            title: 'Crea horarios y precios',
-            description: 'Carga los bloques de cada día con su precio en al menos uno de tus espacios.',
-            isDone: guide.businessHour,
-            route: spaces[0] ? `/company/space/${spaces[0].publicId}#space-hours` : `${base}#space-register`,
-        },
-        {
             key: 'operation',
             required: true,
             title: 'Configura la operatividad',
             description: 'Horario de apertura y cierre del local: es el rango en el que se pueden reservar sus espacios.',
             isDone: guide.operation,
             route: `${base}#sucursal-config-operativo`,
+        },
+        {
+            key: 'hours',
+            required: true,
+            title: 'Crea horarios y precios',
+            description: 'Carga los bloques de cada día con su precio en al menos uno de tus espacios.',
+            isDone: guide.businessHour,
+            route: spaces[0] ? `/company/space/${spaces[0].publicId}#space-hours` : `${base}#space-register`,
         },
         {
             key: 'payments',

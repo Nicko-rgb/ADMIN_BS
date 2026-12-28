@@ -127,6 +127,7 @@ const useCalendar = () => {
     );
     const {
         bookingsByDate,
+        holds,
         ranges: bookingRanges,
         count: bookingsCount,
         isBookingsLoading,
@@ -134,8 +135,10 @@ const useCalendar = () => {
         reloadBookings,
     } = useBooking(selectedSpaceId, bookingRange);
 
-    const upsertBooking = useBookingStore((state) => state.upsertBooking);
-    const holds = useCalendarEvents(selectedSpaceId, bookingRange, view);
+    const refreshDay = useBookingStore((state) => state.refreshDay);
+    const showAll = useBookingStore((state) => state.showAll);
+    const toggleShowAll = useBookingStore((state) => state.toggleShowAll);
+    useCalendarEvents(selectedSpaceId, bookingRange);
 
     useEffect(() => {
         void loadHours(selectedSpaceId);
@@ -233,7 +236,9 @@ const useCalendar = () => {
         hasSpaceHours,
         bookingsByDate,
         bookingsCount,
-        upsertBooking,
+        refreshDay,
+        showAll,
+        toggleShowAll,
         goPrev,
         goNext,
         goPrevMonth,

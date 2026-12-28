@@ -1,0 +1,308 @@
+/* Ticket angosto en blanco y negro, con separadores punteados: mismo diseño que el comprobante del portal. */
+.ticket_page {
+    width: 100%;
+    padding: 2rem 1rem 10rem;
+
+    .ticket {
+        max-width: 45rem;
+        margin: 0 auto;
+        border: 1px solid var(--text);
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow);
+
+        .skeleton {
+            &.title_skeleton { width: 55%; height: 2.4rem; }
+            &.text_skeleton { width: 35%; }
+            &.block_skeleton { height: 10rem; }
+        }
+    }
+
+    .ticket_paper {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: 2rem 2.5rem;
+    }
+
+    .ticket_header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.5rem;
+
+        .ticket_brand {
+            display: flex;
+            flex-direction: column;
+            gap: .2rem;
+            min-width: 0;
+
+            h2 {
+                color: var(--primary);
+                font-size: 2rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                overflow-wrap: anywhere;
+            }
+
+            span {
+                font-family: var(--font-tertiary);
+                font-size: 1.2rem;
+            }
+        }
+
+        .ticket_badge {
+            flex-shrink: 0;
+            text-align: right;
+
+            span {
+                display: block;
+                font-size: 1.2rem;
+                font-weight: 600;
+                letter-spacing: .1em;
+                text-transform: uppercase;
+            }
+
+            p {
+                font-family: var(--font-tertiary);
+                font-size: 1.5rem;
+                font-weight: 700;
+                letter-spacing: .08em;
+            }
+        }
+    }
+
+    .ticket_section {
+        h4 {
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            margin-bottom: .8rem;
+            padding-bottom: .5rem;
+            border-bottom: 1px dashed var(--text);
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        > p {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin: .2rem 0;
+            font-family: var(--font-tertiary);
+            font-size: 1.4rem;
+            text-align: right;
+
+            strong {
+                flex-shrink: 0;
+                font-family: var(--font-primary);
+                font-size: 1.3rem;
+                font-weight: 600;
+                text-align: left;
+                text-transform: uppercase;
+            }
+        }
+
+        .ticket_empty {
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+    }
+
+    .ticket_list {
+        margin-top: -.9rem;
+        padding: 1rem 0;
+        border: 1px dashed var(--text);
+        border-top: none;
+
+        .ticket_group {
+            margin-bottom: 1.5rem;
+            padding: 0 1rem;
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+
+            .ticket_group_title {
+                margin-bottom: .8rem;
+                padding-bottom: .4rem;
+                border-bottom: 1px dashed var(--text);
+                font-size: 1.3rem;
+                font-weight: 700;
+            }
+        }
+    }
+
+    .ticket_list ul,
+    .ticket_movements {
+        &.ticket_movements li {
+            grid-template-columns: minmax(0, 1fr) auto;
+        }
+
+        display: flex;
+        flex-direction: column;
+        gap: .6rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            align-items: center;
+            gap: .8rem;
+            font-family: var(--font-tertiary);
+            font-size: 1.3rem;
+
+            .item_main {
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+
+                span {
+                    display: flex;
+                    align-items: center;
+                    gap: .4rem;
+                }
+
+                small {
+                    font-size: 1.15rem;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+            }
+
+            .item_amount {
+                font-weight: 600;
+                white-space: nowrap;
+            }
+
+            &.status_canceled,
+            &.status_rejected {
+                .item_amount {
+                    text-decoration: line-through;
+                }
+            }
+        }
+    }
+
+    /* Badge b/n: contorno para estados vigentes, relleno para los que no cuentan. */
+    .ticket_status {
+        padding: 0 .6rem;
+        border: 1px solid var(--text);
+        font-family: var(--font-primary);
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .status_canceled,
+    .status_rejected,
+    .status_no_show {
+        .ticket_status {
+            background: var(--text);
+            color: var(--surface);
+        }
+    }
+
+    .ticket_status.status_canceled {
+        background: var(--text);
+        color: var(--surface);
+    }
+
+    .ticket_total {
+        border-top: 1px dashed var(--text);
+
+        aside {
+            display: flex;
+            flex-direction: column;
+            gap: .3rem;
+            padding: .8rem 0;
+        }
+
+        .total_row {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-tertiary);
+            font-size: 1.4rem;
+
+            &.grand_total {
+                padding: .8rem 0;
+                border-top: 1px dashed var(--text);
+                font-size: 1.5rem;
+                font-weight: 800;
+                text-transform: uppercase;
+            }
+        }
+    }
+
+    .ticket_footer {
+        padding-top: 1rem;
+        border-top: 1px dashed var(--text);
+        text-align: center;
+
+        p {
+            font-size: 1.3rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+    }
+
+    .ticket_actions {
+        display: flex;
+        gap: 1rem;
+        padding: 2rem;
+        border-top: 1px solid var(--text);
+
+        button {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 450px) {
+        .ticket_paper {
+            padding: 1.5rem;
+        }
+
+        .ticket_actions {
+            flex-direction: column-reverse;
+            padding: 1.5rem;
+        }
+    }
+
+    /* Al imprimir sale solo el papel del ticket. */
+    @media print {
+        padding: 0;
+
+        .ticket {
+            border: 0;
+            box-shadow: none;
+        }
+
+        .ticket_actions {
+            display: none;
+        }
+    }
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .ticket_page .ticket_paper,
+    .ticket_page .ticket_paper * {
+        visibility: visible;
+    }
+
+    .ticket_page .ticket_paper {
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 45rem;
+    }
+}

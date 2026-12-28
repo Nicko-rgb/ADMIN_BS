@@ -7,6 +7,7 @@ export interface BookingSlot {
 
 /** Horario que un cliente está reservando en el portal. */
 export interface HoldData extends BookingSlot {
+    type: 'HOLD';
     expiresAt: string;
 }
 

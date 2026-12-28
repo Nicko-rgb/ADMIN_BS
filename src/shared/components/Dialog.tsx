@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { AnimationEvent, ComponentType } from 'react';
+import type { AnimationEvent, ComponentType, ReactNode } from 'react';
 import { X, Info, CircleAlert, CircleCheck } from 'lucide-react';
 import { Button } from './Button';
 import '../styles/Dialog.css';
@@ -30,6 +30,8 @@ interface DialogProps {
     variant?: DialogVariant;
     primaryAction: DialogAction;
     secondaryAction?: DialogAction;
+    // Contenido extra bajo la descripción, por ejemplo un campo de motivo.
+    children?: ReactNode;
 }
 
 type DialogIcon = ComponentType<{ size?: number; className?: string }>;
@@ -50,7 +52,7 @@ const VARIANT_BUTTON_COLOR: Record<DialogVariant, 'primary' | 'danger' | 'info'>
  * Diálogo de confirmación genérico: ícono con el color de la variante, título,
  * descripción y hasta dos acciones en el pie (la principal a la derecha).
  */
-export const Dialog = ({ isOpen, isLoading = false, onClose, title, description, variant = 'primary', primaryAction, secondaryAction }: DialogProps) => {
+export const Dialog = ({ isOpen, isLoading = false, onClose, title, description, variant = 'primary', primaryAction, secondaryAction, children }: DialogProps) => {
     // Sigue montado hasta que termina la animación de salida (ignora las de los hijos).
     const [isRendered, setIsRendered] = useState(isOpen);
 
@@ -103,9 +105,10 @@ export const Dialog = ({ isOpen, isLoading = false, onClose, title, description,
                     </button>
                 </header>
 
-                {description && (
+                {(description || children) && (
                     <div className="dialog_body">
-                        <p className="dialog_description">{description}</p>
+                        {description && <p className="dialog_description">{description}</p>}
+                        {children}
                     </div>
                 )}
 

@@ -1,6 +1,7 @@
 import type { CompanyTreeCompany } from '../../companys/interfaces/company.interface';
 import type { BusinessHourData, HourDay } from '../../companys/interfaces/bussinesHour.interfece';
-import type { BookingData } from './createBooking.interface';
+import type { CalendarBooking } from './calendarBookings.interface';
+import type { BookingSlot, HoldData } from './hold.interface';
 
 /* ── Calendario ───────────────────────────────────────────────────────────── */
 
@@ -65,9 +66,12 @@ export interface BookingStoreState {
     /** Espacio y rango de la última petición de reservas iniciada. */
     spacePublicId: string | null;
     rangeKey: string | null;
-    bookings: BookingData[];
+    bookings: CalendarBooking[];
+    holds: HoldData[];
     status: CalendarLoadStatus;
     error: string | null;
+    /** Con `true` el calendario muestra también las reservas canceladas y rechazadas. */
+    showAll: boolean;
 
     loadBookings: (
         spacePublicId: string | null,
@@ -75,10 +79,12 @@ export interface BookingStoreState {
         options?: { force?: boolean },
     ) => Promise<void>;
     reloadBookings: () => Promise<void>;
+    toggleShowAll: () => void;
     /** Vuelve a pedir las reservas de una fecha visible sin vaciar el calendario. */
     refreshDay: (date: string) => Promise<void>;
-    upsertBooking: (booking: BookingData) => void;
-    removeBooking: (bookingId: number) => void;
+    upsertHold: (hold: HoldData) => void;
+    removeHold: (hold: BookingSlot) => void;
+    dropExpiredHolds: () => void;
 }
 
 /* ── Grilla de horarios ───────────────────────────────────────────────────── */

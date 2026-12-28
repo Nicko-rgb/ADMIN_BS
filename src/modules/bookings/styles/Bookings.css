@@ -102,6 +102,80 @@
                     }
                 }
 
+                /* Switch encendido/apagado: checkbox nativo oculto + pista con perilla. */
+                .show_all {
+                    position: relative;
+                    display: flex;
+                    align-items: center;
+                    gap: .8rem;
+                    padding: .4rem .2rem;
+                    color: var(--bk-text-soft);
+                    font-size: 1.15rem;
+                    font-weight: 600;
+                    white-space: nowrap;
+                    cursor: pointer;
+                    user-select: none;
+
+                    input {
+                        position: absolute;
+                        width: 1px;
+                        height: 1px;
+                        opacity: 0;
+                        pointer-events: none;
+                    }
+
+                    .show_all_track {
+                        position: relative;
+                        flex-shrink: 0;
+                        width: 3.4rem;
+                        height: 2rem;
+                        border-radius: 999px;
+                        background: var(--bk-border-strong);
+                        transition: background .2s ease;
+
+                        &::after {
+                            content: '';
+                            position: absolute;
+                            top: .2rem;
+                            left: .2rem;
+                            width: 1.6rem;
+                            height: 1.6rem;
+                            border-radius: 50%;
+                            background: var(--bk-surface);
+                            box-shadow: var(--bk-shadow-soft);
+                            transition: transform .2s ease;
+                        }
+                    }
+
+                    &:hover {
+                        color: var(--bk-text);
+                    }
+
+                    &:has(input:checked) {
+                        color: var(--bk-lilac-text);
+
+                        .show_all_track {
+                            background: var(--bk-lilac-text);
+
+                            &::after {
+                                transform: translateX(1.4rem);
+                            }
+                        }
+                    }
+
+                    &:has(input:focus-visible) .show_all_track {
+                        outline: 2px solid var(--bk-lilac-text);
+                        outline-offset: 2px;
+                    }
+
+                    @media (prefers-reduced-motion: reduce) {
+                        .show_all_track,
+                        .show_all_track::after {
+                            transition: none;
+                        }
+                    }
+                }
+
                 .new_booking {
                     gap: .6rem;
                     padding: .8rem 1.3rem;

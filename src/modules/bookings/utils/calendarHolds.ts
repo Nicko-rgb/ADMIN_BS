@@ -1,8 +1,8 @@
 import type { TimeRange } from '../interfaces/booking.interface';
-import type { HoldData, PositionedHold } from '../interfaces/hold.interface';
+import type { BookingSlot, HoldData, PositionedHold } from '../interfaces/hold.interface';
 import { toClosingMinutes, toMinutes } from '../../../shared/utils/formatDate';
 
-export const holdKey = (hold: HoldData): string => `${hold.date}|${hold.startTime}|${hold.endTime}`;
+export const holdKey = (hold: BookingSlot): string => `${hold.date}|${hold.startTime}|${hold.endTime}`;
 
 export const isHoldActive = (hold: HoldData): boolean => Date.parse(hold.expiresAt) > Date.now();
 

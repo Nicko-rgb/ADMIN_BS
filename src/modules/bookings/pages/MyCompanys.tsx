@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Building2, CalendarDays, ChevronDown, ChevronUp, MapPin, Search } from 'lucide-react';
 import { usePageHeader } from '../../../shared/store/headerStore';
+import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
 import type { ContextCompany } from '../../../shared/interfaces/session.interface';
-import type { CompanyAdmin } from '../../companys/interfaces/company.interface';
-import { useCompanyBranches } from '../hooks/useCompanyBranches';
+import type { CompanyAdmin, CompanySubsidiary } from '../../companys/interfaces/company.interface';
+import SucursalService from '../../companys/service/sucursalService';
 import { useCompanySearch } from '../hooks/useCompanySearch';
 import { useMyCompanys } from '../hooks/useMyCompanys';
 import '../styles/MyCompanys.css';
@@ -48,8 +50,26 @@ const ContextCompanyCard = ({ tenantId, company }: { tenantId: string; company: 
     );
 };
 
+// Las sucursales de la empresa se piden al desplegarla por primera vez.
 const SystemCompanyCard = ({ company }: { company: CompanyAdmin }) => {
-    const { isOpen, branches, isLoading, error, toggle } = useCompanyBranches(company.publicId);
+    const [isOpen, setIsOpen] = useState(false);
+    const [branches, setBranches] = useState<CompanySubsidiary[] | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
+
+    const toggle = async () => {
+        setIsOpen(!isOpen);
+        if (isOpen || branches !== null || isLoading) return;
+        setIsLoading(true);
+        setError('');
+        try {
+            setBranches(await SucursalService.listByCompany(company.publicId));
+        } catch (err) {
+            setError(handleApiError(err));
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
     return (
         <article className="booking_companies_card">
@@ -62,7 +82,7 @@ const SystemCompanyCard = ({ company }: { company: CompanyAdmin }) => {
             </div>
             {isOpen && (isLoading ? <p className="booking_companies_empty_branch" role="status">Cargando sucursales...</p>
                 : error ? <p className="booking_companies_empty_branch" role="alert">{error} Cierra y vuelve a abrir para reintentar.</p>
-                    : <Branches tenantId={company.tenantId} branches={branches.map((branch) => ({ ...branch, detail: branch.address }))} />)}
+                    : <Branches tenantId={company.tenantId} branches={(branches ?? []).map((branch) => ({ ...branch, detail: branch.address }))} />)}
         </article>
     );
 };

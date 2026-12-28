@@ -3,6 +3,7 @@ import {
     AlertCircle, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight,
     Dumbbell, LoaderCircle, Store,
 } from 'lucide-react';
+import { formatLongDate } from '../../../shared/utils/formatDate';
 import type { BookingSidebarProps } from '../interfaces/booking.interface';
 import '../styles/Sidebar.css';
 
@@ -62,7 +63,7 @@ export const Sidebar = ({
                             type="button"
                             className={`booking_calendar_mini_day${cell.inMonth ? '' : ' out'}${cell.isToday ? ' today' : ''}${cell.isSelected ? ' selected' : ''}`}
                             onClick={() => onSelectDay(cell.date)}
-                            aria-label={cell.date.toLocaleDateString('es-ES', { dateStyle: 'full' })}
+                            aria-label={formatLongDate(cell.date)}
                             aria-current={cell.isToday ? 'date' : undefined}
                         >
                             {cell.dayNumber}

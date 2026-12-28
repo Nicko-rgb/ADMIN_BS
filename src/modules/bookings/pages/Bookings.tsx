@@ -1,9 +1,9 @@
 import {
     AlertCircle, Building2, Calendar, CalendarPlus, ChevronLeft, ChevronRight,
-    Dumbbell, LoaderCircle, Plus, RefreshCw, Store,
+    Dumbbell, LoaderCircle, RefreshCw, Store,
     TimerOff,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { usePermission } from '../../../shared/hooks/usePermission';
 import toast from '../../../shared/utils/toast';
@@ -14,7 +14,8 @@ import { Sidebar } from '../components/Sidebar';
 import { WeekView } from '../components/WeekView';
 import useCalendar from '../hooks/useCalendar';
 import type { BookingCalendarViewOption } from '../interfaces/booking.interface';
-import type { BookingData, CreateBookingContext } from '../interfaces/createBooking.interface';
+import type { CalendarBooking } from '../interfaces/calendarBookings.interface';
+import type { CreateBookingContext } from '../interfaces/createBooking.interface';
 import '../styles/bookingColors.css';
 import '../styles/Bookings.css';
 
@@ -31,8 +32,8 @@ const VIEW_OPTIONS: BookingCalendarViewOption[] = [
  */
 const Bookings = () => {
     const [createBookingContext, setCreateBookingContext] = useState<CreateBookingContext | null>(null);
-    // Reserva abierta en el detalle (estado de cobro + registrar el saldo).
-    const [selectedBooking, setSelectedBooking] = useState<BookingData | null>(null);
+    const [detailBookingId, setDetailBookingId] = useState<string | null>(null);
+    const closeBookingDetail = useCallback(() => setDetailBookingId(null), []);
     const can = usePermission();
     const hasBookingPermissions = ['booking.create', 'booking.view', 'booking.confirm', 'payment.create', 'user.client_manage']
         .every((permission) => can(permission));
@@ -43,7 +44,7 @@ const Bookings = () => {
         scheduleDurationHours, scheduleStart, scheduleEnd,
         hasBranchWindow, hasSpaces, hasSpaceHours,
         loadingMessage, errorMessage, errorRetry,
-        bookingsByDate, bookingsCount, upsertBooking,
+        bookingsByDate, bookingsCount, refreshDay, showAll, toggleShowAll,
         goPrev, goNext, goToday, monthLabel, goPrevMonth, goNextMonth, selectDay,
     } = useCalendar();
 
@@ -61,6 +62,8 @@ const Bookings = () => {
         return null;
     };
 
+    const openBookingDetail = (booking: CalendarBooking) => setDetailBookingId(booking.publicId);
+
     // `initialDate` vacío = formulario limpio (botón "Nueva reserva"). Un clic
     // en la grilla pasa fecha y rango horario ya resueltos. Si falta algo, el
     // toast lo explica y el modal no se abre.
@@ -71,6 +74,7 @@ const Bookings = () => {
             return;
         }
         if (!selectedSpace || !selectedBranch) return;
+        closeBookingDetail();
         setCreateBookingContext({
             spacePublicId: selectedSpace.publicId,
             spaceName: selectedSpace.name,
@@ -90,154 +94,154 @@ const Bookings = () => {
             { label: 'Reservas', path: '/bookings' },
             { label: isTreeLoading ? 'Cargando...' : company?.name || '-' },
         ],
-        extra: <div className='header_global_extra'>
-            <button type="button" className="booking_calendar_add_button" aria-label="Agregar reserva" onClick={() => openCreateBooking()}>
-                <Plus size={17} />
-            </button>
-        </div>
     });
 
     return (
-        <div className='booking_calendar'>
-            <Sidebar
-                company={company}
-                selectedBranchId={selectedBranch?.publicId ?? null}
-                selectedSpaceId={selectedSpace?.publicId ?? null}
-                isTreeLoading={isTreeLoading}
-                treeError={treeError}
-                onSelectBranch={selectBranch}
-                onSelectSpace={selectSpace}
-                monthLabel={monthLabel}
-                monthDays={monthDays}
-                monthCells={monthCells}
-                onPrevMonth={goPrevMonth}
-                onNextMonth={goNextMonth}
-                onSelectDay={selectDay}
-            />
+        <>
+            <div className='booking_calendar'>
+                <Sidebar
+                    company={company}
+                    selectedBranchId={selectedBranch?.publicId ?? null}
+                    selectedSpaceId={selectedSpace?.publicId ?? null}
+                    isTreeLoading={isTreeLoading}
+                    treeError={treeError}
+                    onSelectBranch={selectBranch}
+                    onSelectSpace={selectSpace}
+                    monthLabel={monthLabel}
+                    monthDays={monthDays}
+                    monthCells={monthCells}
+                    onPrevMonth={goPrevMonth}
+                    onNextMonth={goNextMonth}
+                    onSelectDay={selectDay}
+                />
 
-            <div className="calendar_main">
-                <header className="toolbar">
-                    <aside className='toolbar_top'>
-                        <div className="period">
-                            <button type="button" className="nav_button" onClick={goPrev} aria-label="Período anterior">
-                                <ChevronLeft size={17} />
-                            </button>
-                            <button type="button" className="nav_button" onClick={goNext} aria-label="Período siguiente">
-                                <ChevronRight size={17} />
-                            </button>
-                            <h1>{periodLabel}</h1>
-                            <button type="button" className="today_button" onClick={goToday}>Hoy</button>
-                        </div>
-
-                        <div className="actions_right">
-                            <div className="btns_views" role="group" aria-label="Vistas del calendario">
-                                {VIEW_OPTIONS.map((option) => (
-                                    <button
-                                        key={option.value}
-                                        type="button"
-                                        className={view === option.value ? 'active' : ''}
-                                        onClick={() => setView(option.value)}
-                                        aria-pressed={view === option.value}
-                                    >
-                                        {option.label}
-                                    </button>
-                                ))}
+                <div className="calendar_main">
+                    <header className="toolbar">
+                        <aside className='toolbar_top'>
+                            <div className="period">
+                                <button type="button" className="nav_button" onClick={goPrev} aria-label="Período anterior">
+                                    <ChevronLeft size={17} />
+                                </button>
+                                <button type="button" className="nav_button" onClick={goNext} aria-label="Período siguiente">
+                                    <ChevronRight size={17} />
+                                </button>
+                                <h1>{periodLabel}</h1>
+                                <button type="button" className="today_button" onClick={goToday}>Hoy</button>
                             </div>
-                            <button
-                                type="button"
-                                className="new_booking"
-                                onClick={() => openCreateBooking()}
-                            >
-                                <CalendarPlus size={16} /> Nueva reserva
-                            </button>
-                        </div>
-                    </aside>
 
-                    <aside className="toolbar_bottom">
-                        <div className="context_chips" aria-busy={!!loadingMessage}>
-                            {errorMessage ? (
-                                <div className="context_placeholder is_error" role="alert">
-                                    <AlertCircle size={15} aria-hidden="true" />
-                                    <span>{errorMessage}</span>
-                                    <button type="button" className="context_retry" onClick={errorRetry}>
-                                        <RefreshCw size={13} aria-hidden="true" /> Reintentar
-                                    </button>
+                            <div className="actions_right">
+                                <div className="btns_views" role="group" aria-label="Vistas del calendario">
+                                    {VIEW_OPTIONS.map((option) => (
+                                        <button
+                                            key={option.value}
+                                            type="button"
+                                            className={view === option.value ? 'active' : ''}
+                                            onClick={() => setView(option.value)}
+                                            aria-pressed={view === option.value}
+                                        >
+                                            {option.label}
+                                        </button>
+                                    ))}
                                 </div>
-                            ) : loadingMessage ? (
-                                <div className="context_placeholder" role="status">
-                                    <LoaderCircle size={15} className="context_spinner" aria-hidden="true" />
-                                    <span>{loadingMessage}</span>
-                                </div>
-                            ) : (
-                                <>
-                                    {company && (
-                                        <span className="chips"><Building2 size={15} />{company.name}</span>
-                                    )}
-                                    {selectedBranch && (
-                                        <span className="chips"><Store size={15} />{selectedBranch.name}</span>
-                                    )}
-                                    {selectedSpace && (
-                                        <span className="chips"><Dumbbell size={15} />{selectedSpace.name}</span>
-                                    )}
-                                    {selectedBranch && !hasSpaces && (
-                                        <span className="chips is_warning"><AlertCircle size={15} />Sin espacios</span>
-                                    )}
-                                    {selectedBranch && !hasBranchWindow && (
-                                        <span className="chips is_warning"><TimerOff size={15} />Sin horario</span>
-                                    )}
-                                    {selectedSpace && !hasSpaceHours && (
-                                        <span className="chips is_warning"><TimerOff size={15} />Sin bloques</span>
-                                    )}
-                                    <span className={`chips count_bookings`} role="status">
-                                        <Calendar size={15} /> {bookingsCount === 0 ? '0 reservas' : `${bookingsCount} ${bookingsCount === 1 ? 'reserva' : 'reservas'}`}
-                                    </span>
-                                </>
-                            )}
-                        </div>
-                    </aside>
-                </header>
+                                <label className="show_all">
+                                    <input type="checkbox" role="switch" checked={showAll} onChange={toggleShowAll} />
+                                    <span className="show_all_track" aria-hidden="true" />
+                                    Ver todas
+                                </label>
+                                <button
+                                    type="button"
+                                    className="new_booking"
+                                    onClick={() => openCreateBooking()}
+                                >
+                                    <CalendarPlus size={16} /> Nueva reserva
+                                </button>
+                            </div>
+                        </aside>
 
-                <main className="calendar_box" aria-busy={!!loadingMessage}>
-                    {view === 'month' ? (
-                        <MonthView
-                            monthDays={monthDays}
-                            monthCells={monthCells}
-                            bookingsByDate={bookingsByDate}
-                            onSelectDay={selectDay}
-                            onSelectBooking={setSelectedBooking}
-                        />
-                    ) : (
-                        <WeekView
-                            view={view === 'day' ? 'day' : 'week'}
-                            days={visibleDays}
-                            timeSlots={timeSlots}
-                            scheduleStart={scheduleStart}
-                            scheduleEnd={scheduleEnd}
-                            scheduleDurationHours={scheduleDurationHours}
-                            onSelectSlot={openCreateBooking}
-                            onSelectBooking={setSelectedBooking}
-                        />
-                    )}
-                </main>
+                        <aside className="toolbar_bottom">
+                            <div className="context_chips" aria-busy={!!loadingMessage}>
+                                {errorMessage ? (
+                                    <div className="context_placeholder is_error" role="alert">
+                                        <AlertCircle size={15} aria-hidden="true" />
+                                        <span>{errorMessage}</span>
+                                        <button type="button" className="context_retry" onClick={errorRetry}>
+                                            <RefreshCw size={13} aria-hidden="true" /> Reintentar
+                                        </button>
+                                    </div>
+                                ) : loadingMessage ? (
+                                    <div className="context_placeholder" role="status">
+                                        <LoaderCircle size={15} className="context_spinner" aria-hidden="true" />
+                                        <span>{loadingMessage}</span>
+                                    </div>
+                                ) : (
+                                    <>
+                                        {company && (
+                                            <span className="chips"><Building2 size={15} />{company.name}</span>
+                                        )}
+                                        {selectedBranch && (
+                                            <span className="chips"><Store size={15} />{selectedBranch.name}</span>
+                                        )}
+                                        {selectedSpace && (
+                                            <span className="chips"><Dumbbell size={15} />{selectedSpace.name}</span>
+                                        )}
+                                        {selectedBranch && !hasSpaces && (
+                                            <span className="chips is_warning"><AlertCircle size={15} />Sin espacios</span>
+                                        )}
+                                        {selectedBranch && !hasBranchWindow && (
+                                            <span className="chips is_warning"><TimerOff size={15} />Sin horario</span>
+                                        )}
+                                        {selectedSpace && !hasSpaceHours && (
+                                            <span className="chips is_warning"><TimerOff size={15} />Sin bloques</span>
+                                        )}
+                                        <span className={`chips count_bookings`} role="status">
+                                            <Calendar size={15} /> {bookingsCount === 0 ? '0 reservas' : `${bookingsCount} ${bookingsCount === 1 ? 'reserva' : 'reservas'}`}
+                                        </span>
+                                    </>
+                                )}
+                            </div>
+                        </aside>
+                    </header>
+
+                    <main className="calendar_box" aria-busy={!!loadingMessage}>
+                        {view === 'month' ? (
+                            <MonthView
+                                monthDays={monthDays}
+                                monthCells={monthCells}
+                                bookingsByDate={bookingsByDate}
+                                onSelectDay={selectDay}
+                                onSelectBooking={openBookingDetail}
+                            />
+                        ) : (
+                            <WeekView
+                                view={view === 'day' ? 'day' : 'week'}
+                                days={visibleDays}
+                                timeSlots={timeSlots}
+                                scheduleStart={scheduleStart}
+                                scheduleEnd={scheduleEnd}
+                                scheduleDurationHours={scheduleDurationHours}
+                                onSelectSlot={openCreateBooking}
+                                onSelectBooking={openBookingDetail}
+                            />
+                        )}
+                    </main>
+                </div>
             </div>
+
+            <BookingDetail
+                bookingPublicId={detailBookingId}
+                branchName={selectedBranch?.name ?? ''}
+                spaceName={selectedSpace?.name ?? ''}
+                onClose={closeBookingDetail}
+            />
 
             {createBookingContext && (
                 <CreateBooking
                     {...createBookingContext}
                     onClose={() => setCreateBookingContext(null)}
-                    onCreated={upsertBooking}
+                    onCreated={({ bookingDate }) => { void refreshDay(bookingDate); }}
                 />
             )}
-
-            {selectedBooking && (
-                <BookingDetail
-                    booking={selectedBooking}
-                    spaceName={selectedSpace?.name ?? ''}
-                    branchName={selectedBranch?.name ?? ''}
-                    onClose={() => setSelectedBooking(null)}
-                />
-            )}
-        </div>
+        </>
     );
 };
 

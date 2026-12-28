@@ -31,7 +31,7 @@ export const AppLayout = () => {
                             <ShieldUser size={24} />
                         </div>
                         <div className="brand_text">
-                            <h2>APP ADMIN</h2>
+                            <h2>BS Plataforma</h2>
                             <span>{user.role.replace('_', ' ').toUpperCase()}</span>
                         </div>
                     </div>

@@ -1,12 +1,13 @@
 import { AlertCircle, Crown, FileSpreadsheet, RefreshCw } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Button, EmptyScreen, ForbiddenScreen, InputField, LoadingScreen, SelectField, Table } from '../../../shared/components';
+import { formatCompactMoney, formatCurrency } from '../../../shared/utils/formatNumber';
 import type { TableColumn } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { formatMediumDate } from '../../../shared/utils/formatDate';
 import { useSubscriptionsReport } from '../hooks/useSubscriptionsReport';
-import { BILLING_PERIOD_LABELS, formatMoney, INVOICE_STATUS_LABELS, INVOICE_TYPE_LABELS } from '../utils/invoiceFormat';
-import { BILLING_PERIOD_OPTIONS, GROUP_BY_OPTIONS, PRESET_OPTIONS, formatCompactMoney } from '../utils/reportFormat';
+import { BILLING_PERIOD_LABELS, INVOICE_STATUS_LABELS, INVOICE_TYPE_LABELS } from '../utils/invoiceFormat';
+import { BILLING_PERIOD_OPTIONS, GROUP_BY_OPTIONS, PRESET_OPTIONS } from '../utils/reportFormat';
 import type { ReportChartPlan, ReportCharge, RevenueChartPoint } from '../interfaces/subscriptionReport.interface';
 import '../styles/SubscriptionsPage.css';
 
@@ -18,9 +19,9 @@ const CHARGE_COLUMNS: TableColumn<ReportCharge>[] = [
     { key: 'countryName', header: 'País', render: (row) => row.countryName || '—' },
     { key: 'planName', header: 'Plan', render: (row) => `${row.planName} · ${BILLING_PERIOD_LABELS[row.billingPeriod] ?? row.billingPeriod}` },
     { key: 'type', header: 'Concepto', render: (row) => INVOICE_TYPE_LABELS[row.type] ?? row.type },
-    { key: 'amount', header: 'Monto', render: (row) => formatMoney(row.amount, row.currency) },
-    { key: 'fee', header: 'Comisión', render: (row) => formatMoney(row.fee, row.currency) },
-    { key: 'net', header: 'Neto', render: (row) => formatMoney(row.net, row.currency) },
+    { key: 'amount', header: 'Monto', render: (row) => formatCurrency(row.amount, row.currency) },
+    { key: 'fee', header: 'Comisión', render: (row) => formatCurrency(row.fee, row.currency) },
+    { key: 'net', header: 'Neto', render: (row) => formatCurrency(row.net, row.currency) },
     {
         key: 'status',
         header: 'Estado',
@@ -45,14 +46,14 @@ const RevenueTooltip = ({ active, payload, plans }: RevenueTooltipProps) => {
                 <p key={plan.code}>
                     <svg className="swatch" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill={plan.color} /></svg>
                     <span>{plan.name}</span>
-                    <b>{formatMoney(Number(point[plan.code] ?? 0), 'PEN')}</b>
+                    <b>{formatCurrency(Number(point[plan.code] ?? 0), 'PEN')}</b>
                 </p>
             ))}
             <hr />
-            <p><span>Cobrado</span><b>{formatMoney(point.gross, 'PEN')}</b></p>
-            <p><span>Reembolsos</span><b>− {formatMoney(point.refunded, 'PEN')}</b></p>
-            <p><span>Comisión MP</span><b>− {formatMoney(point.fee, 'PEN')}</b></p>
-            <p className="net"><span>Neto</span><b>{formatMoney(point.net, 'PEN')}</b></p>
+            <p><span>Cobrado</span><b>{formatCurrency(point.gross, 'PEN')}</b></p>
+            <p><span>Reembolsos</span><b>− {formatCurrency(point.refunded, 'PEN')}</b></p>
+            <p><span>Comisión MP</span><b>− {formatCurrency(point.fee, 'PEN')}</b></p>
+            <p className="net"><span>Neto</span><b>{formatCurrency(point.net, 'PEN')}</b></p>
         </div>
     );
 };
@@ -119,7 +120,7 @@ const SubscriptionsPage = () => {
                                 <BarChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: 8 }} barCategoryGap="20%" barGap={2}>
                                     <CartesianGrid vertical={false} />
                                     <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={12} />
-                                    <YAxis tickFormatter={formatCompactMoney} tickLine={false} axisLine={false} width={72} />
+                                    <YAxis tickFormatter={(value: number) => formatCompactMoney(value, 'PEN')} tickLine={false} axisLine={false} width={72} />
                                     <Tooltip content={<RevenueTooltip plans={chartPlans} />} cursor={{ fill: 'var(--surface-muted)' }} />
                                     <Legend iconType="circle" iconSize={9} formatter={(value) => <span className="legend_text">{value}</span>} />
                                     {chartPlans.map((plan) => (

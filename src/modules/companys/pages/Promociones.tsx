@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { formatMoney } from '../../../shared/utils/formatNumber';
 import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -230,14 +231,12 @@ const INITIAL_PROMOTIONS: Promotion[] = [
 // Helpers
 // ──────────────────────────────────────────────
 
-const formatMoney = (value: number) => `S/ ${value.toFixed(2)}`;
-
 const formatDiscount = (promo: Promotion) =>
-    promo.type === 'FIXED' ? formatMoney(promo.value) : `${promo.value}%`;
+    promo.type === 'FIXED' ? formatMoney(promo.value, 'S/') : `${promo.value}%`;
 
 const discountHint = (promo: Promotion) => {
-    if (promo.maxDiscount) return `tope ${formatMoney(promo.maxDiscount)}`;
-    if (promo.minAmount) return `compra mínima ${formatMoney(promo.minAmount)}`;
+    if (promo.maxDiscount) return `tope ${formatMoney(promo.maxDiscount, 'S/')}`;
+    if (promo.minAmount) return `compra mínima ${formatMoney(promo.minAmount, 'S/')}`;
     return promo.type === 'FIXED' ? 'descuento directo' : 'sin tope';
 };
 
@@ -708,7 +707,7 @@ const Promociones = () => {
         { icon: CircleCheck, tone: 'success', label: 'Promociones activas', value: stats.active, hint: `${promotions.length} en total` },
         { icon: BadgePercent, tone: 'primary', label: 'Descuento promedio', value: `${stats.average}%`, hint: 'En promociones vigentes' },
         { icon: TicketPercent, tone: 'info', label: 'Usos registrados', value: stats.uses, hint: 'En lo que va del mes' },
-        { icon: Wallet, tone: 'warning', label: 'Ahorro generado', value: `S/ ${stats.savings.toLocaleString('es-PE')}`, hint: 'Descuentos aplicados' },
+        { icon: Wallet, tone: 'warning', label: 'Ahorro generado', value: formatMoney(stats.savings, 'S/'), hint: 'Descuentos aplicados' },
     ];
 
     return (
