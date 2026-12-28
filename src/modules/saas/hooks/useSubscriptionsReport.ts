@@ -5,10 +5,10 @@ import { useCatalogActive } from '../../../shared/hooks/useCatalogActive';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
 import SubscriptionReportService from '../service/subscriptionReportService';
-import { formatMoney } from '../utils/invoiceFormat';
 import {
     downloadBlob, formatPeriodLabel, isReportPreset, REPORT_STATES, resolvePresetRange, todayInLima,
 } from '../utils/reportFormat';
+import { formatCurrency } from '../../../shared/utils/formatNumber';
 import type { PaginationMeta } from '../../../shared/interfaces/pagination.interface';
 import type {
     ReportChartPlan, ReportCharge, ReportDashboard, ReportFilters, ReportKpi, ReportPreset, ReportQueryParams,
@@ -24,7 +24,7 @@ const FILTER_PARAMS: Record<keyof ReportFilters, string> = {
     preset: 'preset', from: 'from', to: 'to', groupBy: 'groupBy', planPublicId: 'plan', billingPeriod: 'billing', countryId: 'country',
 };
 
-const money = (amount: number) => formatMoney(amount, 'PEN');
+const money = (amount: number) => formatCurrency(amount, 'PEN');
 
 // Lee los filtros de la URL; un atajo de fechas calcula su rango hasta hoy.
 const readFilters = (searchParams: URLSearchParams, today: string): ReportFilters => {

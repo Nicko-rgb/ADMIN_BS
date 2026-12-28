@@ -5,7 +5,7 @@ import { usePermission } from '../../../shared/hooks/usePermission';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
 import BookingService from '../service/bookingService';
-import { depositBalance, emptyBookingForm, toCreateBookingPayload, validateBookingForm } from '../utils/createBookingForm';
+import { depositBalance, emptyBookingForm, toCreateBookingPayload, validateBookingForm } from '../utils/bookingForms';
 import type { BookingData, CreateBookingForm } from '../interfaces/createBooking.interface';
 
 interface UseCreateBookingArgs {

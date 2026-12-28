@@ -240,12 +240,5 @@
   --radius-md: 7px;
   --radius-lg: 12px;
 
-  /* =========================================
-     13. TYPOGRAPHY & TRANSITION
-  ========================================= */
-  --font-primary: 'Poppins', sans-serif;
-  --font-secondary: 'Outfit', sans-serif;
-  --transition: all .3s linear;
-
   color-scheme: dark;
 }

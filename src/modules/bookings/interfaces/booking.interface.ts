@@ -70,6 +70,8 @@ export interface BookingStoreState {
     holds: HoldData[];
     status: CalendarLoadStatus;
     error: string | null;
+    /** Con `true` el calendario muestra también las reservas canceladas y rechazadas. */
+    showAll: boolean;
 
     loadBookings: (
         spacePublicId: string | null,
@@ -77,6 +79,7 @@ export interface BookingStoreState {
         options?: { force?: boolean },
     ) => Promise<void>;
     reloadBookings: () => Promise<void>;
+    toggleShowAll: () => void;
     /** Vuelve a pedir las reservas de una fecha visible sin vaciar el calendario. */
     refreshDay: (date: string) => Promise<void>;
     upsertHold: (hold: HoldData) => void;

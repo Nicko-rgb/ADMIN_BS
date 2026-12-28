@@ -3,6 +3,7 @@ import {
     Crown, Info, RefreshCw, RotateCcw, Send, ShoppingCart, TriangleAlert, Wallet,
 } from 'lucide-react';
 import { Button, Dialog, EmptyScreen, ForbiddenScreen, LoadingScreen, Table } from '../../../shared/components';
+import { formatCurrency } from '../../../shared/utils/formatNumber';
 import type { TableColumn } from '../../../shared/components';
 import { usePageHeader } from '../../../shared/store/headerStore';
 import { formatMediumDate } from '../../../shared/utils/formatDate';
@@ -12,7 +13,7 @@ import { UpdateCardModal } from '../components/UpdateCardModal';
 import { usePurchasePlan } from '../hooks/usePurchasePlan';
 import { PurchasePlanModal } from '../components/PurchasePlanModal';
 import type { SubscriptionInvoice } from '../interfaces/invoice.interface';
-import { BILLING_PERIOD_LABELS, formatMoney, formatPaymentCard, INVOICE_STATUS_LABELS, INVOICE_TYPE_LABELS } from '../utils/invoiceFormat';
+import { BILLING_PERIOD_LABELS, formatPaymentCard, INVOICE_STATUS_LABELS, INVOICE_TYPE_LABELS } from '../utils/invoiceFormat';
 import '../styles/Invoices.css';
 
 const INVOICE_COLUMNS: TableColumn<SubscriptionInvoice>[] = [
@@ -20,7 +21,7 @@ const INVOICE_COLUMNS: TableColumn<SubscriptionInvoice>[] = [
     { key: 'planName', header: 'Plan', render: (row) => `${row.planName} · ${BILLING_PERIOD_LABELS[row.billingPeriod] ?? row.billingPeriod}` },
     { key: 'period', header: 'Período', render: (row) => `${formatMediumDate(row.periodStart)} — ${formatMediumDate(row.periodEnd)}` },
     { key: 'type', header: 'Concepto', render: (row) => INVOICE_TYPE_LABELS[row.type] ?? row.type },
-    { key: 'amount', header: 'Monto', render: (row) => formatMoney(row.amount, row.currency) },
+    { key: 'amount', header: 'Monto', render: (row) => formatCurrency(row.amount, row.currency) },
     {
         key: 'status',
         header: 'Estado',

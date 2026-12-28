@@ -40,6 +40,7 @@ export const useBookingStore = create<BookingStoreState>((set, get) => ({
     holds: [],
     status: 'idle',
     error: null,
+    showAll: false,
 
     loadBookings: async (spacePublicId, range, options) => {
         if (!spacePublicId) {
@@ -64,7 +65,7 @@ export const useBookingStore = create<BookingStoreState>((set, get) => ({
         set({ spacePublicId, rangeKey: key, bookings: [], holds: [], status: 'loading', error: null });
 
         try {
-            const slots = await BookingService.getSpaceOccupancy(spacePublicId, range, controller.signal);
+            const slots = await BookingService.getSpaceOccupancy(spacePublicId, range, get().showAll, controller.signal);
             if (version !== requestVersion) return;
             set({ ...splitOccupancy(slots), status: 'ready', error: null });
         } catch (error) {
@@ -78,6 +79,11 @@ export const useBookingStore = create<BookingStoreState>((set, get) => ({
         await get().loadBookings(activeRequest.spacePublicId, activeRequest.range, { force: true });
     },
 
+    toggleShowAll: () => {
+        set((state) => ({ showAll: !state.showAll }));
+        void get().reloadBookings();
+    },
+
     refreshDay: async (date) => {
         if (!activeRequest) return;
         const { spacePublicId, range } = activeRequest;
@@ -86,7 +92,7 @@ export const useBookingStore = create<BookingStoreState>((set, get) => ({
         const dayVersion = (dayVersions.get(date) ?? 0) + 1;
         dayVersions.set(date, dayVersion);
         try {
-            const slots = await BookingService.getSpaceOccupancy(spacePublicId, { start_date: date, end_date: date });
+            const slots = await BookingService.getSpaceOccupancy(spacePublicId, { start_date: date, end_date: date }, get().showAll);
             if (version !== requestVersion || dayVersion !== dayVersions.get(date)) return;
             const { bookings } = splitOccupancy(slots);
             set((state) => ({ bookings: [...state.bookings.filter((item) => item.date !== date), ...bookings] }));

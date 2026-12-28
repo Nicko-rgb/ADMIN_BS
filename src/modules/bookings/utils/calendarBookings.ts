@@ -66,6 +66,6 @@ export const positionDayBookings = (bookings: CalendarBooking[], axis: TimeRange
 };
 
 export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
-    PENDING: 'Pendiente', CONFIRMED: 'Confirmada', COMPLETED: 'Completada',
+    PENDING: 'Pendiente', CONFIRMED: 'Confirmada', RESCHEDULED: 'Reprogramada', COMPLETED: 'Completada',
     CANCELED: 'Cancelada', REJECTED: 'Rechazada', NO_SHOW: 'No asistió',
 };

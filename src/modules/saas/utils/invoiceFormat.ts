@@ -18,9 +18,6 @@ export const INVOICE_TYPE_LABELS: Record<InvoiceType, string> = {
     MANUAL: 'Manual',
 };
 
-export const formatMoney = (amount: number, currency: string): string =>
-    new Intl.NumberFormat('es-PE', { style: 'currency', currency }).format(amount);
-
 const CARD_BRAND_LABELS: Record<string, string> = {
     visa: 'Visa', debvisa: 'Visa', master: 'Mastercard', debmaster: 'Mastercard',
     amex: 'American Express', diners: 'Diners Club',

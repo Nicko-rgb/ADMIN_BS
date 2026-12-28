@@ -3,7 +3,7 @@ import type { CSSProperties, MouseEvent, PointerEvent } from 'react';
 import { CalendarEvent } from './CalendarEvent';
 import { resolveScheduleTime } from '../utils/businessHours';
 import { holdKey } from '../utils/calendarHolds';
-import { dateKey, formatMinutes } from '../../../shared/utils/formatDate';
+import { dateKey, formatMinutes, formatWeekdayDate } from '../../../shared/utils/formatDate';
 import type { CalendarSchedule } from '../interfaces/booking.interface';
 import type { CalendarBooking, PositionedBookingDay } from '../interfaces/calendarBookings.interface';
 
@@ -27,11 +27,6 @@ interface CursorState {
     date: string;
     placeAbove: boolean;
 }
-
-const formatCursorDate = (date: Date): string => {
-    const label = date.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
-    return label.charAt(0).toUpperCase() + label.slice(1);
-};
 
 /**
  * Una columna de día. El cursor es estado local de la columna para que mover el
@@ -66,7 +61,7 @@ const WeekDayColumn = ({
             x,
             y,
             time: formatMinutes(minutes),
-            date: formatCursorDate(day.date),
+            date: formatWeekdayDate(day.date),
             placeAbove: y > 72,
         });
     };

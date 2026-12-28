@@ -10,6 +10,7 @@ import SpaceForm from '../components/SpaceForm';
 import StatusSwitch from '../components/StatusSwitch';
 import BusinessHour from '../components/BussinesHour';
 import useSpace from '../hooks/useSpace';
+import { formatMoney } from '../../../shared/utils/formatNumber';
 import '../styles/Space.css';
 
 const DAY_LABELS = {
@@ -175,7 +176,7 @@ const Space = () => {
                                                 hours.filter((hour) => !hour.isClosed).map((hour) => (
                                                     <span className="slot" key={hour.hourId}>
                                                         {formatTime(hour.startTime)} – {formatTime(hour.endTime)}
-                                                        <strong>{space.currency?.symbol} {Number(hour.price).toFixed(2)}</strong>
+                                                        <strong>{formatMoney(hour.price, space.currency?.symbol)}</strong>
                                                     </span>
                                                 ))
                                             )}
@@ -228,7 +229,7 @@ const Space = () => {
                         <div className="booking_stats">
                             <div className="stat">
                                 <span className="label"><Wallet size={14} /> Desde</span>
-                                <strong>{bookingSummary.minPrice !== null ? `${space.currency?.symbol ?? ''} ${bookingSummary.minPrice.toFixed(2)}`.trim() : '—'}</strong>
+                                <strong>{bookingSummary.minPrice !== null ? formatMoney(bookingSummary.minPrice, space.currency?.symbol) : '—'}</strong>
                             </div>
                             <div className="stat">
                                 <span className="label"><Timer size={14} /> Duración</span>

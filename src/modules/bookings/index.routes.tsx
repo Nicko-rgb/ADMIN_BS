@@ -4,6 +4,7 @@ import { Route } from 'react-router-dom';
 
 const MyCompanys = lazy(() => import('./pages/MyCompanys'));
 const Bookings = lazy(() => import('./pages/Bookings'));
+const Ticket = lazy(() => import('./pages/Ticket'));
 
 /**
  * Rutas hijas del módulo de reservas bajo el AppLayout de /bookings.
@@ -12,5 +13,6 @@ export const bookingsRoutes = (
     <>
         <Route index element={<MyCompanys />} />
         <Route path=":tenantId/branch/:sucursalPublicId" element={<Bookings />} />
+        <Route path="ticket/:receiptNumber" element={<Ticket />} />
     </>
 );

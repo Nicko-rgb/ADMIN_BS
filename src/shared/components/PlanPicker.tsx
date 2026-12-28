@@ -1,4 +1,5 @@
 import { Check, Sparkles } from 'lucide-react';
+import { formatMoney } from '../utils/formatNumber';
 import type { BillingPeriod, Plan } from '../interfaces/catalog.interface';
 import '../styles/PlanPicker.css';
 
@@ -49,7 +50,7 @@ export const PlanPicker = ({ plans, billingPeriod, selectedPlanId, onSelectBilli
                         </div>
 
                         <div className="plan_price">
-                            <strong>S/{Number(billingPeriod === 'monthly' ? plan.priceMonthly : plan.priceYearly).toFixed(2)}</strong>
+                            <strong>{formatMoney(billingPeriod === 'monthly' ? plan.priceMonthly : plan.priceYearly, 'S/')}</strong>
                             <span>/ {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
                         </div>
 

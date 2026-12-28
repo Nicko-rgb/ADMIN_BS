@@ -62,9 +62,6 @@ export const formatPeriodLabel = (period: string): string => {
     return new Intl.DateTimeFormat('es-PE', options).format(date);
 };
 
-const compactMoneyFormat = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN', notation: 'compact', maximumFractionDigits: 1 });
-export const formatCompactMoney = (amount: number): string => compactMoneyFormat.format(amount);
-
 // Descarga un archivo generado en memoria.
 export const downloadBlob = (blob: Blob, fileName: string) => {
     const url = URL.createObjectURL(blob);

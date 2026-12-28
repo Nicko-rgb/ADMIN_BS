@@ -1,4 +1,5 @@
 import { CalendarEvent } from './CalendarEvent';
+import { formatLongDate } from '../../../shared/utils/formatDate';
 import type { BookingCalendarMonthCell } from '../interfaces/booking.interface';
 import type { CalendarBooking } from '../interfaces/calendarBookings.interface';
 
@@ -23,7 +24,7 @@ export const MonthView = ({ monthDays, monthCells, bookingsByDate, onSelectDay, 
                     key={cell.key}
                     className={`month_day${cell.inMonth ? '' : ' out'}${cell.isToday ? ' today' : ''}${cell.isSelected ? ' selected' : ''}`}
                     onClick={() => onSelectDay(cell.date)}
-                    aria-label={cell.date.toLocaleDateString('es-ES', { dateStyle: 'full' })}
+                    aria-label={formatLongDate(cell.date)}
                     aria-current={cell.isToday ? 'date' : undefined}
                 >
                     <span className="month_num">{cell.dayNumber}</span>

@@ -1,7 +1,7 @@
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import type { CalendarBooking, OccupancySlot } from '../interfaces/calendarBookings.interface';
 import { BOOKING_STATUS_LABELS } from '../utils/calendarBookings';
-import { formatMoney } from '../utils/bookingPaymentForm';
+import { formatMoney } from '../../../shared/utils/formatNumber';
 import '../styles/CalendarEvent.css';
 
 interface CalendarEventProps {

@@ -1,3 +1,5 @@
+import { formatMoney } from './formatNumber';
+
 // Rango Unicode "Combining Diacritical Marks" (U+0300-U+036F) construido por
 // codigo numerico para evitar caracteres invisibles sueltos en el archivo fuente.
 const DIACRITICS = new RegExp('[' + String.fromCharCode(768) + '-' + String.fromCharCode(879) + ']', 'g');
@@ -34,7 +36,7 @@ export const formatPaymentCommission = (
         : null;
 
     const fixedAmount = fixed && Number(fixed) > 0
-        ? `${currencySymbol ? `${currencySymbol} ` : ''}${Number(fixed).toFixed(2)}`
+        ? formatMoney(fixed, currencySymbol)
         : null;
 
     return [percent, fixedAmount].filter(Boolean).join(' + ') || null;

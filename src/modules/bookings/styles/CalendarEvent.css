@@ -22,6 +22,11 @@
         --event-text: var(--bk-warning-text);
     }
 
+    &.status_rescheduled {
+        --event-bg: var(--bk-lilac-soft);
+        --event-text: var(--bk-lilac-text);
+    }
+
     &.status_completed {
         --event-bg: var(--bk-blue-soft);
         --event-text: var(--bk-blue-text);

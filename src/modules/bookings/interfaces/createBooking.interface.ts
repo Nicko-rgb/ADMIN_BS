@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react';
 /**
  * Cómo llega el pago al registrar la reserva:
  *   PENDING → no se cobró nada · DEPOSIT → se cobró un adelanto · PAID → se cobró el total.
@@ -40,6 +41,25 @@ export interface CreateBookingPayload {
     notes: string | null;
 }
 
+export type MovementStatus = 'AWAITING_APPROVAL' | 'PAID' | 'FAILED' | 'CANCELED' | 'REFUNDED';
+
+/** Cambios de un movimiento desde el panel: aprobar o rechazar un comprobante, reembolsar un cobro. */
+export type AdminMovementStatus = 'PAID' | 'FAILED' | 'REFUNDED';
+
+/** Movimiento elegido para rechazar su comprobante o reembolsarlo. */
+export interface MovementTarget {
+    movement: PaymentMovementData;
+    status: Exclude<AdminMovementStatus, 'PAID'>;
+}
+
+/** Opción del menú de acciones de una fila; sin `onClick` se muestra deshabilitada. */
+export interface MenuAction {
+    text: string;
+    icon: LucideIcon;
+    variant: string;
+    onClick?: () => void;
+}
+
 /** Cobro de un pago: adelanto, saldo o pago único. */
 export interface PaymentMovementData {
     publicId: string;
@@ -47,7 +67,8 @@ export interface PaymentMovementData {
     paymentTypeName: string | null;
     channel: PaymentChannel;
     amount: string;
-    status: 'AWAITING_APPROVAL' | 'PAID' | 'FAILED' | 'CANCELED' | 'REFUNDED';
+    status: MovementStatus;
+    statusReason: string | null;
     paymentDate: string | null;
     createdAt: string;
 }
@@ -77,10 +98,35 @@ export interface BookingPaymentData {
     movements: PaymentMovementData[];
 }
 
-export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'CANCELED' | 'COMPLETED' | 'NO_SHOW' | 'REJECTED';
+export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'RESCHEDULED' | 'CANCELED' | 'COMPLETED' | 'NO_SHOW' | 'REJECTED';
 
 /** Estados que asigna un administrador; CANCELED queda para el cliente. */
-export type AdminBookingStatus = 'CONFIRMED' | 'REJECTED';
+export type AdminBookingStatus = 'CONFIRMED' | 'COMPLETED' | 'NO_SHOW' | 'REJECTED';
+
+/** Reserva elegida para un cambio de estado que pide confirmación. */
+export interface BookingDialogTarget {
+    item: PaymentBookingItem;
+    status: 'REJECTED' | 'NO_SHOW';
+}
+
+/** Fecha, horas y precio de una reserva tal como se escriben en un formulario. */
+export type BookingSlotForm = Pick<CreateBookingForm, 'booking_date' | 'start_time' | 'end_time' | 'total_amount'>;
+
+export interface RescheduleBookingPayload {
+    booking_date: string;
+    start_time: string;
+    end_time: string;
+    total_amount: number;
+}
+
+export interface RescheduleBookingProps {
+    booking: PaymentBookingItem;
+    /** Moneda y total del pago, para la vista previa del nuevo total. */
+    currency: string;
+    paymentTotal: string;
+    onClose: () => void;
+    onRescheduled: (booking: BookingData) => void;
+}
 
 export interface BookingData {
     publicId: string;
@@ -109,7 +155,14 @@ export interface RegisterBookingPaymentPayload {
     channel: PaymentChannel;
 }
 
-export interface BookingDetailContext {
+export interface BookingDetailProps {
+    bookingPublicId: string | null;
+    spaceName: string;
+    branchName: string;
+    onClose: () => void;
+}
+
+export interface ShownBookingDetail {
     bookingPublicId: string;
     spaceName: string;
     branchName: string;

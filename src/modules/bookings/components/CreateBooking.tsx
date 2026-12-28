@@ -3,7 +3,7 @@ import { Button } from '../../../shared/components/Button';
 import { FormActions, FormRow, FormSection, InputField, SelectField, TextAreaField } from '../../../shared/components/FormComponents';
 import { Modal } from '../../../shared/components/Modal';
 import useCreateBooking from '../hooks/useCreateBooking';
-import { INITIAL_PAYMENT_OPTIONS } from '../utils/bookingPaymentForm';
+import { INITIAL_PAYMENT_OPTIONS } from '../utils/bookingForms';
 import type { BookingData, BookingPaymentStatus, CreateBookingContext } from '../interfaces/createBooking.interface';
 import '../styles/CreateBooking.css';
 
@@ -43,7 +43,7 @@ export const CreateBooking = ({ spaceName, branchName, ...args }: CreateBookingP
                     <FormSection title="Detalles de la reserva" icon={Clock}>
                         <FormRow>
                             <InputField name="booking_date" label="Fecha de reserva" type="date" value={form.booking_date} onChange={(e) => setField('booking_date')(e.target.value)} required error={errors.booking_date} />
-                            <InputField name="booking_price" label="Precio total" type="number" inputMode="decimal" min="0.01" max="99999999.99" step="0.01" value={form.total_amount} onChange={(e) => setField('total_amount')(e.target.value)} placeholder="0.00" required error={errors.total_amount} />
+                            <InputField name="booking_price" label="Precio total" numberOnly value={form.total_amount} onChange={(e) => setField('total_amount')(e.target.value)} placeholder="0.00" required error={errors.total_amount} />
                         </FormRow>
                         <FormRow>
                             <InputField name="booking_start_time" label="Hora de inicio" type="time" value={form.start_time} onChange={(e) => setField('start_time')(e.target.value)} required error={errors.start_time} />
@@ -57,7 +57,7 @@ export const CreateBooking = ({ spaceName, branchName, ...args }: CreateBookingP
                             <FormRow>
                                 <SelectField name="booking_payment_status" label="Pago al reservar" value={form.payment_status} onChange={(e) => setField('payment_status')(e.target.value as BookingPaymentStatus)} options={INITIAL_PAYMENT_OPTIONS} disabled={isSubmitting} showDefaultOption={false} />
                                 {form.payment_status === 'DEPOSIT' && (
-                                    <InputField name="booking_deposit" label="Adelanto recibido" type="number" inputMode="decimal" min="0.01" step="0.01" value={form.deposit_amount} onChange={(e) => setField('deposit_amount')(e.target.value)} placeholder="0.00" required error={errors.deposit_amount} />
+                                    <InputField name="booking_deposit" label="Adelanto recibido" numberOnly value={form.deposit_amount} onChange={(e) => setField('deposit_amount')(e.target.value)} placeholder="0.00" required error={errors.deposit_amount} />
                                 )}
                             </FormRow>
                         )}
