@@ -24,7 +24,7 @@ const LoginPage = () => {
 
     return (
         <div className="login_page">
-            <GradientWaves className="login_background" />
+            <GradientWaves />
 
             <header className="login_navbar">
                 <Link to="/auth/login" className="navbar_logo" title="Booking Sport Plataforma">

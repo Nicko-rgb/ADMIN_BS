@@ -163,7 +163,7 @@ const SupportPage = () => {
 
     return (
         <div className="support_page">
-            <GradientWaves className="support_waves" />
+            <GradientWaves />
 
             <header className="support_header">
                 <div className="support_container">
