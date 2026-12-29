@@ -198,7 +198,7 @@ export const useBookingPayment = (booking: BookingData | null, onBookingChange: 
         },
         collectStatus: payableBooking?.status ?? booking?.status ?? 'PENDING',
         form, setField, errors: showErrors ? errors : {}, handleSubmit, close,
-        isSubmitting, submitError, canCollect, hasPending,
+        isSubmitting, submitError, canCollect, hasPending, isGatewayPayment,
         paymentOptions, isLoadingPaymentTypes, retryPaymentTypes: loadPaymentTypes,
     };
 };
