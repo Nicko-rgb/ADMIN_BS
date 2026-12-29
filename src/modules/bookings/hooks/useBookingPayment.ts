@@ -54,7 +54,9 @@ export const useBookingPayment = (booking: BookingData | null, onBookingChange: 
     const hasPending = toCents(pendingAmount) > 0;
     // El cobro se registra sobre cualquier reserva del pago que admita cobros.
     const payableBooking = booking ? [booking, ...booking.payment.bookings].find((item) => PAYABLE_STATUSES.includes(item.status)) : undefined;
-    const canCollect = can('payment.confirmed') && hasPending && !!payableBooking;
+    // Un pago cobrado por Mercado Pago no admite cobros, confirmaciones ni rechazos desde el panel.
+    const isGatewayPayment = booking?.payment.movements.some((movement) => movement.gateway) ?? false;
+    const canCollect = can('payment.confirmed') && hasPending && !!payableBooking && !isGatewayPayment;
 
     useEffect(() => {
         openBookingId.current = booking?.publicId ?? null;
@@ -161,11 +163,11 @@ export const useBookingPayment = (booking: BookingData | null, onBookingChange: 
     };
 
     const bookingActions = (item: PaymentBookingItem): MenuAction[] => [
-        { text: 'Confirmar', icon: CalendarCheck, variant: 'confirm', isVisible: can('booking.confirm') && item.status === 'PENDING', onClick: () => void runAction(() => BookingService.updateStatus(item.publicId, 'CONFIRMED')) },
+        { text: 'Confirmar', icon: CalendarCheck, variant: 'confirm', isVisible: !isGatewayPayment && can('booking.confirm') && item.status === 'PENDING', onClick: () => void runAction(() => BookingService.updateStatus(item.publicId, 'CONFIRMED')) },
         { text: 'Completada', icon: CircleCheck, variant: 'complete', isVisible: can('booking.confirm') && MARKABLE_STATUSES.includes(item.status), onClick: () => void runAction(() => BookingService.updateStatus(item.publicId, 'COMPLETED')) },
         { text: 'No asistió', icon: UserX, variant: 'no_show', isVisible: can('booking.confirm') && MARKABLE_STATUSES.includes(item.status), onClick: () => askBookingStatus({ item, status: 'NO_SHOW' }) },
         { text: 'Reprogramar', icon: CalendarClock, variant: 'reschedule', isVisible: can('booking.confirm') && RESCHEDULABLE_STATUSES.includes(item.status), onClick: () => setRescheduleTarget(item) },
-        { text: 'Rechazar reserva', icon: CalendarX, variant: 'reject', isVisible: can('booking.cancel') && ACTIVE_STATUSES.includes(item.status), onClick: () => askBookingStatus({ item, status: 'REJECTED' }) },
+        { text: 'Rechazar reserva', icon: CalendarX, variant: 'reject', isVisible: !isGatewayPayment && can('booking.cancel') && ACTIVE_STATUSES.includes(item.status), onClick: () => askBookingStatus({ item, status: 'REJECTED' }) },
     ].filter((action) => action.isVisible);
 
     const movementActions = (movement: PaymentMovementData): MenuAction[] => [
