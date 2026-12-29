@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { BadgeCheck, BadgeX, CalendarCheck, CalendarClock, CalendarX, CircleCheck, Undo2, UserX } from 'lucide-react';
+import { BadgeCheck, BadgeX, CalendarCheck, CalendarClock, CalendarX, CircleCheck, FileImage, Undo2, UserX } from 'lucide-react';
 import useCatalogActive from '../../../shared/hooks/useCatalogActive';
 import { usePermission } from '../../../shared/hooks/usePermission';
 import { handleApiError } from '../../../shared/utils/errorHandler';
@@ -32,6 +32,8 @@ export const useBookingPayment = (booking: BookingData | null, onBookingChange: 
     const [isMovementOpen, setIsMovementOpen] = useState(false);
     const [movementTarget, setMovementTarget] = useState<MovementTarget | null>(null);
     const [movementReason, setMovementReason] = useState('');
+    const [isProofOpen, setIsProofOpen] = useState(false);
+    const [proofTarget, setProofTarget] = useState<PaymentMovementData | null>(null);
     const submitting = useRef(false);
     const mounted = useRef(false);
     const openBookingId = useRef<string | null>(null);
@@ -45,6 +47,7 @@ export const useBookingPayment = (booking: BookingData | null, onBookingChange: 
         setSubmitError(null);
         setIsBookingDialogOpen(false);
         setIsMovementOpen(false);
+        setIsProofOpen(false);
         setRescheduleTarget(null);
     }
 
@@ -166,9 +169,10 @@ export const useBookingPayment = (booking: BookingData | null, onBookingChange: 
     ].filter((action) => action.isVisible);
 
     const movementActions = (movement: PaymentMovementData): MenuAction[] => [
-        { text: 'Aprobar pago', icon: BadgeCheck, variant: 'confirm', isVisible: can('payment.confirmed') && movement.status === 'AWAITING_APPROVAL', onClick: () => void runAction(() => BookingService.updateMovementStatus(movement.publicId, 'PAID')) },
-        { text: 'Rechazar comprobante', icon: BadgeX, variant: 'reject', isVisible: can('payment.refused') && movement.status === 'AWAITING_APPROVAL', onClick: () => askMovement({ movement, status: 'FAILED' }) },
-        { text: 'Reembolsar', icon: Undo2, variant: 'refund', isVisible: can('payment.refused') && movement.status === 'PAID', onClick: () => askMovement({ movement, status: 'REFUNDED' }) },
+        { text: 'Ver comprobante', icon: FileImage, variant: 'view', isVisible: !!movement.proofUrl, onClick: () => { setProofTarget(movement); setIsProofOpen(true); } },
+        { text: 'Aprobar pago', icon: BadgeCheck, variant: 'confirm', isVisible: !movement.gateway && can('payment.confirmed') && movement.status === 'AWAITING_APPROVAL', onClick: () => void runAction(() => BookingService.updateMovementStatus(movement.publicId, 'PAID')) },
+        { text: 'Rechazar comprobante', icon: BadgeX, variant: 'reject', isVisible: !movement.gateway && can('payment.refused') && movement.status === 'AWAITING_APPROVAL', onClick: () => askMovement({ movement, status: 'FAILED' }) },
+        { text: 'Reembolsar', icon: Undo2, variant: 'refund', isVisible: !movement.gateway && can('payment.refused') && movement.status === 'PAID', onClick: () => askMovement({ movement, status: 'REFUNDED' }) },
     ].filter((action) => action.isVisible);
 
     return {
@@ -185,6 +189,7 @@ export const useBookingPayment = (booking: BookingData | null, onBookingChange: 
             if (rescheduleTarget) void refreshDay(rescheduleTarget.bookingDate);
             applyActionResult(data);
         },
+        isProofOpen, proofTarget, closeProof: () => setIsProofOpen(false),
         isMovementOpen, movementTarget, movementReason, setMovementReason, closeMovement: () => setIsMovementOpen(false),
         submitMovement: () => {
             if (movementTarget) void runAction(() => BookingService.updateMovementStatus(movementTarget.movement.publicId, movementTarget.status, movementReason.trim()));
