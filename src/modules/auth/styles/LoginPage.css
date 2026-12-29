@@ -5,11 +5,6 @@
     color: var(--text);
     background: var(--surface);
 
-    .login_background {
-        position: absolute;
-        inset: 0;
-    }
-
     .login_navbar {
         position: absolute;
         top: 0;

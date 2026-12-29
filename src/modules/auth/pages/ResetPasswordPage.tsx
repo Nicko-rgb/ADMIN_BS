@@ -60,7 +60,7 @@ const ResetPasswordPage = () => {
 
     return (
         <div className="reset_page">
-            <GradientWaves className="reset_background" />
+            <GradientWaves />
 
             <section className="reset_card">
                 {isChecking ? (
