@@ -192,7 +192,9 @@
 
         li {
             display: grid;
-            grid-template-columns: auto minmax(0, 1fr) auto auto;
+            grid-template-columns: minmax(0, 1fr);
+            grid-auto-columns: auto;
+            grid-auto-flow: column;
             align-items: center;
             gap: 1rem;
             padding: 1rem 1.2rem;
