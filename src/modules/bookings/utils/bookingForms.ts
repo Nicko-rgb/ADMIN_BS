@@ -53,6 +53,10 @@ export const MOVEMENT_STATUS_LABELS: Record<PaymentMovementData['status'], strin
     AWAITING_APPROVAL: 'Por aprobar', PAID: 'Cobrado', FAILED: 'Rechazado', CANCELED: 'Cancelado', REFUNDED: 'Devuelto',
 };
 
+// Un cobro de Mercado Pago sin resolver está en proceso, no por aprobar.
+export const movementStatusLabel = ({ gateway, status }: Pick<PaymentMovementData, 'gateway' | 'status'>) =>
+    (gateway && status === 'AWAITING_APPROVAL' ? 'En proceso' : MOVEMENT_STATUS_LABELS[status]);
+
 /* ── Fecha, horas y precio (compartido por crear y reprogramar) ──────────── */
 
 /** Fecha válida, hora de fin posterior al inicio y precio positivo con hasta 2 decimales. */

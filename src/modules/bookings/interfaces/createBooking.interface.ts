@@ -69,6 +69,10 @@ export interface PaymentMovementData {
     amount: string;
     status: MovementStatus;
     statusReason: string | null;
+    /** Pasarela del cobro en línea (MERCADOPAGO); null en cobros manuales. */
+    gateway: string | null;
+    proofUrl: string | null;
+    proofNumber: string | null;
     paymentDate: string | null;
     createdAt: string;
 }
@@ -117,6 +121,13 @@ export interface RescheduleBookingPayload {
     start_time: string;
     end_time: string;
     total_amount: number;
+}
+
+export interface PaymentProofProps {
+    isOpen: boolean;
+    movement: PaymentMovementData | null;
+    currency: string;
+    onClose: () => void;
 }
 
 export interface RescheduleBookingProps {

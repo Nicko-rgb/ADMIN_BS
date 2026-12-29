@@ -5,12 +5,13 @@ import { Dialog } from '../../../shared/components/Dialog';
 import { FormActions, FormRow, FormSection, InputField, SelectField, TextAreaField } from '../../../shared/components/FormComponents';
 import { formatDateTime, formatTime12, formatWeekdayMediumDate } from '../../../shared/utils/formatDate';
 import { BookingActionsMenu } from './BookingActionsMenu';
+import { PaymentProof } from './PaymentProof';
 import { RescheduleBooking } from './RescheduleBooking';
 import useBookingDetail from '../hooks/useBookingDetail';
 import { PAYABLE_STATUSES } from '../utils/bookingStatus';
 import { BOOKING_STATUS_LABELS } from '../utils/calendarBookings';
 import { formatMoney } from '../../../shared/utils/formatNumber';
-import { MOVEMENT_STATUS_LABELS, PAYMENT_CHANNEL_LABELS, PAYMENT_STATE_LABELS } from '../utils/bookingForms';
+import { movementStatusLabel, PAYMENT_CHANNEL_LABELS, PAYMENT_STATE_LABELS } from '../utils/bookingForms';
 import type { BookingData, BookingDetailProps } from '../interfaces/createBooking.interface';
 import '../styles/BookingDetail.css';
 
@@ -30,6 +31,7 @@ export const BookingDetail = (props: BookingDetailProps) => {
         confirmsOthers, surplus,
         bookingActions, movementActions, isBookingDialogOpen, bookingDialog, closeBookingDialog, confirmBookingDialog,
         rescheduleTarget, closeReschedule, applyRescheduled,
+        isProofOpen, proofTarget, closeProof,
         isMovementOpen, movementTarget, movementReason, setMovementReason, closeMovement, submitMovement,
         canCollect, collectStatus, hasPending, paymentOptions, isLoadingPaymentTypes, retryPaymentTypes,
     } = useBookingDetail(props);
@@ -148,10 +150,10 @@ export const BookingDetail = (props: BookingDetailProps) => {
                                         <li key={movement.publicId} className={`status_${movement.status.toLowerCase()}`}>
                                             <div className="item_main">
                                                 <strong>{movement.paymentTypeName ?? 'Pago'}</strong>
-                                                <small>{PAYMENT_CHANNEL_LABELS[movement.channel]} · {formatDateTime(movement.paymentDate ?? movement.createdAt)}</small>
+                                                <small>{PAYMENT_CHANNEL_LABELS[movement.channel]}{movement.gateway && ' · Mercado Pago'} · {formatDateTime(movement.paymentDate ?? movement.createdAt)}</small>
                                                 {movement.statusReason && <small className="item_reason">{movement.statusReason}</small>}
                                             </div>
-                                            <span className="item_status">{MOVEMENT_STATUS_LABELS[movement.status]}</span>
+                                            <span className="item_status">{movementStatusLabel(movement)}</span>
                                             <strong className="item_amount">{formatMoney(movement.amount, booking.payment.currency)}</strong>
                                             <BookingActionsMenu
                                                 label={`Acciones del pago de ${formatMoney(movement.amount, booking.payment.currency)}`}
@@ -224,6 +226,11 @@ export const BookingDetail = (props: BookingDetailProps) => {
                     onClose={closeReschedule}
                     onRescheduled={applyRescheduled}
                 />,
+                document.body,
+            )}
+
+            {booking && createPortal(
+                <PaymentProof isOpen={isProofOpen} movement={proofTarget} currency={booking.payment.currency} onClose={closeProof} />,
                 document.body,
             )}
 

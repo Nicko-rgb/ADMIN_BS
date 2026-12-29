@@ -98,7 +98,7 @@ export const RescheduleBooking = ({ booking, currency, paymentTotal, onClose, on
                     <p className="reschedule_hint">El total del pago pasará de {formatMoney(paymentTotal, currency)} a {formatMoney(newPaymentTotal, currency)}.</p>
                 )}
                 {!canChangePrice && <p className="reschedule_hint">No tienes permiso para cambiar el precio (payment.create).</p>}
-                {booking.status !== 'PENDING' && <p className="reschedule_hint">Quedará como Reprogramada: lo cobrado debe cubrir su precio.</p>}
+                <p className="reschedule_hint">Quedará como Reprogramada: lo cobrado debe cubrir su precio.</p>
                 {booking.status === 'NO_SHOW' && <p className="reschedule_hint">Para una reserva no asistida cambia la fecha o el horario.</p>}
 
                 <FormActions>
