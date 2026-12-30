@@ -18,7 +18,7 @@
         height: 7.2rem;
         padding: 0 clamp(1.6rem, 6vw, 9rem);
         background: color-mix(in srgb, var(--surface) 80%, transparent);
-        border-bottom: 1px solid var(--border);
+        /* border-bottom: 1px solid var(--border); */
         backdrop-filter: blur(12px);
 
         .navbar_logo {
