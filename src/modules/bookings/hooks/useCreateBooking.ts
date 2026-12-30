@@ -5,11 +5,12 @@ import { usePermission } from '../../../shared/hooks/usePermission';
 import { handleApiError } from '../../../shared/utils/errorHandler';
 import toast from '../../../shared/utils/toast';
 import BookingService from '../service/bookingService';
-import { depositBalance, emptyBookingForm, toCreateBookingPayload, validateBookingForm } from '../utils/bookingForms';
+import { depositBalance, emptyBookingForm, formatCents, minDepositCents, toCreateBookingPayload, validateBookingForm } from '../utils/bookingForms';
 import type { BookingData, CreateBookingForm } from '../interfaces/createBooking.interface';
 
 interface UseCreateBookingArgs {
     spacePublicId: string;
+    minDepositPercent: number | null;
     initialDate?: string;
     initialStartTime?: string;
     initialEndTime?: string;
@@ -19,6 +20,7 @@ interface UseCreateBookingArgs {
 
 export const useCreateBooking = ({
     spacePublicId,
+    minDepositPercent,
     initialDate = '',
     initialStartTime = '',
     initialEndTime = '',
@@ -46,8 +48,9 @@ export const useCreateBooking = ({
         value: payment.id,
         label: payment.countryId === null ? `${payment.name} · GLOBAL` : payment.countryName ? `${payment.name} · ${payment.countryName}` : payment.name,
     }));
-    const errors = validateBookingForm(form);
+    const errors = validateBookingForm(form, minDepositPercent);
     const balance = depositBalance(form);
+    const minDeposit = minDepositCents(form, minDepositPercent);
     const isCollecting = form.payment_status !== 'PENDING';
     const missingPaymentTypes = isCollecting && (isLoadingPaymentTypes || paymentOptions.length === 0);
 
@@ -103,7 +106,8 @@ export const useCreateBooking = ({
 
     return {
         form, setField, errors: showErrors ? errors : {}, handleSubmit, close,
-        isSubmitting, submitError, canCreate, canConfirmPayment, balance, isCollecting, missingPaymentTypes,
+        isSubmitting, submitError, canCreate, canConfirmPayment, balance, minDeposit: minDeposit === null ? null : formatCents(minDeposit),
+        isCollecting, missingPaymentTypes,
         paymentOptions, isLoadingPaymentTypes, retryPaymentTypes: loadPaymentTypes,
     };
 };

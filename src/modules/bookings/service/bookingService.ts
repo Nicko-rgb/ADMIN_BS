@@ -19,7 +19,7 @@ class BookingService {
     }
 
     static async getTicket(receiptNumber: string): Promise<TicketData> {
-        const res = await apiService.get(`/bookings/admin/payments/${encodeURIComponent(receiptNumber)}/ticket`);
+        const res = await apiService.get(`/bookings/${encodeURIComponent(receiptNumber)}/ticket`);
         return res.data.data;
     }
 

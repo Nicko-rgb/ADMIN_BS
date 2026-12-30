@@ -1,9 +1,9 @@
 import type { FormEvent } from 'react';
-import { Settings, Share2, Clock, UploadCloud, X } from 'lucide-react';
+import { Settings, Share2, Clock, UploadCloud, X, Percent } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/Button';
 import { Tabs } from '../../../shared/components/Tabs';
-import { InputField, TextAreaField, FormSection, FormRow, FormActions } from '../../../shared/components';
+import { InputField, TextAreaField, CheckboxField, FormSection, FormRow, FormActions } from '../../../shared/components';
 import useSucursalConfig from '../hooks/useSucursalConfig';
 import type { SucursalConfigFormValues, SucursalConfigTab } from '../interfaces/sucursalConfig.interface';
 
@@ -18,7 +18,7 @@ interface SucursalConfigFormProps {
 }
 
 // Campos de cada tab — para llevar al usuario al tab con errores al fallar el submit.
-const OPERATIVO_FIELDS: (keyof SucursalConfigFormValues)[] = ['opening_time', 'closing_time', 'min_price', 'features'];
+const OPERATIVO_FIELDS: (keyof SucursalConfigFormValues)[] = ['opening_time', 'closing_time', 'min_deposit_percent', 'min_price', 'features'];
 
 /**
  * Modal de configuración de la sucursal (PUT upsert): registro si no tiene, edición si ya existe.
@@ -57,6 +57,17 @@ export const SucursalConfigForm = ({ onClose, sucursalPublicId, onSaved, activeT
                                     <InputField name="opening_time" label="Apertura" type="time" value={form.opening_time} onChange={(e) => setField('opening_time')(e.target.value)} error={errors.opening_time} />
                                     <InputField name="closing_time" label="Cierre (00:00 = fin del día)" type="time" value={form.closing_time} onChange={(e) => setField('closing_time')(e.target.value)} error={errors.closing_time} />
                                 </FormRow>
+                            </FormSection>
+
+                            <FormSection title="Adelantos del portal de reservas" icon={Percent}>
+                                <FormRow>
+                                    <CheckboxField name="accepts_deposit" label="Aceptas adelantos del portal de reservas" checked={form.accepts_deposit} onChange={(e) => setField('accepts_deposit')(e.target.checked)} />
+                                </FormRow>
+                                {form.accepts_deposit && (
+                                    <FormRow>
+                                        <InputField name="min_deposit_percent" label="Adelanto mínimo (%)" numberOnly="integer" value={form.min_deposit_percent} onChange={(e) => setField('min_deposit_percent')(e.target.value)} placeholder="30" error={errors.min_deposit_percent} />
+                                    </FormRow>
+                                )}
                             </FormSection>
 
                             <FormSection title="Precio y características">

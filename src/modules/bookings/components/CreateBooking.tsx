@@ -16,12 +16,12 @@ interface CreateBookingProps extends CreateBookingContext {
 export const CreateBooking = ({ spaceName, branchName, ...args }: CreateBookingProps) => {
     const {
         form, setField, errors, handleSubmit, close, isSubmitting, submitError,
-        canCreate, canConfirmPayment, balance, isCollecting, missingPaymentTypes, paymentOptions, isLoadingPaymentTypes, retryPaymentTypes,
+        canCreate, canConfirmPayment, balance, minDeposit, isCollecting, missingPaymentTypes, paymentOptions, isLoadingPaymentTypes, retryPaymentTypes,
     } = useCreateBooking(args);
 
     const paymentHint = {
         PENDING: 'Todo el pago quedará pendiente; el tipo de pago se elige al cobrar.',
-        DEPOSIT: balance ? `Saldo pendiente a cobrar en la cancha: ${balance}` : 'Ingresa el adelanto recibido; el resto quedará pendiente.',
+        DEPOSIT: [minDeposit && `Adelanto mínimo de la sucursal: ${minDeposit}.`, balance ? `Saldo pendiente a cobrar en la cancha: ${balance}` : 'Ingresa el adelanto recibido; el resto quedará pendiente.'].filter(Boolean).join(' '),
         PAID: 'El pago total se registrará como cobrado.',
     }[form.payment_status];
 

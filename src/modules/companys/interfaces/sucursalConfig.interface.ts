@@ -16,6 +16,8 @@ export interface SucursalConfig {
     /** 'HH:mm[:ss]' — el cierre puede ser '24:00' (fin del día). */
     closingTime: string | null;
     minPrice: string | null;
+    /** Porcentaje mínimo de adelanto en el portal; null = solo pago completo. */
+    minDepositPercent: number | null;
     features: string | null;
 }
 
@@ -31,6 +33,8 @@ export interface SucursalConfigFormValues {
     opening_time: string;
     closing_time: string;
     min_price: string;
+    accepts_deposit: boolean;
+    min_deposit_percent: string;
     features: string;
 }
 
@@ -48,6 +52,7 @@ export interface SucursalConfigPayload {
     opening_time?: string | null;
     closing_time?: string | null;
     min_price?: number | null;
+    min_deposit_percent?: number | null;
     features?: string | null;
 }
 

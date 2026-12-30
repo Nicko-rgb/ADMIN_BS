@@ -91,7 +91,13 @@ export const depositBalance = (form: CreateBookingForm): string | null => {
     return total !== null && deposit !== null && deposit < total ? formatCents(total - deposit) : null;
 };
 
-export const validateBookingForm = (form: CreateBookingForm): FormErrors<CreateBookingForm> => {
+/** Adelanto mínimo según el porcentaje de la sucursal, redondeado al centavo hacia arriba; null sin mínimo o sin precio válido. */
+export const minDepositCents = (form: CreateBookingForm, percent: number | null): number | null => {
+    const total = parseAmountCents(form.total_amount);
+    return percent == null || total === null ? null : Math.ceil((total * percent) / 100);
+};
+
+export const validateBookingForm = (form: CreateBookingForm, minDepositPercent: number | null): FormErrors<CreateBookingForm> => {
     const errors: FormErrors<CreateBookingForm> = validateSlotForm(form);
     for (const field of ['first_name', 'last_name'] as const) {
         const value = form[field].trim();
@@ -107,6 +113,10 @@ export const validateBookingForm = (form: CreateBookingForm): FormErrors<CreateB
         const deposit = parseAmountCents(form.deposit_amount);
         if (deposit === null) errors.deposit_amount = 'Ingresa un adelanto positivo con hasta 2 decimales';
         else if (total !== null && deposit >= total) errors.deposit_amount = 'El adelanto debe ser menor al precio total; si se cobró todo, elige "Pago completo"';
+        else {
+            const min = minDepositCents(form, minDepositPercent);
+            if (min !== null && deposit < min) errors.deposit_amount = `El adelanto mínimo de la sucursal es ${formatCents(min)} (${minDepositPercent} %)`;
+        }
     }
     if (form.payment_status !== 'PENDING' && !isPaymentTypeId(form.payment_type_id)) errors.payment_type_id = 'Selecciona un tipo de pago';
     if (form.notes.trim().length > 2000) errors.notes = 'Máximo 2000 caracteres';
