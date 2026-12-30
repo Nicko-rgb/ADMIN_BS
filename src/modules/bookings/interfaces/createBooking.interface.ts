@@ -183,6 +183,7 @@ export interface CreateBookingContext {
     spacePublicId: string;
     spaceName: string;
     branchName: string;
+    minDepositPercent: number | null;
     initialDate?: string;
     initialStartTime?: string;
     initialEndTime?: string;

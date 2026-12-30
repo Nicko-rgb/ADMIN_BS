@@ -79,6 +79,7 @@ const Bookings = () => {
             spacePublicId: selectedSpace.publicId,
             spaceName: selectedSpace.name,
             branchName: selectedBranch.name,
+            minDepositPercent: selectedBranch.minDepositPercent,
             initialDate: initialDate || undefined,
             initialStartTime: initialStartTime || undefined,
             initialEndTime: initialEndTime || undefined,

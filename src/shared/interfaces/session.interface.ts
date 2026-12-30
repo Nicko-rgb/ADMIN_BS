@@ -33,6 +33,8 @@ export interface ContextSucursal {
     openTime: string | null;
     /** 'HH:mm' — '24:00' representa fin del día. */
     closeTime: string | null;
+    /** Porcentaje mínimo del primer adelanto; null = sin mínimo. */
+    minDepositPercent: number | null;
     /** Moneda del país de la sucursal; el backend no envía el objeto país. */
     currency: ContextCurrency | null;
     spaces: ContextSpace[];

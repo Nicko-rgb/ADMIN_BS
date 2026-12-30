@@ -18,13 +18,12 @@ import '../styles/BookingDetail.css';
 // Filas de cada sección del skeleton: cliente, pago, reservas y movimientos.
 const SKELETON_SECTIONS = [3, 4, 2, 2];
 
-// Por qué no se puede cobrar un saldo pendiente: lo cobra Mercado Pago, la reserva está cerrada o falta el permiso.
-const blockedCollectionHint = (status: BookingData['status'], isGatewayPayment: boolean): string => {
-    if (isGatewayPayment) return 'Este pago lo cobra Mercado Pago: no admite cobros manuales.';
-    return PAYABLE_STATUSES.includes(status)
+// Por qué no se puede cobrar un saldo pendiente: la reserva está cerrada o falta el permiso.
+const blockedCollectionHint = (status: BookingData['status']): string => (
+    PAYABLE_STATUSES.includes(status)
         ? 'No tienes permiso para registrar pagos (payment.confirmed).'
-        : `La reserva está ${BOOKING_STATUS_LABELS[status].toLowerCase()}: ya no admite pagos.`;
-};
+        : `La reserva está ${BOOKING_STATUS_LABELS[status].toLowerCase()}: ya no admite pagos.`
+);
 
 /** Panel lateral derecho no modal con el detalle de una reserva: cliente, pago, reservas del pago, movimientos y cobro del saldo. */
 export const BookingDetail = (props: BookingDetailProps) => {
@@ -36,7 +35,7 @@ export const BookingDetail = (props: BookingDetailProps) => {
         rescheduleTarget, closeReschedule, applyRescheduled,
         isProofOpen, proofTarget, closeProof,
         isMovementOpen, movementTarget, movementReason, setMovementReason, closeMovement, submitMovement,
-        canCollect, collectStatus, hasPending, isGatewayPayment, paymentOptions, isLoadingPaymentTypes, retryPaymentTypes,
+        canCollect, collectStatus, hasPending, paymentOptions, isLoadingPaymentTypes, retryPaymentTypes,
     } = useBookingDetail(props);
 
     if (!shown) return null;
@@ -195,7 +194,7 @@ export const BookingDetail = (props: BookingDetailProps) => {
                             </form>
                         ) : (
                             <>
-                                {hasPending && <p className="booking_detail_hint">{blockedCollectionHint(collectStatus, isGatewayPayment)}</p>}
+                                {hasPending && <p className="booking_detail_hint">{blockedCollectionHint(collectStatus)}</p>}
                                 <FormActions>
                                     <Button text="Cerrar" icon={X} size="lg" color="secondary" type="button" onClick={close} />
                                     <Button text="Ver ticket" icon={Receipt} size="lg" color="accent" type="button" onClick={openTicket} />

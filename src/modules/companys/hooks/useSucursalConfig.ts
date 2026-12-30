@@ -16,6 +16,8 @@ export const EMPTY_SUCURSAL_CONFIG_FORM: SucursalConfigFormValues = {
     opening_time: '',
     closing_time: '',
     min_price: '',
+    accepts_deposit: false,
+    min_deposit_percent: '',
     features: '',
 };
 
@@ -75,6 +77,12 @@ const validateConfigForm = (form: SucursalConfigFormValues): FormErrors<Sucursal
         if (!Number.isFinite(price) || price < 0) errors.min_price = 'El precio mínimo debe ser un número mayor o igual a 0';
     }
 
+    if (form.accepts_deposit) {
+        const percent = Number(form.min_deposit_percent);
+        if (!form.min_deposit_percent.trim()) errors.min_deposit_percent = 'Ingresa el porcentaje mínimo de adelanto';
+        else if (!Number.isInteger(percent) || percent < 1 || percent > 99) errors.min_deposit_percent = 'Ingresa un porcentaje entero entre 1 y 99';
+    }
+
     const social = urlError(form.social_facebook, 'Facebook');
     if (social) errors.social_facebook = social;
     const instagram = urlError(form.social_instagram, 'Instagram');
@@ -132,6 +140,8 @@ export const useSucursalConfig = ({ sucursalPublicId, onClose, onSaved }: UseSuc
                     opening_time: toShortTime(detail.openingTime),
                     closing_time: toFormClosingTime(detail.closingTime),
                     min_price: detail.minPrice ?? '',
+                    accepts_deposit: detail.minDepositPercent != null,
+                    min_deposit_percent: detail.minDepositPercent != null ? String(detail.minDepositPercent) : '',
                     features: detail.features ?? '',
                 });
             })
@@ -176,6 +186,7 @@ export const useSucursalConfig = ({ sucursalPublicId, onClose, onSaved }: UseSuc
                 opening_time: trimmed.opening_time || null,
                 closing_time: trimmed.closing_time || null,
                 min_price: trimmed.min_price ? Number(trimmed.min_price) : null,
+                min_deposit_percent: form.accepts_deposit ? Number(trimmed.min_deposit_percent) : null,
                 features: trimmed.features || null,
             };
 

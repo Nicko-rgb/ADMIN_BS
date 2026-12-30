@@ -56,7 +56,7 @@ export const useBookingPayment = (booking: BookingData | null, onBookingChange: 
     const payableBooking = booking ? [booking, ...booking.payment.bookings].find((item) => PAYABLE_STATUSES.includes(item.status)) : undefined;
     // Un pago cobrado por Mercado Pago no admite cobros, confirmaciones ni rechazos desde el panel.
     const isGatewayPayment = booking?.payment.movements.some((movement) => movement.gateway) ?? false;
-    const canCollect = can('payment.confirmed') && hasPending && !!payableBooking && !isGatewayPayment;
+    const canCollect = can('payment.confirmed') && hasPending && !!payableBooking;
 
     useEffect(() => {
         openBookingId.current = booking?.publicId ?? null;
@@ -198,7 +198,7 @@ export const useBookingPayment = (booking: BookingData | null, onBookingChange: 
         },
         collectStatus: payableBooking?.status ?? booking?.status ?? 'PENDING',
         form, setField, errors: showErrors ? errors : {}, handleSubmit, close,
-        isSubmitting, submitError, canCollect, hasPending, isGatewayPayment,
+        isSubmitting, submitError, canCollect, hasPending,
         paymentOptions, isLoadingPaymentTypes, retryPaymentTypes: loadPaymentTypes,
     };
 };
