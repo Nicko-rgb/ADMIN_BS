@@ -16,7 +16,7 @@ const SETTINGS = {
     waveRatio: 0.9,
     swell: 35,
     turbulence: 20,
-    tilt: (64 * Math.PI) / 180,
+    tilt: (82 * Math.PI) / 180,
     zoom: 1,
     height: 5.5,
     fogDepth: 15,
@@ -214,9 +214,10 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-// Convierte un color hexadecimal #rrggbb a RGB normalizado.
+// Convierte un color hexadecimal #rgb o #rrggbb a RGB normalizado.
 const parseHex = (value: string): RGB => {
-    const hex = parseInt(value.slice(1), 16);
+    const digits = value.slice(1);
+    const hex = parseInt(digits.length === 3 ? digits.replace(/./g, '$&$&') : digits, 16);
     return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
 };
 
