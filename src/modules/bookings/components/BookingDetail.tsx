@@ -6,6 +6,7 @@ import { FormActions, FormRow, FormSection, InputField, SelectField, TextAreaFie
 import { formatDateTime, formatTime12, formatWeekdayMediumDate } from '../../../shared/utils/formatDate';
 import { BookingActionsMenu } from './BookingActionsMenu';
 import { PaymentProof } from './PaymentProof';
+import { BookingDetails, MovementDetails } from './RecordDetails';
 import { RescheduleBooking } from './RescheduleBooking';
 import useBookingDetail from '../hooks/useBookingDetail';
 import { PAYABLE_STATUSES } from '../utils/bookingStatus';
@@ -30,10 +31,10 @@ export const BookingDetail = (props: BookingDetailProps) => {
     const {
         shown, isClosing, handleAnimationEnd, openTicket, booking, isLoading, error, retry,
         form, setField, errors, handleSubmit, close, isSubmitting, submitError,
-        confirmsOthers, surplus,
+        confirmsOthers, surplus, canReturn,
         bookingActions, movementActions, isBookingDialogOpen, bookingDialog, closeBookingDialog, confirmBookingDialog,
         rescheduleTarget, closeReschedule, applyRescheduled,
-        isProofOpen, proofTarget, closeProof,
+        isProofOpen, proofTarget, closeProof, detailsTarget, closeDetails,
         isMovementOpen, movementTarget, movementReason, setMovementReason, closeMovement, submitMovement,
         canCollect, collectStatus, hasPending, paymentOptions, isLoadingPaymentTypes, retryPaymentTypes,
     } = useBookingDetail(props);
@@ -115,7 +116,7 @@ export const BookingDetail = (props: BookingDetailProps) => {
                                 }
                                 {surplus > 0 &&
                                     <div>
-                                        <dt>Excedente cobrado</dt>
+                                        <dt>Sobrante por devolver</dt>
                                         <dd>{formatMoney(surplus, booking.payment.currency)}</dd>
                                     </div>
                                 }
@@ -149,14 +150,14 @@ export const BookingDetail = (props: BookingDetailProps) => {
                             ) : (
                                 <ul className="booking_detail_payments">
                                     {booking.payment.movements.map((movement) => (
-                                        <li key={movement.publicId} className={`status_${movement.status.toLowerCase()}`}>
+                                        <li key={movement.publicId} className={`status_${movement.status.toLowerCase()} direction_${movement.direction.toLowerCase()}`}>
                                             <div className="item_main">
                                                 <strong>{movement.paymentTypeName ?? 'Pago'}</strong>
                                                 <small>{PAYMENT_CHANNEL_LABELS[movement.channel]}{movement.gateway && ' · Mercado Pago'} · {formatDateTime(movement.paymentDate ?? movement.createdAt)}</small>
                                                 {movement.statusReason && <small className="item_reason">{movement.statusReason}</small>}
                                             </div>
                                             <span className="item_status">{movementStatusLabel(movement)}</span>
-                                            <strong className="item_amount">{formatMoney(movement.amount, booking.payment.currency)}</strong>
+                                            <strong className="item_amount">{movement.direction === 'OUT' && '− '}{formatMoney(movement.amount, booking.payment.currency)}</strong>
                                             <BookingActionsMenu
                                                 label={`Acciones del pago de ${formatMoney(movement.amount, booking.payment.currency)}`}
                                                 actions={movementActions(movement)}
@@ -168,12 +169,12 @@ export const BookingDetail = (props: BookingDetailProps) => {
                             )}
                         </FormSection>
 
-                        {canCollect ? (
+                        {canCollect || canReturn ? (
                             <form className="booking_detail_collect" onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
-                                <FormSection title="Registrar pago" icon={HandCoins}>
+                                <FormSection title={canReturn ? 'Devolver sobrante' : 'Registrar pago'} icon={canReturn ? Undo2 : HandCoins}>
                                     <fieldset disabled={isSubmitting}>
                                         <FormRow>
-                                            <InputField name="booking_collect_amount" label="Monto recibido" numberOnly value={form.amount} onChange={(e) => setField('amount')(e.target.value)} placeholder="0.00" required error={errors.amount} />
+                                            {!canReturn && <InputField name="booking_collect_amount" label="Monto recibido" numberOnly value={form.amount} onChange={(e) => setField('amount')(e.target.value)} placeholder="0.00" required error={errors.amount} />}
                                             <SelectField name="booking_collect_payment_type" label="Tipo de pago" value={form.payment_type_id} onChange={(e) => setField('payment_type_id')(String(e.target.value))} options={paymentOptions} placeholder={isLoadingPaymentTypes ? 'Cargando tipos de pago…' : 'Selecciona un tipo de pago'} disabled={isSubmitting || isLoadingPaymentTypes} required error={errors.payment_type_id} />
                                         </FormRow>
                                         {!isLoadingPaymentTypes && paymentOptions.length === 0 && (
@@ -182,14 +183,16 @@ export const BookingDetail = (props: BookingDetailProps) => {
                                                 <Button type="button" text="Reintentar" icon={RefreshCw} color="secondary" size="sm" onClick={() => void retryPaymentTypes()} />
                                             </div>
                                         )}
-                                        <p className="booking_detail_hint">Puedes cobrar todo el saldo o solo una parte; lo que falte seguirá pendiente.{confirmsOthers && ' El cobro confirma también las reservas pendientes de este pago.'}</p>
+                                        <p className="booking_detail_hint">{canReturn
+                                            ? `Entrega ${formatMoney(surplus, booking.payment.currency)} al cliente en persona y regístralo aquí: quedará como devolución en los movimientos.`
+                                            : `Puedes cobrar todo el saldo o solo una parte; lo que falte seguirá pendiente.${confirmsOthers ? ' El cobro confirma también las reservas pendientes de este pago.' : ''}`}</p>
                                     </fieldset>
                                 </FormSection>
                                 {submitError && <p className="booking_detail_error" role="alert">{submitError}</p>}
                                 <FormActions>
                                     <Button text="Cerrar" icon={X} size="lg" color="secondary" type="button" onClick={close} disabled={isSubmitting} />
                                     <Button text="Ver ticket" icon={Receipt} size="lg" color="accent" type="button" onClick={openTicket} />
-                                    <Button text="Registrar pago" icon={HandCoins} size="lg" type="submit" loading={isSubmitting} disabled={isLoadingPaymentTypes || paymentOptions.length === 0} />
+                                    <Button text={canReturn ? 'Registrar devolución' : 'Registrar pago'} icon={canReturn ? Undo2 : HandCoins} size="lg" type="submit" loading={isSubmitting} disabled={isLoadingPaymentTypes || paymentOptions.length === 0} />
                                 </FormActions>
                             </form>
                         ) : (
@@ -235,6 +238,11 @@ export const BookingDetail = (props: BookingDetailProps) => {
                 <PaymentProof isOpen={isProofOpen} movement={proofTarget} currency={booking.payment.currency} onClose={closeProof} />,
                 document.body,
             )}
+
+            {createPortal(<>
+                <MovementDetails target={detailsTarget} onClose={closeDetails} />
+                <BookingDetails target={detailsTarget} onClose={closeDetails} />
+            </>, document.body)}
 
             {booking && createPortal(<Dialog
                 isOpen={isMovementOpen}

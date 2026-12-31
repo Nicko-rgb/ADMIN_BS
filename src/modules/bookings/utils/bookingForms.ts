@@ -1,7 +1,7 @@
 import type { FormErrors } from '../../../shared/utils/forms';
 import type {
     BookingPaymentState, BookingPaymentStatus, BookingSlotForm, CreateBookingForm, CreateBookingPayload,
-    PaymentBookingItem, PaymentChannel, PaymentMovementData, RegisterBookingPaymentForm, RegisterBookingPaymentPayload,
+    PaymentBookingItem, PaymentChannel, PaymentMovementData, RegisterBookingPaymentForm, RegisterBookingPaymentPayload, ReturnSurplusPayload,
     RescheduleBookingPayload,
 } from '../interfaces/createBooking.interface';
 
@@ -53,9 +53,9 @@ export const MOVEMENT_STATUS_LABELS: Record<PaymentMovementData['status'], strin
     AWAITING_APPROVAL: 'Por aprobar', PAID: 'Cobrado', FAILED: 'Rechazado', CANCELED: 'Cancelado', REFUNDED: 'Devuelto',
 };
 
-// Un cobro de Mercado Pago sin resolver está en proceso, no por aprobar.
-export const movementStatusLabel = ({ gateway, status }: Pick<PaymentMovementData, 'gateway' | 'status'>) =>
-    (gateway && status === 'AWAITING_APPROVAL' ? 'En proceso' : MOVEMENT_STATUS_LABELS[status]);
+// Un cobro de Mercado Pago sin resolver está en proceso, no por aprobar; una salida es una devolución.
+export const movementStatusLabel = ({ gateway, status, direction }: Pick<PaymentMovementData, 'gateway' | 'status' | 'direction'>) =>
+    (direction === 'OUT' ? 'Devolución' : gateway && status === 'AWAITING_APPROVAL' ? 'En proceso' : MOVEMENT_STATUS_LABELS[status]);
 
 /* ── Fecha, horas y precio (compartido por crear y reprogramar) ──────────── */
 
@@ -158,6 +158,11 @@ export const validatePaymentForm = (form: RegisterBookingPaymentForm, pendingAmo
 
 export const toPaymentPayload = (form: RegisterBookingPaymentForm): RegisterBookingPaymentPayload => ({
     amount: Number(form.amount.trim()),
+    payment_type_id: Number(form.payment_type_id),
+    channel: ADMIN_PAYMENT_CHANNEL,
+});
+
+export const toReturnPayload = (form: RegisterBookingPaymentForm): ReturnSurplusPayload => ({
     payment_type_id: Number(form.payment_type_id),
     channel: ADMIN_PAYMENT_CHANNEL,
 });

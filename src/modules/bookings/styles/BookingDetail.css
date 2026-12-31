@@ -309,6 +309,10 @@
                 text-decoration: line-through;
             }
         }
+
+        &.direction_out .item_amount {
+            color: var(--danger);
+        }
     }
 
     .booking_detail_error {

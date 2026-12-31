@@ -38,7 +38,7 @@ export const useBookingDetail = ({ bookingPublicId, spaceName, branchName, onClo
     const payment = useBookingPayment(booking, setBooking, onClose);
     const isClosing = !bookingPublicId;
 
-    useEscapeKey(onClose, !isClosing && !payment.isSubmitting && !payment.isBookingDialogOpen && !payment.isMovementOpen && !payment.rescheduleTarget);
+    useEscapeKey(onClose, !isClosing && !payment.isSubmitting && !payment.isBookingDialogOpen && !payment.isMovementOpen && !payment.rescheduleTarget && !payment.detailsTarget);
 
     const retry = () => {
         setError(null);
