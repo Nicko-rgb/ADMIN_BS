@@ -243,16 +243,17 @@ export const BookingDetail = (props: BookingDetailProps) => {
                 title={movementTarget?.status === 'FAILED' ? '¿Rechazar el comprobante?' : '¿Reembolsar el pago?'}
                 description={!movementTarget ? '' : movementTarget.status === 'FAILED'
                     ? `El comprobante de ${formatMoney(movementTarget.movement.amount, booking.payment.currency)} quedará rechazado y ese monto seguirá pendiente de pago.`
-                    : `El cobro de ${formatMoney(movementTarget.movement.amount, booking.payment.currency)} se marcará como devuelto y dejará de contar como pagado. Esta acción ya no se puede revertir.`}
+                    : `${movementTarget.movement.gateway ? 'Mercado Pago devolverá' : 'Se registrará como devuelto'} el cobro completo de ${formatMoney(movementTarget.movement.amount, booking.payment.currency)}${movementTarget.movement.gateway ? ' al medio de pago del cliente' : ''}. El estado de las reservas no cambia. Esta acción no se puede revertir.`}
                 variant="danger"
                 primaryAction={movementTarget?.status === 'FAILED'
                     ? { label: 'Rechazar comprobante', icon: BadgeX, onClick: submitMovement }
                     : { label: 'Reembolsar', icon: Undo2, onClick: submitMovement }}
                 secondaryAction={{ label: 'Cancelar', onClick: closeMovement }}
             >
-                {movementTarget?.status === 'FAILED' && (
-                    <TextAreaField name="movement_reason" label="Motivo (opcional)" value={movementReason} onChange={(e) => setMovementReason(e.target.value)} rows={3} maxLength={500} disabled={isSubmitting} placeholder="Ej. el monto no coincide con el comprobante" />
-                )}
+                <TextAreaField
+                    name="movement_reason" label="Motivo (opcional)" value={movementReason} onChange={(e) => setMovementReason(e.target.value)} rows={3} maxLength={500} disabled={isSubmitting}
+                    placeholder={movementTarget?.status === 'FAILED' ? 'Ej. el monto no coincide con el comprobante' : 'Ej. la sucursal canceló el horario'}
+                />
             </Dialog>, document.body)}
         </aside>
     );
