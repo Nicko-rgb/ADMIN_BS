@@ -102,10 +102,10 @@ const Ticket = () => {
                                 {ticket.movements.map((movement) => (
                                     <li key={movement.publicId}>
                                         <span className="item_main">
-                                            <span>{movement.paymentTypeName ?? 'Pago'} · {PAYMENT_CHANNEL_LABELS[movement.channel]}</span>
+                                            <span>{movement.direction === 'OUT' && 'Devolución · '}{movement.paymentTypeName ?? 'Pago'} · {PAYMENT_CHANNEL_LABELS[movement.channel]}</span>
                                             <small>{formatDateTime(movement.paymentDate ?? movement.createdAt)}</small>
                                         </span>
-                                        <span className="item_amount">{formatMoney(movement.amount, currency)}</span>
+                                        <span className="item_amount">{movement.direction === 'OUT' && '− '}{formatMoney(movement.amount, currency)}</span>
                                     </li>
                                 ))}
                             </ul>

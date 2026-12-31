@@ -1,5 +1,5 @@
 import { apiService } from '../../../shared/utils/apiService';
-import type { AdminBookingStatus, AdminMovementStatus, BookingData, RescheduleBookingPayload, CreateBookingPayload, RegisterBookingPaymentPayload } from '../interfaces/createBooking.interface';
+import type { AdminBookingStatus, AdminMovementStatus, BookingData, RescheduleBookingPayload, CreateBookingPayload, RegisterBookingPaymentPayload, ReturnSurplusPayload, MovementDetailsData, BookingDetailsData } from '../interfaces/createBooking.interface';
 import type { BookingDateRange } from '../interfaces/booking.interface';
 import type { TicketData } from '../interfaces/ticket.interface';
 import type { OccupancySlot } from '../interfaces/calendarBookings.interface';
@@ -46,8 +46,23 @@ class BookingService {
     }
 
     /** Aprueba o rechaza un comprobante, o reembolsa un cobro. Devuelve una reserva del pago con el pago actualizado. */
+    static async returnSurplus(bookingPublicId: string, payload: ReturnSurplusPayload): Promise<{ data: BookingData; message: string }> {
+        const res = await apiService.post(`/bookings/admin/bookings/${encodeURIComponent(bookingPublicId)}/returns`, payload);
+        return { data: res.data.data, message: res.data.message };
+    }
+
+    static async getMovementDetails(movementPublicId: string): Promise<MovementDetailsData> {
+        const res = await apiService.get(`/bookings/admin/movements/${encodeURIComponent(movementPublicId)}/details`);
+        return res.data.data;
+    }
+
+    static async getBookingDetails(bookingPublicId: string): Promise<BookingDetailsData> {
+        const res = await apiService.get(`/bookings/admin/bookings/${encodeURIComponent(bookingPublicId)}/details`);
+        return res.data.data;
+    }
+
     static async updateMovementStatus(movementPublicId: string, status: AdminMovementStatus, reason?: string): Promise<{ data: BookingData; message: string }> {
-        const res = await apiService.patch(`/bookings/admin/movements/${encodeURIComponent(movementPublicId)}/status-movement`, status === 'FAILED' ? { status, reason } : { status });
+        const res = await apiService.patch(`/bookings/admin/movements/${encodeURIComponent(movementPublicId)}/status-movement`, status === 'PAID' ? { status } : { status, reason });
         return { data: res.data.data, message: res.data.message };
     }
 }

@@ -47,6 +47,49 @@ export type MovementStatus = 'AWAITING_APPROVAL' | 'PAID' | 'FAILED' | 'CANCELED
 export type AdminMovementStatus = 'PAID' | 'FAILED' | 'REFUNDED';
 
 /** Movimiento elegido para rechazar su comprobante o reembolsarlo. */
+/** Movimiento completo del modal de detalle: personas, motivo, comprobante y datos de Mercado Pago. */
+export interface MovementDetailsData extends PaymentMovementData {
+    receiptNumber: string | null;
+    currency: string | null;
+    origin: 'CHECKOUT' | 'BALANCE';
+    receivedBy: string | null;
+    createdBy: string | null;
+    updatedBy: string | null;
+    updatedAt: string;
+    gatewayPaymentId: string | null;
+    gatewayMethod: string | null;
+    gatewayStatusDetail: string | null;
+    fee: string;
+}
+
+/** Foto actual de una reserva para el modal de detalle. */
+export interface BookingDetailsData extends PaymentBookingItem {
+    durationMinutes: number;
+    spaceName: string | null;
+    receiptNumber: string | null;
+    currency: string | null;
+    clientName: string | null;
+    clientPhone: string | null;
+    clientEmail: string | null;
+    notes: string | null;
+    cancellationReason: string | null;
+    createdBy: string | null;
+    createdAt: string;
+    updatedBy: string | null;
+    updatedAt: string;
+}
+
+/** Registro cuyo detalle está abierto: un movimiento o una reserva del pago. */
+export interface DetailsTarget {
+    kind: 'movement' | 'booking';
+    publicId: string;
+}
+
+export interface RecordDetailsProps {
+    target: DetailsTarget | null;
+    onClose: () => void;
+}
+
 export interface MovementTarget {
     movement: PaymentMovementData;
     status: Exclude<AdminMovementStatus, 'PAID'>;
@@ -66,6 +109,8 @@ export interface PaymentMovementData {
     paymentTypeId: number;
     paymentTypeName: string | null;
     channel: PaymentChannel;
+    /** IN: cobro; OUT: devolución del sobrante. */
+    direction: 'IN' | 'OUT';
     amount: string;
     status: MovementStatus;
     statusReason: string | null;
@@ -162,6 +207,11 @@ export interface RegisterBookingPaymentForm {
 
 export interface RegisterBookingPaymentPayload {
     amount: number;
+    payment_type_id: number;
+    channel: PaymentChannel;
+}
+
+export interface ReturnSurplusPayload {
     payment_type_id: number;
     channel: PaymentChannel;
 }
