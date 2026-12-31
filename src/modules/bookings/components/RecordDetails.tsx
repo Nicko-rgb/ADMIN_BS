@@ -68,7 +68,6 @@ export const MovementDetails = ({ target, onClose }: RecordDetailsProps) => {
                         <section>
                             <h3>Movimiento</h3>
                             <dl>
-                                <Fact label="Tipo" value={movement.direction === 'OUT' ? 'Devolución' : 'Cobro'} />
                                 <Fact label="Monto" value={`${movement.direction === 'OUT' ? '− ' : ''}${formatMoney(movement.amount, currency)}`} />
                                 <Fact label="Método" value={movement.paymentTypeName} />
                                 <Fact label="Estado" value={movementStatusLabel(movement)} />

@@ -50,12 +50,12 @@ export const PAYMENT_CHANNEL_LABELS: Record<PaymentChannel, string> = { ONLINE: 
 export const ADMIN_PAYMENT_CHANNEL: PaymentChannel = 'PRESENCIAL';
 
 export const MOVEMENT_STATUS_LABELS: Record<PaymentMovementData['status'], string> = {
-    AWAITING_APPROVAL: 'Por aprobar', PAID: 'Cobrado', FAILED: 'Rechazado', CANCELED: 'Cancelado', REFUNDED: 'Devuelto',
+    AWAITING_APPROVAL: 'Por aprobar', PAID: 'Cobrado', FAILED: 'Rechazado', CANCELED: 'Cancelado', REFUNDED: 'Reembolsado',
 };
 
-// Un cobro de Mercado Pago sin resolver está en proceso, no por aprobar; una salida es una devolución.
+// Un cobro de Mercado Pago sin resolver está en proceso, no por aprobar; una salida es un sobrante devuelto.
 export const movementStatusLabel = ({ gateway, status, direction }: Pick<PaymentMovementData, 'gateway' | 'status' | 'direction'>) =>
-    (direction === 'OUT' ? 'Devolución' : gateway && status === 'AWAITING_APPROVAL' ? 'En proceso' : MOVEMENT_STATUS_LABELS[status]);
+    (direction === 'OUT' ? 'Sobrante devuelto' : gateway && status === 'AWAITING_APPROVAL' ? 'En proceso' : MOVEMENT_STATUS_LABELS[status]);
 
 /* ── Fecha, horas y precio (compartido por crear y reprogramar) ──────────── */
 
